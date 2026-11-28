@@ -326,7 +326,22 @@ table.cmpt{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}.
 .ttab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}.ttab th{text-align:right;font-weight:600;color:#4a5664;padding:4px 6px;border-bottom:1px solid #dfe4e8}.ttab td{text-align:right;padding:4px 6px;border-bottom:1px solid #f0f2f4}
 .ttab th:first-child,.ttab td:first-child{text-align:left}
 .tempty{color:#8a94a0;margin:0}
-.tplot{width:100%;margin-top:10px;font:11px "Archivo",system-ui,sans-serif;fill:#4a5664}.tplot .gl{stroke:#e6e9ec}.tplot .fit{stroke:#c8372d;stroke-width:1.6}.tplot .pt{fill:#1f3d63}.tplot .ax{font-weight:600;fill:#17212c}
+.tplot{width:100%;margin:22px 0 6px;font:11.5px "Archivo",system-ui,sans-serif;fill:#6b7684;overflow:visible}.tplot .bg{fill:#fbfcfd;stroke:#dfe4e8}.tplot .gl{stroke:#edf0f2}.tplot .fit{stroke:#c8372d;stroke-width:1.8;opacity:.9}.tplot .pt{fill:#1f3d63;stroke:#fff;stroke-width:1.5}.tplot .ax{font-size:12.5px;font-weight:600;fill:#17212c}
+/* górny pasek doświadczenia — w stylu strony: biel, granat, Archivo */
+#stage .top{top:10px;left:10px;right:10px;gap:8px;align-items:center}
+#stage .top .pill{background:rgba(255,255,255,.96);color:#17212c;border:1px solid #d5dbe1;border-radius:8px;padding:0 12px;min-height:36px;font:500 13.5px/1 "Archivo",system-ui,sans-serif;box-shadow:0 1px 3px rgba(23,33,44,.1);display:inline-flex;align-items:center;gap:6px}
+#stage .top .pill:hover{border-color:#9aa5b1}
+#stage .top .pill:focus-visible{outline:3px solid #2f62c6;outline-offset:2px}
+#stage .top .pill.zad{font-weight:600}
+#stage .top .pill.on{background:#1f3d63;color:#fff;border-color:#1f3d63}
+#stage .top .pill.tourb{background:#1f3d63;color:#fff;border-color:#1f3d63;font-weight:600}#stage .top .pill.tourb:hover{background:#28507f}
+#stage .top .pill.tourb.on{background:#fff;color:#1f3d63;border-color:#1f3d63}
+#stage .top .pill.ico{padding:0 9px}
+#views,#modes{display:inline-flex;align-items:center;gap:2px;padding:3px;background:rgba(255,255,255,.96);border:1px solid #d5dbe1;border-radius:9px;box-shadow:0 1px 3px rgba(23,33,44,.1);margin:0}
+#views .pill,#modes .pill{border:0!important;box-shadow:none!important;min-height:30px!important;border-radius:6px!important;background:transparent!important;color:#4a5664!important}
+#views .pill:hover,#modes .pill:hover{background:#eef1f4!important;color:#17212c!important}
+#modes .pill.on{background:#1f3d63!important;color:#fff!important;font-weight:600}
+#views:empty{display:none}
 @media (max-width:760px){#tour{top:auto;height:52%}#stage.touring{margin-right:0}}
 #learn .lh{font:700 11px system-ui;letter-spacing:.04em;text-transform:uppercase;color:#7c3aed;margin:2px 0 6px}
 #learn .lr{display:flex;justify-content:space-between;gap:14px;padding:2.5px 0;border-top:1px solid rgba(0,0,0,.05)}#learn .lr span{color:#555}#learn .lr b{font-variant-numeric:tabular-nums}
@@ -362,7 +377,7 @@ table.cmpt{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}.
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.31";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.31";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.32";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.32";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");

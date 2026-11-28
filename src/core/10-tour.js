@@ -22,16 +22,18 @@ function tourAct(){const s=T.tour.steps[TOUR.i];if(!s.ruch)return;if(TOUR.done||
 function tourTick(dt){if(!TOUR)return;const s=T.tour.steps[TOUR.i];if(!s)return;
  if(TOUR.run&&s.ruch){if(s.ruch.tick()){TOUR.run=false;TOUR.done=true;TOUR.k=1;tourRender()}}
  if((TOUR._r=(TOUR._r||0)+dt)>0.25){TOUR._r=0;tourLive()}}
-function tourPlot(){const p=T.tour.plot&&T.tour.plot();if(!p||p.pts.length<2)return"";const W=300,H=190,m={l:40,r:10,t:10,b:38};
- const xs=p.pts.map(q=>q[0]),ys=p.pts.map(q=>q[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const px=(x1-x0)*0.12||0.1,py=(y1-y0)*0.12||0.1;x0-=px;x1+=px;y0-=py;y1+=py;
- const X=x=>m.l+(x-x0)/(x1-x0)*(W-m.l-m.r),Y=y=>H-m.b-(y-y0)/(y1-y0)*(H-m.t-m.b);
- const tick=(a,b)=>{const st=Math.pow(10,Math.floor(Math.log10((b-a)/3)));const s=(b-a)/st>8?st*2:st;const r=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)r.push(+v.toFixed(6));return r};
- let g=`<svg viewBox="0 0 ${W} ${H}" class="tplot" role="img" aria-label="${p.xl} i ${p.yl}">`;
- for(const v of tick(x0,x1))g+=`<line x1="${X(v)}" y1="${m.t}" x2="${X(v)}" y2="${H-m.b}" class="gl"/><text x="${X(v)}" y="${H-m.b+15}" text-anchor="middle">${fmt(v,2)}</text>`;
- for(const v of tick(y0,y1))g+=`<line x1="${m.l}" y1="${Y(v)}" x2="${W-m.r}" y2="${Y(v)}" class="gl"/><text x="${m.l-5}" y="${Y(v)+3.5}" text-anchor="end">${fmt(v,2)}</text>`;
- if(p.fit)g+=`<line x1="${X(x0)}" y1="${Y(p.fit.b+p.fit.a*x0)}" x2="${X(x1)}" y2="${Y(p.fit.b+p.fit.a*x1)}" class="fit"/>`;
- for(const[x,y]of p.pts)g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="3.6" class="pt"/>`;
- return g+`<text x="${(W+m.l)/2}" y="${H-3}" text-anchor="middle" class="ax">${p.xl}</text><text x="11" y="${(H-m.b)/2}" text-anchor="middle" class="ax" transform="rotate(-90 11 ${(H-m.b)/2})">${p.yl}</text></svg>`}
+// wykres: „ładne” podziałki (1–2–2,5–5), maks. ~5 kresek na oś, oddech wokół punktów; indeksy w podpisach: U_D → U z indeksem D
+function niceTicks(a,b,n){const raw=(b-a)/n,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p,st=(f<1.5?1:f<2.25?2:f<3.5?2.5:f<7.5?5:10)*p;const r=[];for(let v=Math.ceil(a/st-1e-9)*st;v<=b+1e-9;v+=st)r.push(+v.toFixed(10));return{r,dec:Math.max(0,-Math.floor(Math.log10(st)+1e-9)+(st/p===2.5?1:0))}}
+const svgLab=t=>esc(t).replace(/([A-Za-zλ])_([A-Za-z0-9]+)/g,'<tspan font-style="italic">$1</tspan><tspan baseline-shift="sub" font-size="80%">$2</tspan>');
+function tourPlot(){const p=T.tour.plot&&T.tour.plot();if(!p||p.pts.length<2)return"";const W=340,H=250,m={l:54,r:16,t:16,b:50};
+ const xs=p.pts.map(q=>q[0]),ys=p.pts.map(q=>q[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const px=(x1-x0)*0.18||0.1,py=(y1-y0)*0.22||0.1;x0-=px;x1+=px;y0-=py;y1+=py;
+ const X=x=>m.l+(x-x0)/(x1-x0)*(W-m.l-m.r),Y=y=>H-m.b-(y-y0)/(y1-y0)*(H-m.t-m.b);const tx=niceTicks(x0,x1,4),ty=niceTicks(y0,y1,4);
+ let g=`<svg viewBox="0 0 ${W} ${H}" class="tplot" role="img" aria-label="${esc(p.xl)} i ${esc(p.yl)}"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" class="bg"/>`;
+ for(const v of tx.r)g+=`<line x1="${X(v)}" y1="${m.t}" x2="${X(v)}" y2="${H-m.b}" class="gl"/><text x="${X(v)}" y="${H-m.b+18}" text-anchor="middle">${fmt(v,tx.dec)}</text>`;
+ for(const v of ty.r)g+=`<line x1="${m.l}" y1="${Y(v)}" x2="${W-m.r}" y2="${Y(v)}" class="gl"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${fmt(v,ty.dec)}</text>`;
+ if(p.fit){const cx=v=>Math.max(m.l,Math.min(W-m.r,v));g+=`<line x1="${X(x0)}" y1="${Y(p.fit.b+p.fit.a*x0)}" x2="${X(x1)}" y2="${Y(p.fit.b+p.fit.a*x1)}" class="fit" clip-path="url(#tpc)"/>`}
+ for(const[x,y]of p.pts)g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="4.2" class="pt"/>`;
+ return g+`<clipPath id="tpc"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}"/></clipPath><text x="${(W+m.l-m.r)/2}" y="${H-8}" text-anchor="middle" class="ax">${svgLab(p.xl)}</text><text x="14" y="${(H-m.b+m.t)/2}" text-anchor="middle" class="ax" transform="rotate(-90 14 ${(H-m.b+m.t)/2})">${svgLab(p.yl)}</text></svg>`}
 const tv=v=>typeof v==="function"?v():v;
 function tourLive(){if(!TOUR)return;const s=T.tour.steps[TOUR.i];setMath($("tourTxt"),tv(s.text))
  const tb=T.tour.table,rows=tb?tb.rows():[],cols=tb?tv(tb.cols):[];const k=JSON.stringify(rows)+cols.join();if(k!==TOUR._rows){TOUR._rows=k;
@@ -46,4 +48,5 @@ function tourRender(){if(!TOUR)return;const S=T.tour.steps,s=S[TOUR.i],n=S.lengt
   <div id="tourData"></div>`;TOUR._rows=null;tourLive();const o=$("tour").querySelector(".town");if(o&&TOUR.ownOpen)o.open=true;if(o)o.ontoggle=()=>TOUR.ownOpen=o.open;
  setMath($("tourH"),s.title);setMath($("tourTxt"),tv(s.text));const rk=$("tour").querySelector(".town p");if(rk)setMath(rk,tv(s.reka));
  $("tourX").onclick=tourClose;$("tPrev").onclick=()=>tourGo(TOUR.i-1,false);$("tNext").onclick=()=>last?tourClose():tourGo(TOUR.i+1,true);const a=$("tAct");if(a)a.onclick=tourAct;
+ $("tour").querySelectorAll("[data-z]").forEach(b=>{b._src=null;setMath(b,b.innerHTML)});const ab=$("tAct");if(ab){ab._src=null;setMath(ab,ab.innerHTML)}
  $("tour").querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{zap[+b.dataset.z].run();forceRedraw();tourLive()})}
