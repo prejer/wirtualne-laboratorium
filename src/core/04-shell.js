@@ -2,7 +2,7 @@
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.41";
+const VERSION="0.42";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -106,16 +106,29 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
  const ov=$("startOv");ov.querySelector(".box").innerHTML=`<div class="kick">${T.meta.kicker}</div><h2>${T.meta.title}</h2><p>${T.meta.desc}</p>
   <div class="row srow">${T.tour?`<button class="btn sp" id="goTour">▶ Przewodnik 3D</button>`:""}<button class="btn ${T.tour?"so":"sp"}" id="goStart">${saved?"Wróć do układu":"Przejdź do symulatora"}</button><button class="btn sl" id="goTask">Treść zadania</button></div>
   <p class="smeta">Zestaw nr <b>${seed}</b>${saved?" · Stan układu zachowany":""} · <a href="#" id="newS">nowy zestaw</a></p>`;
- $("taskBox").innerHTML=T.taskHtml+(T.hints||[]).map((h,i)=>typeof h==="string"?{title:"Wskazówka "+(i+1),html:h}:h).map(h=>`<details><summary>${h.title}</summary><div class="small">${h.html}</div></details>`).join("")+`<div class="row"><button class="btn p" id="taskX">Wracam</button></div>`;
+ // okno „Treść zadania”: sekcje (wprowadzenie z wzorem, wyposażenie, zadanie, uwagi), wskazówki zwinięte; wzory w LaTeX ($…$) składa KaTeX
+ const Z=T.task,ul=(L,c)=>`<ul class="${c}">${L.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+ const hintsH=(T.hints||[]).map((h,i)=>typeof h==="string"?{title:"Wskazówka "+(i+1),html:h}:h).map(h=>`<details><summary>${h.title}</summary><div>${h.html}</div></details>`).join("");
+ setMath($("taskBox"),`<div class="tzh"><div><div class="kick">Treść zadania · ${T.meta.kicker}</div><h2>${T.meta.title}</h2></div><button class="tzx" id="taskXx" aria-label="Zamknij">×</button></div>`+
+  (Z?(Z.wstep?`<section><h3>Wprowadzenie</h3><p>${Z.wstep}</p>${Z.wzor?`<div class="tzw">$$${Z.wzor}$$</div>`:""}</section>`:"")+
+   `<section><h3>Wyposażenie</h3>${ul(Z.sprzet,"tzs")}</section>`+
+   `<section><h3>Zadanie do wykonania</h3><ul class="tzz">${Z.zadania.map(([l,t])=>`<li${l?"":' class="solo"'}>${l?`<b>${l}</b>`:""}<span>${t}</span></li>`).join("")}</ul>${Z.dane&&Z.dane.length?`<div class="tzd"><b>Dane i założenia</b>${ul(Z.dane,"")}</div>`:""}</section>`+
+   (Z.uwagi&&Z.uwagi.length?`<aside class="tzu ost"><b>Uwaga</b>${ul(Z.uwagi,"")}</aside>`:"")+
+   (Z.pomiar&&Z.pomiar.length?`<aside class="tzu"><b>Wskazówka pomiarowa</b>${ul(Z.pomiar,"")}</aside>`:"")+
+   (Z.sym?`<p class="tzsym"><b>W symulatorze:</b> ${Z.sym}</p>`:"")
+  :`<div class="tzold">${T.taskHtml||""}</div>`)+
+  (hintsH?`<section class="tzh2"><h3>Wskazówki</h3><p class="tzhn">Odkrywaj po kolei, dopiero gdy utkniesz.</p>${hintsH}</section>`:"")+
+  `<div class="tzf"><button class="btn sp" id="taskX">Przejdź do układu</button></div>`);
  let pendToast=null;try{pendToast=sessionStorage.getItem("lab-toast");sessionStorage.removeItem("lab-toast")}catch(e){}   // komunikat po losowaniu pokazujemy, gdy uczeń wejdzie do układu
  const enter=tour=>{ov.classList.remove("on");if(pendToast){const m=pendToast;pendToast=null;setTimeout(()=>toast(m),250)}if(!tour)try{if(!localStorage.getItem("lab-help-seen"))$("help").classList.add("on")}catch(e){}T.start&&T.start(!!saved);if(tour)tourOpen()};
- $("goStart").onclick=()=>enter(false);if($("goTour"))$("goTour").onclick=()=>enter(true);$("goTask").onclick=()=>$("taskOv").classList.add("on");
+ $("goStart").onclick=()=>enter(false);if($("goTour"))$("goTour").onclick=()=>enter(true);$("goTask").onclick=()=>taskOpen();
  // nowa próba: nowe ziarno losowania = nowe parametry i czysty stan (pomiary poprzedniej próby zostają przy jej ziarnie)
  const newSet=t=>{let ns;do ns=1000+Math.floor(Math.random()*899000);while(ns===seed);try{localStorage.removeItem("lab-"+T.id+"-"+ns+"-state");if(t)sessionStorage.setItem("lab-toast","Wylosowano nowe parametry układu — zacznij nową serię pomiarów")}catch(e){}location.hash="#"+T.id+"/"+ns};
  $("newS").onclick=e=>{e.preventDefault();newSet(true)};
  $("bNew").onclick=()=>{if(confirm("Wylosować nowy zestaw parametrów?\nUkryte parametry (np. współczynniki tarcia) zostaną wylosowane od nowa, układ wróci do stanu początkowego, a pomiary bieżącej próby zostaną wyczyszczone."))newSet(true)};
 
- $("bTask").onclick=()=>$("taskOv").classList.add("on");$("taskX").onclick=()=>$("taskOv").classList.remove("on");$("taskOv").addEventListener("click",e=>{if(e.target===$("taskOv"))$("taskOv").classList.remove("on")});
+ const taskOpen=()=>{$("taskBox").querySelectorAll("details[open]").forEach(d=>d.open=false);$("taskOv").classList.add("on");$("taskBox").scrollTop=0},taskClose=()=>$("taskOv").classList.remove("on");
+ $("bTask").onclick=taskOpen;$("taskX").onclick=taskClose;$("taskXx").onclick=taskClose;addEventListener("keydown",e=>{if(e.key==="Escape"&&$("taskOv").classList.contains("on")){taskClose();e.stopImmediatePropagation()}},true);$("taskOv").addEventListener("click",e=>{if(e.target===$("taskOv"))$("taskOv").classList.remove("on")});
  // górny pasek
  // skróty widoków: pierwszy to zawsze cały układ, kolejne to kluczowe miejsca pomiaru (tip — opis w dymku)
  const vb=$("views");vb.innerHTML=T.views.map((v,i)=>`<button class="pill${i===0?" main":""}" data-v="${i}"${v.tip?` title="${esc(v.tip)}"`:""}>${v.label}</button>`).join("");

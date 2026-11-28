@@ -6,7 +6,8 @@ function draw(D){D.quadNow([V(-0.5,-0.4,0),V(0.6,-0.4,0),V(0.6,0.4,0),V(-0.5,0.4
 LAB.defineTask({id:"szablon",hasTimeScale:true,   // false dla układów statycznych (bez ruchu w czasie): ukrywa przycisk tempa ×1
  
  meta:{kicker:"Szablon",title:"Nowe doświadczenie",desc:"Opis układu."},
- taskHtml:`<h2>Treść zadania</h2><p>…</p>`,
+ // treść w sekcjach; wzory w LaTeX między $…$ (w stringach JS podwajaj ukośniki: "$\\lambda_g$")
+ task:{wstep:"…",wzor:"…",sprzet:["…"],zadania:[["A)","…"],["B)","…"]],dane:[],uwagi:[],pomiar:[],sym:"…"},
  params:{m:{min:0.09,max:0.11}},
  scene:{draw,shadowArea:[V(-0.5,-0.4,0),V(0.6,-0.4,0),V(0.6,0.4,0),V(-0.5,0.4,0)]},
  views:[{label:"3D",cam:()=>({t:V(0.05,0,0.05),yaw:0.6,pitch:0.4,dist:0.8})}],

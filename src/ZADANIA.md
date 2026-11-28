@@ -15,7 +15,7 @@ Zadanie to jeden plik w `zadania/` + wpis w `zadania/index.js`. Plik przekazuje 
 LAB.defineTask({
   id:"of73-2-olowek",
   meta:{kicker:"…", title:"…", desc:"…"},          // karta startowa
-  taskHtml:`<h2>Treść zadania</h2>…`,                // modal „Zadanie”
+  task:{wstep, wzor, sprzet:[…], zadania:[["A)","…"]], dane, uwagi, pomiar, sym},  // okno „Treść zadania” w sekcjach; LaTeX w $…$ (taskHtml — stary zapis, nadal działa)
   hints:[{title:"Podpowiedź: …", html:"…"}],         // rozwijane w modalu (opcjonalne)
   params:{f0:{min:0.20,max:0.30}},                   // ukryte parametry, losowane z numeru zestawu
   scene:{draw, light:V(…), shadowArea:[…]},          // draw(D) rysuje scenę API D (cyl, box, band, face, line, tapeNow…)

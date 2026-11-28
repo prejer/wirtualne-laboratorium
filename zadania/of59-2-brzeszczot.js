@@ -105,10 +105,8 @@ const TOURDEF={exit(){q=0;qd=0;TR.ruler=false},
 ]};
 LAB.defineTask({id:"of59-2-brzeszczot",hasTimeScale:true,tour:TOURDEF,
  meta:{kicker:"LIX OF · II etap · 2009/10",title:"Drgania brzeszczotu",desc:"Brzeszczot w ścisku przy krawędzi stołu, spinacz na końcu, papier milimetrowy. Sprawdź hipotezę f = A·L^γ."},
- taskHtml:`<h2>Drgania brzeszczotu</h2><p>Hipoteza: częstość drgań brzeszczotu zamocowanego jednym końcem zależy od długości części drgającej L jak <b>f = A·L<sup>γ</sup></b>.</p>
- <p><b>Masz:</b> stalowy brzeszczot, ścisk stolarski z klockiem, papier milimetrowy (szablon za końcem brzeszczotu), spinacz biurowy, linijkę.</p>
- <p><b>Zweryfikuj hipotezę</b> i wyznacz γ.</p><p class="muted">Odegnij koniec brzeszczotu i puść. Słuchaj spinacza — póki podskakuje, słychać grzechotanie. Uwaga: krawędź brzeszczotu jest ostra.</p>`,
- hints:["Leżący spinacz odrywa się, gdy przyspieszenie brzeszczotu w dół przekracza g.","Dla drgań harmonicznych a_max = (2πf)²·a, więc w chwili, gdy spinacz przestaje podskakiwać: f = (1/2π)·√(g/a).","Wykreśl ln f od ln L — jeśli punkty leżą na prostej, jej nachylenie to γ."],
+ task:{"wstep": "Hipoteza: częstość drgań brzeszczotu zamocowanego jednym końcem zależy od długości $L$ części drgającej jak potęga:", "wzor": "f = A\\,L^{\\gamma}", "sprzet": ["stalowy brzeszczot", "ścisk stolarski z klockiem", "papier milimetrowy (szablon za końcem brzeszczotu)", "spinacz biurowy", "linijka"], "zadania": [["", "Zweryfikuj hipotezę i wyznacz wykładnik $\\gamma$."]], "uwagi": ["Krawędź brzeszczotu jest ostra."], "sym": "Odegnij koniec brzeszczotu i puść. Póki spinacz podskakuje, słychać grzechotanie."},
+ hints:["Leżący spinacz odrywa się, gdy przyspieszenie brzeszczotu w dół przekracza $g$.", "Dla drgań harmonicznych $a_{\\max} = (2\\pi f)^2 a$, więc w chwili, gdy spinacz przestaje podskakiwać: $f = \\dfrac{1}{2\\pi}\\sqrt{g/a}$.", "Wykreśl $\\ln f$ od $\\ln L$ — jeśli punkty leżą na prostej, jej nachylenie to $\\gamma$."],
  params:{h:{min:0.00043,max:0.00048},delta:{min:0.004,max:0.010},Q:{min:60,max:95},mc:{min:0.00045,max:0.0006}},
  scene:{table:TB,draw,light:V(0.4,-0.3,1)},
  views:[{label:"Z boku",cam:()=>({t:V(0,0.13,-0.01),yaw:Math.PI/2-0.02,pitch:0.04,dist:0.45})},{label:"3D",cam:()=>({t:V(0,0.08,-0.02),yaw:2.2,pitch:0.35,dist:0.75})},

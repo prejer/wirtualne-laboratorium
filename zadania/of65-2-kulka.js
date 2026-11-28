@@ -49,11 +49,8 @@ function draw(D){const G=geo();
  S.chusteczki({c:V(0.55,0.25,0)})}
 LAB.defineTask({id:"of65-2-kulka",hasTimeScale:true,
  meta:{kicker:"LXV OF · II etap · 2015/16",title:"Tarcie toczne kulki",desc:"Deska z gumą na pudle, stalowa kulka, papier milimetrowy, kalka, plastelina."},
- taskHtml:`<h2>Tarcie toczne kulki</h2><p>Kulka tocząca się bez poślizgu doznaje oporu toczenia: siły F<sub>T</sub> = R·k/r przeciwnej do ruchu (R — reakcja podłoża, r — promień kulki, k — współczynnik tarcia tocznego).</p>
- <p><b>Masz:</b> stalową kulkę, deskę pokrytą gumą, kartonowe pudło, papier milimetrowy, kalkę, plastelinę, linijki.</p>
- <p><b>Wyznacz:</b> współczynnik tarcia tocznego k kulki o gumę oraz stosunek I/(mr²).</p>
- <p class="muted">Kulka stacza się z deski i spada na stół — ślad zostaje na papierze pod kalką. Podnieś kalkę, żeby go zobaczyć. Sam zmierz l, h, d i nachylenie deski.</p>`,
- hints:["Prędkość kulki na końcu deski wyznaczysz z zasięgu rzutu: v² = g·d² / (2cos²α·(h − d·tgα)).","Na równi: a = g(sinα − (k/r)cosα)/(1 + I/mr²), a v² = 2al. Wykreśl v²/(2gl·cosα) od tgα — prosta y = p(x − q).","Z prostej: I/(mr²) = 1/p − 1, k = q·r. Promień kulki: zmierz jej średnicę linijką albo obwód paskiem papieru."],
+ task:{"wstep": "Kulka tocząca się bez poślizgu doznaje oporu toczenia — siły przeciwnej do ruchu ($R$ — reakcja podłoża, $r$ — promień kulki, $k$ — współczynnik tarcia tocznego):", "wzor": "F_T = \\frac{R\\,k}{r}", "sprzet": ["stalowa kulka", "deska pokryta gumą", "kartonowe pudło", "papier milimetrowy i kalka", "plastelina", "linijki"], "zadania": [["A)", "Wyznacz współczynnik tarcia tocznego $k$ kulki o gumę."], ["B)", "Wyznacz stosunek $I/(mr^2)$."]], "sym": "Kulka stacza się z deski i spada na stół — ślad zostaje na papierze pod kalką. Podnieś kalkę, żeby go zobaczyć. Długości $l$, $h$, $d$ i nachylenie deski mierzysz sam."},
+ hints:["Prędkość kulki na końcu deski wyznaczysz z zasięgu rzutu: $v^2 = \\dfrac{g\\,d^2}{2\\cos^2\\alpha\\,(h - d\\operatorname{tg}\\alpha)}$.", "Na równi: $a = \\dfrac{g\\left(\\sin\\alpha - \\frac{k}{r}\\cos\\alpha\\right)}{1 + I/mr^2}$, a $v^2 = 2al$. Wykreśl $\\dfrac{v^2}{2gl\\cos\\alpha}$ od $\\operatorname{tg}\\alpha$ — to prosta $y = p\\,(x - q)$.", "Z prostej: $I/(mr^2) = 1/p - 1$, $\\ k = q\\,r$. Promień kulki: zmierz średnicę linijką albo obwód paskiem papieru."],
  params:{k:{min:7e-5,max:1.3e-4},beta:{min:0.395,max:0.405},r:{min:0.0066,max:0.0069}},
  scene:{table:TB,draw,light:V(0.3,-0.55,1)},
  views:[{label:"Z boku",cam:()=>({t:V(0.02,0,0.17),yaw:0,pitch:0.16,dist:0.75})},{label:"3D",cam:()=>({t:V(-0.02,0,0.14),yaw:0.7,pitch:0.4,dist:1.1})},
