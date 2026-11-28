@@ -4,7 +4,7 @@
    Elektryka: zasilacz → opornik 460 Ω → dioda (napięcie złącza + opór doprowadzeń), woltomierz na oporniku albo na diodzie. */
 (()=>{const{V,add,sub,mul,dot,len,nrm,Z}=LAB;const S=LAB.sprzet;let P={},gauss=()=>0;
 const TB={x0:-0.55,x1:0.55,y0:-0.38,y1:0.38},DTR=1.55e-6,RCD=0.06,RS=460;
-const DIODY=[{n:"czerwona",kol:"#e3261c",lp:"lpR",sg:9,ug:"ugR",rs:22},{n:"zielona",kol:"#2fbf4a",lp:"lpG",sg:13,ug:"ugG",rs:30},{n:"niebieska",kol:"#2d6bff",lp:"lpB",sg:11,ug:"ugB",rs:38}];
+const DIODY=[{n:"czerwona",kol:"#e3261c",lp:"lpR",sg:9,ug:"dugR",rs:22},{n:"zielona",kol:"#2fbf4a",lp:"lpG",sg:13,ug:"dugG",rs:30},{n:"niebieska",kol:"#2d6bff",lp:"lpB",sg:11,ug:"dugB",rs:38}];
 const st={x:0.04,H:0.26,dioda:0,U:0,woltomierz:1,zak:3,odczyt:"",linX:0.0};let tD=0;
 const LED=()=>V(0,0,st.H);const cdC=()=>V(st.x+0.04,0,0);const marker=()=>V(st.x,0,0.0013);
 // --- elektryka: U = I·(R + R_s) + U_j(I),  U_j = U_g + nV_T·ln(I/3 mA) (prawie stałe powyżej 3 mA) ---
@@ -128,7 +128,7 @@ LAB.defineTask({id:"of56-2-led-cd",tour:TOURDEF,
  <p><b>A)</b> Wyznacz λ<sub>g</sub> każdej diody dla kilku prądów z zakresu 3–10 mA. <b>B)</b> Wyznacz stałą Plancka (c = 2,998·10⁸ m/s, e = 1,602·10⁻¹⁹ C). Przyjmij, że powyżej 3 mA napięcie na złączu jest stałe, a wzrost napięcia na diodzie wynika ze stałego oporu doprowadzeń.</p>
  <p class="muted">Uwaga: prąd powyżej 10 mA może uszkodzić diodę. Patrz z góry na znacznik na płycie (widok „Oko”) i przesuwaj płytę wzdłuż znacznika.</p>`,
  hints:["Gdy znacznik jest pod diodą, widzisz jej lustrzane odbicie (rząd zerowy). Przesuwaj płytę — w odległości x pojawi się barwny obraz pierwszego rzędu.","Warunek siatki dla światła biegnącego pionowo do oka: d·sinα = λ, a sinα = x/√(x² + H²).","Prąd: I = U_R/460 Ω. U_g z ekstrapolacji U_diody(I) do I = 0; potem U_g od 1/λ_g — prosta o nachyleniu hc/e."],
- params:{lpR:{min:628,max:640},lpG:{min:562,max:572},lpB:{min:462,max:474},ugR:{min:0.0,max:0.07},ugG:{min:0.0,max:0.07},ugB:{min:0.0,max:0.07},rsf:{min:0.85,max:1.15}},
+ params:{lpR:{min:628,max:640},lpG:{min:562,max:572},lpB:{min:462,max:474},dugR:{min:0.0,max:0.07},dugG:{min:0.0,max:0.07},dugB:{min:0.0,max:0.07},rsf:{min:0.85,max:1.15}},
  scene:{table:TB,draw,light:V(0.3,-0.5,1)},
  views:[{label:"3D",cam:()=>({t:V(0,0.04,0.1),yaw:0.55,pitch:0.42,dist:0.85})},{label:"Oko",cam:()=>({t:marker(),yaw:0,pitch:1.563,dist:0.34})},
   {label:"Z boku",cam:()=>({t:V(0.05,0,0.13),yaw:0,pitch:0.05,dist:0.6})},{label:"Elektryka",cam:()=>({t:V(-0.12,0.18,0.03),yaw:0.1,pitch:0.85,dist:0.5})}],
