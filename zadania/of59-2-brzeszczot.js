@@ -67,6 +67,8 @@ function showA(D,c,viz){const M=mech(),x=st.L-st.clipD,y=YC+x,z0=-M.sag(x)+topZ(
  viz.ring(c,D,V(BX,y,z0+0.002),"spinacz","#1f3d63",9);
  if(A>0.0004)viz.dim(c,D,V(xs,y+0.012,z0),V(xs,y+0.012,z0-A),"a = "+F(A*1000,1)+" mm","#c8372d")}
 const TOURDEF={exit(){q=0;qd=0;TR.ruler=false},
+ snap:()=>({L:st.L,clipD:st.clipD,q,qd,rows:TR.rows,ruler:TR.ruler,lastDet,tAir:tAir-simT,tRel:tRel-simT,air:clip.air,cz:clip.z,cv:clip.v}),
+ restore(o){st.L=o.L;st.clipD=o.clipD;q=o.q;qd=o.qd;held=false;TR.rows=o.rows;TR.ruler=o.ruler;lastDet=o.lastDet;tAir=simT+o.tAir;tRel=simT+o.tRel;clip.air=o.air;clip.z=o.cz;clip.v=o.cv;TR.seq=null},
  table:{cols:["L [cm]","a [mm]","f [Hz]","ln(L/m)","ln(f/Hz)"],rows:()=>TR.rows.map(r=>[F(r.L*100,1),F(r.a*1000,2),F(r.f,2),F(Math.log(r.L),3),F(Math.log(r.f),3)])},
  plot:()=>{const f=fitLog();return{pts:TR.rows.map(r=>[Math.log(r.L),Math.log(r.f)]),fit:f,xl:"ln(L / 1 m)",yl:"ln(f / 1 Hz)"}},
  steps:[
@@ -74,25 +76,25 @@ const TOURDEF={exit(){q=0;qd=0;TR.ruler=false},
   pokaz(D,c,viz){viz.ring(c,D,V(0.012,-0.06,0.04),"klocek i ścisk","#1f3d63",16);viz.ring(c,D,V(BX,YC+st.L-st.clipD,topZ()),"spinacz","#1f3d63",10);viz.ring(c,D,V(-0.035,0.2,-0.03),"papier milimetrowy","#1f3d63",18)},
   text:`<p>Stalowy brzeszczot jest dociśnięty do krawędzi stołu drewnianym klockiem i ściskiem. Wystaje poza stół na długość <span class="fx">L</span> — ta część drga.</p><p>Na wolnym końcu leży spinacz biurowy. Za końcem stoi pudło z przyklejonym papierem milimetrowym: na jego tle odczytamy amplitudę drgań.</p>`},
  {title:"Długość części drgającej",cam:()=>({t:V(BX+0.02,YC+st.L*0.5,0.0),yaw:0.35,pitch:0.95,dist:0.5}),enter(){q=0;qd=0;TR.ruler=true},pokaz:showL,
-  auto:{start(){st.L=0.27},tick:()=>true},reka:{opis:"Ustaw długość: złap brzeszczot przy ścisku i wsuń go albo wysuń. Linijkę przykładasz zerem do krawędzi klocka.",gotowe:()=>true},
+  reka:"Długość zmieniasz, łapiąc brzeszczot przy ścisku i wsuwając go albo wysuwając. Linijkę przykładasz zerem do krawędzi klocka.",
   text:()=>`<p>Przykładamy linijkę zerem do krawędzi klocka i odczytujemy, gdzie kończy się brzeszczot.</p><span class="tres">L = ${F(st.L*100,1)} cm</span><p>Hipoteza z zadania: <span class="fx">f = A·L<sup>γ</sup></span>. Żeby ją sprawdzić, potrzebujemy częstości dla kilku długości.</p>`},
- {title:"Wzbudzamy drgania",cam:()=>camSide(0.45),nauka:true,enter(){TR.ruler=false;TR.t0=simT},
-  auto:{start(){pluck()},tick:()=>simT-tRel>0.5},reka:{opis:"Złap koniec brzeszczotu, pociągnij go w dół o kilka centymetrów i puść.",gotowe:()=>tRel>TR.t0},
+ {title:"Wzbudzamy drgania",cam:()=>camSide(0.45),nauka:true,enter(){TR.ruler=false;q=0;qd=0},
+  ruch:{label:"Odegnij i puść",start(){pluck()},tick:()=>simT-tRel>1.5},reka:"Złap koniec brzeszczotu, pociągnij go w dół o kilka centymetrów i puść.",
   pokaz(D,c,viz){viz.ring(c,D,V(BX,YC+st.L-st.clipD,topZ()),"spinacz","#1f3d63",10)},
   text:`<p>Odginamy koniec o około 4 cm i puszczamy. Spinacz zaczyna podskakiwać — słychać grzechotanie.</p><p>Dlaczego? Spinacz leży na brzeszczocie swobodnie. Gdy brzeszczot spada w dół z przyspieszeniem większym niż <span class="fx">g</span>, „ucieka” spod spinacza i spinacz na chwilę się odrywa.</p><p>Strzałki w trybie Nauka: fioletowa to przyspieszenie brzeszczotu, czerwona to <span class="fx">g</span>.</p>`},
- {title:"Amplituda maleje",cam:camEnd,nauka:true,pokaz:showA,
-  auto:{start(){},tick:quiet},reka:{opis:"Patrz na koniec brzeszczotu na tle papieru i poczekaj, aż spinacz przestanie podskakiwać.",gotowe:quiet},
+ {title:"Amplituda maleje",cam:camEnd,nauka:true,pokaz:showA,enter(){q=0;qd=0},
+  ruch:{label:"Puść i obserwuj do końca",start(){pluck()},tick:quiet},reka:"Odegnij i puść koniec, patrz na koniec brzeszczotu na tle papieru i poczekaj, aż spinacz przestanie podskakiwać.",
   text:()=>`<p>Drgania są tłumione, więc amplituda maleje. Maleje też największe przyspieszenie <span class="fx">a<sub>max</sub> = (2πf)²·A</span>.</p><p>Obserwujemy koniec brzeszczotu na tle papieru milimetrowego i czekamy na chwilę, w której spinacz przestaje podskakiwać.</p><span class="tres">amplituda przy spinaczu: ${F(aEnv*mech().ph*1000,1)} mm · spinacz ${clip.air||simT-tAir<0.15?"podskakuje":"leży"}</span>`},
- {title:"Odczyt i obliczenie f",cam:camEnd,enter(){if(quiet()&&!TR.rows.some(r=>r.L===st.L&&r.a===lastDet))record()},
+ {title:"Odczyt i obliczenie f",cam:camEnd,enter(){if(quiet())record()},
   pokaz(D,c,viz){const r=TR.rows[TR.rows.length-1];if(!r)return;const M=mech(),x=st.L-st.clipD,y=YC+x,z0=-M.sag(x)+topZ();viz.dim(c,D,V(-0.033,y+0.012,z0),V(-0.033,y+0.012,z0-r.a),"a = "+F(r.a*1000,2)+" mm","#c8372d")},
   text:()=>{const r=TR.rows[TR.rows.length-1];if(!r)return`<p>Nie ma jeszcze pomiaru: wróć krok wcześniej i poczekaj, aż spinacz ucichnie.</p>`;return`<p>Spinacz ucichł, gdy amplituda na papierze wynosiła</p><span class="tres">a = ${F(r.a*1000,2)} mm</span><p>W tej chwili największe przyspieszenie brzeszczotu jest równe dokładnie <span class="fx">g</span>:</p><p><span class="fx">(2πf)²·a = g  ⇒  f = (1/2π)·√(g/a)</span></p><span class="tres">f = ${F(r.f,2)} Hz</span><p>Częstość zmierzyliśmy bez stopera — samą linijką.</p>`}},
- {title:"Kolejne długości",cam:()=>camSide(0.55),speed:3,pokaz:showL,
-  auto:{start(){TR.seq={i:0,ph:"set",t:0}},tick(){const S=TR.seq;if(!S||S.i>=DL.length)return true;
+ {title:"Kolejne długości",cam:()=>camSide(0.55),pokaz:showL,enter(){q=0;qd=0},
+  ruch:{label:"Zmierz 5 kolejnych długości",speed:3,start(){TR.seq={i:0,ph:"set",t:0}},tick(){const S=TR.seq;if(!S||S.i>=DL.length)return true;
    if(S.ph==="set"){st.L=DL[S.i];q=0;qd=0;S.ph="go";S.t=simT}
    else if(S.ph==="go"&&simT-S.t>0.4){pluck();S.ph="wait"}
    else if(S.ph==="wait"&&quiet()){record();S.i++;S.ph="set"}
    return false}},
-  reka:{opis:"Dla każdej długości: zmień L, odegnij i puść koniec, poczekaj, aż spinacz ucichnie, i kliknij „Zapisz pomiar”. Zrób co najmniej 4 długości.",gotowe:()=>TR.rows.length>=5},
+  reka:"Dla każdej długości: zmień L, odegnij i puść koniec, poczekaj, aż spinacz ucichnie, i kliknij „Zapisz pomiar”. Zrób co najmniej 4 długości.",
   zapis:[{label:"Zapisz pomiar",run(){if(quiet())record();else LAB.flash("Poczekaj, aż spinacz ucichnie po puszczeniu brzeszczotu")}}],
   text:()=>`<p>Powtarzamy to samo dla krótszych brzeszczotów: wsuwamy go głębiej pod klocek, odginamy, puszczamy i czekamy, aż spinacz ucichnie.</p><span class="tres">L = ${F(st.L*100,1)} cm · pomiarów: ${TR.rows.length}</span><p>Krótszy brzeszczot drga szybciej, więc spinacz ucicha przy mniejszej amplitudzie.</p>`},
  {title:"Wykres logarytmiczny",cam:()=>({t:V(0,0.08,-0.02),yaw:2.2,pitch:0.38,dist:0.75}),enter(){q=0;qd=0},

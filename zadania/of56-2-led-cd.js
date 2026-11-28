@@ -29,7 +29,7 @@ function glow(Pp,E,I,da){da=da||0.044;const c=cdC(),gv=sub(V(Pp.x,Pp.y,0),V(c.x,
  a*=wt*amp;if(a<0.02)return null;const n=Math.max(R,G,B)||1;return{a,c:`rgba(${Math.round(R/n*255)},${Math.round(G/n*255)},${Math.round(B/n*255)},${Math.min(1,a).toFixed(3)})`}}
 function draw(D){const e=diode(),d=DIODY[st.dioda],L=LED(),c=cdC();
  // statyw z łapą trzymającą diodę świecącą w dół
- D.box(V(0,0.17,0.005),V(0.06,0,0),V(0,0.05,0),V(0,0,0.005),"#30343a",{metal:15,spec:0.3});D.cyl(V(0,0.17,0.01),V(0,0.17,st.H+0.06),0.005,"#a9b0b8",{n:12,metal:40,spec:0.6});
+ D.box(V(0,0.17,0.005),V(0.06,0,0),V(0,0.05,0),V(0,0,0.005),"#30343a",{metal:15,spec:0.3});D.cyl(V(0,0.17,0.01),V(0,0.17,0.48),0.005,"#a9b0b8",{n:12,metal:40,spec:0.6});D.cyl(V(0,0.17,0.48),V(0,0.17,0.483),0.0055,"#30343a",{n:12});   // drąg statywu ma stałą długość — przesuwa się tylko łapa
  D.box(V(0,0.17,st.H+0.03),V(0.012,0,0),V(0,0.012,0),V(0,0,0.012),"#26292e",{metal:15});D.cyl(V(0,0.165,st.H+0.03),V(0,0.008,st.H+0.03),0.004,"#a9b0b8",{n:10,metal:40});
  D.box(V(0,0.004,st.H+0.03),V(0.008,0,0),V(0,0.008,0),V(0,0,0.01),"#26292e",{metal:15});
  const lit=Math.min(1,e.I/0.006),o={n:16,amb:0.45+0.55*lit,spec:0.5,alpha:0.88};D.cyl(V(0,0,st.H+0.02),V(0,0,st.H+0.012),0.0029,d.kol,o);D.cyl(V(0,0,st.H+0.012),V(0,0,st.H+0.0045),0.0025,d.kol,o);D.cyl(V(0,0,st.H+0.0045),V(0,0,st.H+0.0027),0.0025,d.kol,{...o,r1:0.0008});
@@ -75,43 +75,49 @@ function showX(D,c,viz){const m=marker();showZero(D,c,viz);viz.line(c,D,V(m.x,0,
 function showH(D,c,viz){viz.dim(c,D,V(-0.012,0,0.0013),V(-0.012,0,st.H),"H = "+F(st.H*100,1)+" cm","#c8372d");viz.ring(c,D,LED(),"czubek diody","#1f3d63",9);viz.ring(c,D,V(0,0,0.0013),"powierzchnia płyty","#1f3d63",9)}
 function showMeters(D,c,viz){viz.ring(c,D,V(0.3,0.207,0.035),"woltomierz: "+(st.woltomierz===1?"U_D":st.woltomierz===2?"U_R":"odłączony"),"#1f3d63",18);viz.ring(c,D,V(-0.41,0.05,0.11),"U zasilacza","#1f3d63",18);viz.ring(c,D,V(-0.17,0.2,0.012),"opornik 460 Ω","#1f3d63",14)}
 const TOURDEF={exit(){TR.slide=null;TR.follow=false},
+ snap:()=>({st:{...st},TR:{ph:TR.ph,pts:TR.pts,res:TR.res,follow:TR.follow}}),restore(o){Object.assign(st,o.st);Object.assign(TR,o.TR);TR.slide=null;TR.res=TR.res.map(r=>r||undefined)},
  table:{cols:()=>TR.ph==="el"?["I [mA]","U<sub>R</sub> [V]","U<sub>D</sub> [V]"]:["dioda","x [cm]","λ<sub>g</sub> [nm]","U<sub>g</sub> [V]"],
   rows:()=>TR.ph==="el"?TR.pts.map(p=>[F(p.I*1000,2),F(p.UR,3),F(p.UD,3)]):TR.res.filter(Boolean).map(r=>[r.n,F(r.x*100,2),F(r.lam,0),r.Ug!=null?F(r.Ug,3):"—"])},
  plot:()=>{if(TR.ph==="el"){const P2=TR.pts.map(p=>[p.I*1000,p.UD]);return{pts:P2,fit:fit(P2),xl:"prąd I [mA]",yl:"napięcie diody [V]"}}
   const R=TR.res.filter(r=>r&&r.Ug!=null);const P2=R.map(r=>[1e9/r.lam*1e-6,r.Ug]);return{pts:P2,fit:fit(P2),xl:"1/λ graniczne [1/µm]",yl:"napięcie progowe [V]"}},
  steps:[
- {title:"Układ pomiarowy",cam:()=>({t:V(-0.05,0.08,0.1),yaw:0.55,pitch:0.42,dist:0.95}),enter(){TR.ph="wstep";TR.pts=[];TR.res=[];st.dioda=0;st.x=0.0;st.H=0.26;st.woltomierz=2;setI(0.005)},
+ {title:"Układ pomiarowy",cam:()=>({t:V(-0.05,0.08,0.1),yaw:0.55,pitch:0.42,dist:0.95}),enter(){TR.ph="wstep";TR.pts=[];TR.res=[];st.dioda=0;st.x=0.06;st.H=0.26;st.woltomierz=2;setI(0.005)},
   pokaz(D,c,viz){viz.ring(c,D,LED(),"dioda","#1f3d63",12);viz.ring(c,D,cdC(),"płyta CD","#1f3d63",20);viz.ring(c,D,V(-0.17,0.2,0.01),"opornik 460 Ω","#1f3d63",14)},
   text:`<p>Dioda LED jest przyklejona do statywu i świeci pionowo w dół na płytę CD. Ścieżki płyty są oddalone o <span class="fx">d = 1,55 µm</span> — płyta działa jak odbiciowa siatka dyfrakcyjna.</p><p>Diodę zasila zasilacz przez opornik 460 Ω. Woltomierz przekładamy między opornikiem (z niego liczymy prąd) a diodą.</p>`},
- {title:"Punkt pod diodą",cam:camLin,pokaz:showZero,
-  auto:{start(){slideTo(0,1.2)},tick:slideStep},reka:{opis:"Przesuń płytę tak, żeby w znaczniku widać było zwykłe odbicie diody (patrz w widoku Oko). Znacznik jest wtedy dokładnie pod diodą.",gotowe:()=>Math.abs(st.x)<0.003},
+ {title:"Punkt pod diodą",cam:camLin,pokaz:showZero,enter(){TR.follow=false},
+  ruch:{label:"Przesuń znacznik pod diodę",start(){slideTo(0,1.5)},tick:slideStep},
+  reka:"Złap płytę i przesuń ją tak, żeby w widoku Oko w znaczniku było widać zwykłe odbicie diody. Znacznik jest wtedy dokładnie pod diodą.",
   text:()=>`<p>Gdy znacznik jest dokładnie pod diodą, widać w nim zwykłe lustrzane odbicie diody (rząd zerowy). W tym położeniu odczytujemy, gdzie na linijce jest znacznik:</p><span class="tres">pod diodą: ${F(rd(0),1)} cm na linijce</span><p>Od tego miejsca będziemy liczyć przesunięcie <span class="fx">x</span>.</p>`},
- {title:"Wysokość diody H",cam:()=>({t:V(0.0,0.03,0.13),yaw:0.35,pitch:0.08,dist:0.55}),pokaz:showH,
+ {title:"Wysokość diody H",cam:()=>({t:V(0.0,0.03,0.13),yaw:0.35,pitch:0.08,dist:0.55}),pokaz:showH,enter(){st.x=0},
   text:()=>`<p>Pionową linijką mierzymy wysokość czubka diody nad powierzchnią płyty:</p><span class="tres">H = ${F(st.H*100,1)} cm</span><p>Im wyżej dioda, tym dalej trzeba przesunąć płytę — ale wynik λ się nie zmienia.</p>`},
- {title:"Szukamy granicy widma",cam:camOko,enter(){TR.follow=true},
-  auto:{start(){slideTo(xEdge(),6)},tick:slideStep},reka:{opis:"Patrząc w widoku Oko, przesuwaj płytę powoli od diody, aż w znaczniku pojawi się pierwsza barwa.",gotowe:()=>st.x>=xEdge()-0.002},
+ {title:"Szukamy granicy widma",cam:camOko,enter(){st.x=0;TR.follow=true},
+  ruch:{label:"Przesuń płytę",start(){st.x=0;slideTo(xEdge(),6)},tick:slideStep},
+  reka:"Patrząc w widoku Oko, przesuwaj płytę powoli od diody, aż w znaczniku pojawi się pierwsza barwa.",
   text:()=>{const x=st.x;return`<p>Przesuwamy płytę wzdłuż linijki. Do oka trafia światło ugięte pod kątem α, dla którego <span class="fx">d·sinα = λ</span>. Im dalej odsuniemy znacznik, tym dłuższa fala do nas dociera.</p><span class="tres">x = ${F(x*100,2)} cm · λ = ${F(DTR*x/Math.hypot(x,st.H)*1e9,0)} nm</span><p>Najkrótsze fale, które dioda w ogóle wysyła, pojawią się w znaczniku jako pierwsze — to szukana granica λ<sub>g</sub>.</p>`}},
- {title:"Odczyt λ<sub>g</sub>",cam:camLin,enter(){TR.follow=false;recLam()},pokaz:showX,
+ {title:"Odczyt λ<sub>g</sub>",cam:camLin,pokaz:showX,enter(){TR.follow=false;if(st.x<0.01)st.x=xEdge();recLam()},
+  reka:"Jeśli ustawiłeś płytę sam, zapisz jej położenie.",zapis:[{label:"Zapisz λ<sub>g</sub> z obecnego położenia",run(){recLam()}}],
   text:()=>{const r=TR.res[st.dioda];return`<p>Barwa pojawiła się w znaczniku. Odczytujemy położenie znacznika na linijce i odejmujemy położenie pod diodą:</p><span class="tres">x = ${F(rd(r.x),1)} cm − ${F(rd(0),1)} cm = ${F(r.x*100,2)} cm</span><p><span class="fx">λ<sub>g</sub> = d·x / √(x² + H²)</span></p><span class="tres">λ<sub>g</sub> = ${F(r.lam,0)} nm</span>`}},
- {title:"Prąd i napięcie diody",cam:camEl,speed:2,enter(){TR.ph="el";TR.pts=[];TR.seq={i:0,t:simT}},pokaz:showMeters,
-  auto:{start(){TR.pts=[];TR.seq={i:0,t:simT}},tick(){const S=TR.seq;if(S.i>=IS.length)return true;if(simT-S.t>1.2){measUD(IS[S.i]);st.woltomierz=1;S.i++;S.t=simT}return false}},
-  reka:{opis:"Pokrętłem U ustaw prąd 3–10 mA. Woltomierz na oporniku: I = U<sub>R</sub> / 460 Ω. Potem woltomierz na diodzie: U<sub>D</sub>. Zapisz co najmniej 3 punkty.",gotowe:()=>TR.pts.length>=3},
+ {title:"Prąd i napięcie diody",cam:camEl,pokaz:showMeters,enter(){TR.ph="el";TR.pts=[];st.woltomierz=2},
+  ruch:{label:"Zmierz 4 punkty",speed:2,start(){TR.pts=[];TR.seq={i:0,t:simT}},tick(){const S=TR.seq;if(S.i>=IS.length)return true;if(simT-S.t>1.2){measUD(IS[S.i]);st.woltomierz=1;S.i++;S.t=simT}return false}},
+  reka:"Pokrętłem U ustaw prąd 3–10 mA. Woltomierz na oporniku: I = U<sub>R</sub> / 460 Ω. Potem woltomierz na diodzie: U<sub>D</sub>. Zapisz co najmniej 3 punkty.",
   zapis:[{label:"Zapisz punkt (I, U<sub>D</sub>)",run(){if(!measUD())LAB.flash("Prąd jest za mały — zwiększ napięcie zasilacza")}}],
   text:()=>`<p>Ustawiamy kilka prądów od 3 do 10 mA. Prąd liczymy z napięcia na oporniku: <span class="fx">I = U<sub>R</sub> / 460 Ω</span>. Potem przekładamy woltomierz na diodę i odczytujemy <span class="fx">U<sub>D</sub></span>.</p><span class="tres">U zasilacza = ${F(st.U,2)} V · I = ${F(diode().I*1000,2)} mA</span><p>Napięcie diody rośnie liniowo z prądem — to spadek na oporze doprowadzeń.</p>`},
- {title:"Napięcie progowe U<sub>g</sub>",cam:camEl,enter(){recUg()},
+ {title:"Napięcie progowe U<sub>g</sub>",cam:camEl,enter(){if(TR.pts.length<2){for(const I of IS)measUD(I)}recUg()},
   text:()=>{const r=TR.res[st.dioda];if(!r||r.Ug==null)return`<p>Potrzebne są co najmniej dwa punkty (I, U<sub>D</sub>) — wróć krok wcześniej.</p>`;return`<p>Według treści zadania napięcie na samym złączu jest powyżej 3 mA stałe. Prosta <span class="fx">U<sub>D</sub>(I)</span> przecina oś U w punkcie <span class="fx">I = 0</span> właśnie przy tym napięciu.</p><span class="tres">U<sub>g</sub> = ${F(r.Ug,3)} V · opór doprowadzeń ≈ ${F(r.Rs,1)} Ω</span><p>Elektron przechodzący przez złącze zyskuje energię <span class="fx">eU<sub>g</sub></span> — tyle może najwyżej oddać fotonowi.</p>`}},
- {title:"Zielona i niebieska dioda",cam:camOko,speed:2,enter(){TR.ph="lam"},
-  auto:{start(){TR.follow=true;TR.seq={d:1,ph:"set",t:simT}},tick(){const S=TR.seq;if(S.d>2){TR.follow=false;return true}
-   if(S.ph==="set"){st.dioda=S.d;st.x=0.0;setI(0.005);slideTo(xEdge(),3);S.ph="slide";LAB.goCam(camOko(),600)}
-   else if(S.ph==="slide"&&slideStep()){recLam();S.ph="el";S.t=simT;TR.pts=[]}
-   else if(S.ph==="el"&&simT-S.t>1.5){for(const I of IS)measUD(I);recUg();S.d++;S.ph="set"}
-   return false}},
-  reka:{opis:"Zmień diodę przyciskiem „Dioda” na pasku i powtórz pomiary: przesuń płytę do pierwszej barwy i zapisz λ<sub>g</sub>, potem zapisz kilka punktów (I, U<sub>D</sub>) i policz U<sub>g</sub>.",gotowe:()=>TR.res.filter(r=>r&&r.Ug!=null).length>=3},
-  zapis:[{label:"Zapisz λ<sub>g</sub>",run(){recLam();TR.pts=[]}},{label:"Zapisz punkt (I, U<sub>D</sub>)",run(){measUD()}},{label:"Policz U<sub>g</sub>",run(){if(!recUg())LAB.flash("Najpierw zapisz λ_g i co najmniej dwa punkty (I, U_D)")}}],
-  text:()=>`<p>Powtarzamy to samo dla diody zielonej i niebieskiej. Krótsza fala — więc obraz pojawia się bliżej, przy mniejszym x.</p><span class="tres">dioda ${DIODY[st.dioda].n} · x = ${F(st.x*100,2)} cm</span>`},
+ ...[1,2].flatMap(d=>{const nm=DIODY[d].n;return[
+ {title:`Dioda ${nm}: granica widma`,cam:camOko,enter(){TR.ph="lam";st.dioda=d;st.x=0;setI(0.005);TR.follow=true},
+  ruch:{label:"Przesuń płytę",start(){st.x=0;slideTo(xEdge(),5)},tick(){const k=slideStep();if(k){recLam();TR.follow=false}return k}},
+  reka:"Przesuwaj płytę od diody, aż w znaczniku pojawi się pierwsza barwa, i zapisz położenie.",zapis:[{label:"Zapisz λ<sub>g</sub>",run(){recLam()}}],
+  pokaz(D,c,viz){if(!TR.follow)showX(D,c,viz)},
+  text:()=>{const r=TR.res[d];return`<p>Wymieniamy diodę na ${d===1?"zieloną":"niebieską"} i powtarzamy: przesuwamy płytę, aż w znaczniku pojawi się pierwsza barwa. ${d===1?"Fala jest krótsza niż dla czerwonej, więc obraz pojawi się bliżej — przy mniejszym x.":"To najkrótsza fala z trzech, więc x będzie najmniejsze."}</p><span class="tres">x = ${F(st.x*100,2)} cm${r?` · λ<sub>g</sub> = ${F(r.lam,0)} nm`:""}</span>`}},
+ {title:`Dioda ${nm}: napięcie progowe`,cam:camEl,pokaz:showMeters,enter(){TR.ph="el";TR.follow=false;TR.pts=[];if(!TR.res[d]){st.x=xEdge();recLam()}},
+  ruch:{label:"Zmierz 4 punkty",speed:2,start(){TR.pts=[];TR.seq={i:0,t:simT}},tick(){const S=TR.seq;if(S.i>=IS.length){recUg();return true}if(simT-S.t>1.2){measUD(IS[S.i]);st.woltomierz=1;S.i++;S.t=simT}return false}},
+  reka:"Ustaw kilka prądów 3–10 mA, zapisz punkty (I, U<sub>D</sub>) i policz U<sub>g</sub>.",
+  zapis:[{label:"Zapisz punkt (I, U<sub>D</sub>)",run(){measUD()}},{label:"Policz U<sub>g</sub>",run(){if(!recUg())LAB.flash("Zapisz co najmniej dwa punkty (I, U_D)")}}],
+  text:()=>{const r=TR.res[d];return`<p>Tak samo jak dla czerwonej: kilka prądów, prosta <span class="fx">U<sub>D</sub>(I)</span> i jej przecięcie z osią przy <span class="fx">I = 0</span>.</p>${r&&r.Ug!=null?`<span class="tres">U<sub>g</sub> = ${F(r.Ug,3)} V</span>`:""}`}}]}),
  {title:"Stała Plancka",cam:()=>({t:V(-0.05,0.08,0.1),yaw:0.55,pitch:0.42,dist:0.95}),enter(){TR.ph="h";TR.follow=false},
   text:()=>{const f=hFit();if(!f)return"<p>Potrzebne są wyniki co najmniej dwóch diod.</p>";const h=f.a*1.602e-19/2.998e8;return`<p>Z warunku <span class="fx">eU<sub>g</sub> = hc/λ<sub>g</sub></span> wynika, że <span class="fx">U<sub>g</sub></span> jest proporcjonalne do <span class="fx">1/λ<sub>g</sub></span>, a nachylenie prostej to <span class="fx">hc/e</span>.</p><span class="tres">hc/e = ${F(f.a*1e6,3)} V·µm</span><span class="tres">h = ${F(h*1e34,2)}·10⁻³⁴ J·s</span><p>Wartość tablicowa: <span class="fx">6,63·10⁻³⁴ J·s</span>.</p>`}},
- {title:"Na co uważać",cam:camLin,pokaz:showX,
+ {title:"Na co uważać",cam:camLin,pokaz:showX,enter(){TR.ph="h"},
   text:`<p>• Odstęp ścieżek płyty znamy z niepewnością około 3 % — tyle samo wnosi do λ<sub>g</sub> i do h.<br>• Moment pojawienia się barwy ocenia oko, więc warto powtórzyć odczyt kilka razy i przy różnych prądach.<br>• Prąd powyżej 10 mA grzeje diodę i może ją uszkodzić.</p><p>Wyznaczona w ten sposób stała Plancka zwykle zgadza się z tablicową z dokładnością do kilku procent.</p>`}
 ]};
 LAB.defineTask({id:"of56-2-led-cd",tour:TOURDEF,
