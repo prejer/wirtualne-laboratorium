@@ -70,6 +70,11 @@ const run=(el,U,odw)=>{st.el=el;st.U=U;st.odw=!!odw;st.T=295;for(let i=0;i<300;i
 let c=run(0,1);const R1=c.Ue/c.I;c=run(0,5);const R5=c.Ue/c.I;const kir=c.Us-c.Ue-c.Ia*c.RA;c=run(1,0.2);const Rb02=c.Ue/c.I;c=run(1,6);const Rb6=c.Ue/c.I,Ib=c.I;
 c=run(2,1);const Id=c.I;c=run(2,5,true);const Irev=c.I;st.U=0;st.odw=false;st.el=1;return{R:P.R,R1,R5,kir,Rb02,Rb6,Ib,Id,Irev}})()"""
 
+OF56TXT = r"""(()=>{const T=window.OF56_TEST,st=T.st;let n=0,bad=0;const r1=v=>Math.round(v*10)/10;
+ for(let d=0;d<3;d++)for(let k=0;k<40;k++){st.dioda=d;st.H=0.12+0.28*Math.random();st.x=T.xEdge()*(0.8+0.4*Math.random());T.recLam();const r=T.TR().res[d];n++;
+  if(Math.abs(r1(r.b-r.a)-r.xc)>1e-9||Math.abs(r.lam-T.DTR*r.xc/100/Math.hypot(r.xc/100,r.Hc/100)*1e9)>1e-6||Math.abs(r1(r.b)-r.b)>1e-9)bad++}
+ T.TR().res=[];st.H=0.26;st.x=0.04;st.dioda=0;return{n,bad}})()"""
+
 with sync_playwright() as p:
     exe = os.environ.get("CHROME") or ("/usr/bin/google-chrome" if os.path.exists("/usr/bin/google-chrome") else None)
     b = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
@@ -107,6 +112,8 @@ with sync_playwright() as p:
             for r in pg.evaluate(OF56):
                 check(f"OF56 dyfrakcja na CD: d·sinα = λ (dioda {r['d']})", abs(r["lam"] - r["lp"]) < 8, f"λ={r['lam']:.0f} nm, szczyt {r['lp']:.0f} nm")
                 check(f"OF56 U = I·(R+R_s) + U_j (dioda {r['d']})", abs(r["kir"]) < 1e-6)
+            r = pg.evaluate(OF56TXT)
+            check("OF56 pokaz: liczby w równaniach się zgadzają (x = b − a, λ z x i H)", r["bad"] == 0, f"{r['n']} odczytów, błędnych {r['bad']}")
         elif tid == "of71-2-rc":
             r = pg.evaluate(OF71)
             check("OF71 ładowanie 1–3: U₁+U₂ = U_B, podział wg pojemności", abs(r["sum"] - r["UB"]) < 1e-3 and abs(r["U1"] - r["U1p"]) < 1e-3)
