@@ -16,7 +16,7 @@ const tsnap=()=>T.tour.snap?JSON.parse(JSON.stringify(T.tour.snap())):null;
 function tourGo(i,fwd){const S=T.tour.steps;i=Math.max(0,Math.min(S.length-1,i));const s=S[i];TOUR.i=i;TOUR.run=false;TOUR.done=false;TOUR.k=1;
  if(fwd||!TOUR.snaps[i]){s.enter&&s.enter();TOUR.snaps[i]=tsnap();TOUR.snaps.length=i+1}   // dalej: nowy stan; wstecz: powrót do stanu z początku kroku
  else if(T.tour.restore)T.tour.restore(JSON.parse(JSON.stringify(TOUR.snaps[i])));
- if(s.cam)goCam(s.cam(),s.camMs||1400);setMode(s.nauka?"nauka":"pomiar");forceRedraw();tourRender()}
+ if(s.cam){viewOff();goCam(s.cam(),s.camMs||1400)}setMode(s.nauka?"nauka":"pomiar");forceRedraw();tourRender()}
 function tourAct(){const s=T.tour.steps[TOUR.i];if(!s.ruch)return;if(TOUR.done||TOUR.run){if(T.tour.restore&&TOUR.snaps[TOUR.i])T.tour.restore(JSON.parse(JSON.stringify(TOUR.snaps[TOUR.i])));if(s.cam)goCam(s.cam(),500)}
  TOUR.run=true;TOUR.done=false;TOUR.k=s.ruch.speed||1;s.ruch.start&&s.ruch.start();forceRedraw();tourRender()}
 function tourTick(dt){if(!TOUR)return;const s=T.tour.steps[TOUR.i];if(!s)return;

@@ -21,6 +21,8 @@ function newContext(){if(!glLost)return;const c=document.createElement("canvas")
 makeGL();
 if(!gl){const m=document.createElement("div");m.id="noGL";m.style.cssText="position:absolute;inset:0;display:grid;place-items:center;font:600 16px system-ui;color:#333";m.textContent="Ta przeglądarka nie udostępnia grafiki 3D (WebGL). Otwórz laboratorium w Chrome, Firefoksie albo Safari.";cv.parentNode.appendChild(m)}
 const cam={t:V(0,0,0.2),yaw:0,pitch:0.3,dist:1.5};let camAnim=null;
+// aktywny skrót widoku (przycisk w górnym pasku); widok z track:true podąża za ruchomym celem, dopóki użytkownik sam nie ruszy kamerą
+let CAMVIEW=null;function viewOff(){if(!CAMVIEW)return;CAMVIEW=null;document.querySelectorAll("#views .pill").forEach(b=>b.classList.remove("on"))}
 let VW,VH,VX,VY,CB,isPip=false;
 // gdpr: rozdzielczość sceny 3D — ograniczona (MSAA + bufor głębokości przy pełnym dpr tabletu zjada setki MB pamięci GPU)
 let gdpr=1;function resize(){if(!glc)return;forceRedraw();const b=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,3);gdpr=LQ?Math.min(dpr,1):Math.min(dpr,matchMedia("(pointer:coarse)").matches?1.5:2);SW=b.width;SH=b.height;

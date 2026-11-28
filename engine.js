@@ -40,6 +40,8 @@ function newContext(){if(!glLost)return;const c=document.createElement("canvas")
 makeGL();
 if(!gl){const m=document.createElement("div");m.id="noGL";m.style.cssText="position:absolute;inset:0;display:grid;place-items:center;font:600 16px system-ui;color:#333";m.textContent="Ta przeglądarka nie udostępnia grafiki 3D (WebGL). Otwórz laboratorium w Chrome, Firefoksie albo Safari.";cv.parentNode.appendChild(m)}
 const cam={t:V(0,0,0.2),yaw:0,pitch:0.3,dist:1.5};let camAnim=null;
+// aktywny skrót widoku (przycisk w górnym pasku); widok z track:true podąża za ruchomym celem, dopóki użytkownik sam nie ruszy kamerą
+let CAMVIEW=null;function viewOff(){if(!CAMVIEW)return;CAMVIEW=null;document.querySelectorAll("#views .pill").forEach(b=>b.classList.remove("on"))}
 let VW,VH,VX,VY,CB,isPip=false;
 // gdpr: rozdzielczość sceny 3D — ograniczona (MSAA + bufor głębokości przy pełnym dpr tabletu zjada setki MB pamięci GPU)
 let gdpr=1;function resize(){if(!glc)return;forceRedraw();const b=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,3);gdpr=LQ?Math.min(dpr,1):Math.min(dpr,matchMedia("(pointer:coarse)").matches?1.5:2);SW=b.width;SH=b.height;
@@ -229,7 +231,7 @@ cv.addEventListener("contextmenu",e=>e.preventDefault());
 cv.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);const dx=e.clientX-p.x,dy=e.clientY-p.y;ptrs.set(e.pointerId,{...p,x:e.clientX,y:e.clientY});
  if(p.grab&&grab){const b0=cv.getBoundingClientRect(),t=dragLine&&axisParam(dragLine.O,dragLine.u,e.clientX-b0.left,e.clientY-b0.top);if(t!=null&&dragLine.t!=null){const ds=t-dragLine.t;dragLine.t=t;if(Math.abs(ds)<0.5)grab.onMove(ds);return}
   const a0=screenOf(grab.p),a1=screenOf(add(grab.p,mul(grab.axis,0.01)));if(!a0||!a1)return;const vx=(a1.x-a0.x)/0.01,vy=(a1.y-a0.y)/0.01;if(vx*vx+vy*vy<150*150)return;grab.onMove((dx*vx+dy*vy)/(vx*vx+vy*vy));return}
- camAnim=null;
+ camAnim=null;viewOff();
  if(ptrs.size===1){if(e.shiftKey||(e.buttons&2)||(e.buttons&4))panBy(dx,dy);else orbitBy(dx,dy)}
  else if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,bb=cv.getBoundingClientRect();
   if(pinch)zoomAt(cx-bb.left,cy-bb.top,pinch/d);panBy(dx/2,dy/2);pinch=d}});
@@ -240,18 +242,18 @@ function orbitBy(dx,dy){cam.yaw-=dx*0.007;cam.pitch=Math.max(-0.8,Math.min(1.565
 function panBy(dx,dy){VW=SW;VH=SH;camBasis(cam);const k=cam.dist/CB.F;cam.t=add(cam.t,add(mul(CB.r,-dx*k),mul(CB.up,dy*k)))}
 function zoomAt(x,y,f){VW=SW;VH=SH;camBasis(cam);f=Math.max(0.03/cam.dist,Math.min(8/cam.dist,f));if(!isFinite(f))return;
  const Pc=add(cam.t,add(mul(CB.r,(x-SW/2)*cam.dist/CB.F),mul(CB.up,-(y-SH/2)*cam.dist/CB.F)));cam.t=add(Pc,mul(sub(cam.t,Pc),f));cam.dist*=f}
-cv.addEventListener("wheel",e=>{e.preventDefault();camAnim=null;hideHint();const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+cv.addEventListener("wheel",e=>{e.preventDefault();camAnim=null;viewOff();hideHint();const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
  const dy=e.deltaMode===1?e.deltaY*33:e.deltaY,dx=e.deltaMode===1?e.deltaX*33:e.deltaX;
  const mouseWheel=e.deltaMode===1||(dx===0&&Math.abs(dy)>=50&&Number.isInteger(dy));
  if(e.ctrlKey||e.metaKey)zoomAt(x,y,Math.exp(dy*0.01));           // szczypanie na touchpadzie
  else if(mouseWheel)zoomAt(x,y,Math.exp(dy*0.0015));               // kółko myszy
  else if(e.shiftKey)panBy(-dx,-dy);                                // Shift + dwa palce: przesuwanie
  else orbitBy(-dx*0.6,-dy*0.6)},{passive:false});                  // dwa palce: obrót
-cv.addEventListener("dblclick",e=>{const b=cv.getBoundingClientRect();const x=e.clientX-b.left,y=e.clientY-b.top;const c0={t:cam.t,dist:cam.dist};zoomAt(x,y,0.5);const c1={t:cam.t,dist:cam.dist};Object.assign(cam,c0);goCam({t:c1.t,yaw:cam.yaw,pitch:cam.pitch,dist:c1.dist},350)});
+cv.addEventListener("dblclick",e=>{viewOff();const b=cv.getBoundingClientRect();const x=e.clientX-b.left,y=e.clientY-b.top;const c0={t:cam.t,dist:cam.dist};zoomAt(x,y,0.5);const c1={t:cam.t,dist:cam.dist};Object.assign(cam,c0);goCam({t:c1.t,yaw:cam.yaw,pitch:cam.pitch,dist:c1.dist},350)});
 const keys=new Set();
 addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,textarea"))return;const k=e.key.toLowerCase();if(k==="escape"&&moveTool){moveTool=null;return}if("wasdqe".includes(k)&&k.length===1||k.startsWith("arrow")||k===" "){keys.add(k);e.preventDefault();camAnim=null;hideHint()}if(e.shiftKey)keys.add("shift")});
 addEventListener("keyup",e=>{keys.delete(e.key.toLowerCase());if(!e.shiftKey)keys.delete("shift")});addEventListener("blur",()=>keys.clear());
-function flyStep(dt){if(!keys.size)return;VW=SW;VH=SH;camBasis(cam);const sp=Math.max(0.12,cam.dist*0.9)*(keys.has("shift")?3:1)*dt;
+function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);const sp=Math.max(0.12,cam.dist*0.9)*(keys.has("shift")?3:1)*dt;
  const fw=nrm(V(CB.f.x,CB.f.y,0)),rt=nrm(V(CB.r.x,CB.r.y,0));let m=V(0,0,0);
  if(keys.has("w"))m=add(m,fw);if(keys.has("s"))m=sub(m,fw);if(keys.has("d"))m=add(m,rt);if(keys.has("a"))m=sub(m,rt);if(keys.has("e")||keys.has(" "))m=add(m,Z);if(keys.has("q"))m=sub(m,Z);
  if(len(m)>0)cam.t=add(cam.t,mul(nrm(m),sp));
@@ -261,7 +263,7 @@ function flyStep(dt){if(!keys.size)return;VW=SW;VH=SH;camBasis(cam);const sp=Mat
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.35";
+const VERSION="0.36";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -358,7 +360,9 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
  $("bNew").onclick=()=>{if(confirm("Nowy zestaw pomiarowy?\nUkryte parametry (np. współczynniki tarcia) zostaną wylosowane od nowa, a układ wróci do stanu początkowego."))newSet()};
  $("bTask").onclick=()=>$("taskOv").classList.add("on");$("taskX").onclick=()=>$("taskOv").classList.remove("on");$("taskOv").addEventListener("click",e=>{if(e.target===$("taskOv"))$("taskOv").classList.remove("on")});
  // górny pasek
- const vb=$("views");vb.innerHTML=T.views.map((v,i)=>`<button class="pill" data-v="${i}">${v.label}</button>`).join("");vb.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>goCam(T.views[+b.dataset.v].cam()));
+ // skróty widoków: pierwszy to zawsze cały układ, kolejne to kluczowe miejsca pomiaru (tip — opis w dymku)
+ const vb=$("views");vb.innerHTML=T.views.map((v,i)=>`<button class="pill${i===0?" main":""}" data-v="${i}"${v.tip?` title="${esc(v.tip)}"`:""}>${v.label}</button>`).join("");
+ vb.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const v=T.views[+b.dataset.v];viewOff();goCam(v.cam(),v.ms||650);CAMVIEW=v;b.classList.add("on")});
  document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));if(!T.learn)$("modes").style.display="none";
  // diagnostyka (dotknij numeru wersji): typ grafiki, utraty kontekstu, kamera, ostatni błąd
  let diagOn=false;$("ver").onclick=()=>{diagOn=!diagOn;$("diag").style.display=diagOn?"block":"none"};
@@ -376,6 +380,7 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
  buildDock();resize();Object.assign(cam,T.views[0].cam());cam.dist*=2;cam.yaw-=0.6;
  let tPrev=performance.now();function loop(now){let dt=Math.min(0.05,(now-tPrev)/1000);tPrev=now;
   flyStep(dt);T.update(dt*speed*(TOUR?TOUR.k:1));tourTick(dt);
+  if(CAMVIEW&&CAMVIEW.track&&!camAnim){const v=CAMVIEW.cam(),dt3=sub(v.t,cam.t);if(dot(dt3,dt3)>1e-12)cam.t=v.t}
   // rysujemy tylko, gdy coś się zmieniło (kamera, stan układu, uchwyty, tryb) — mniej pracy GPU, mniej utrat grafiki na tabletach
   const key=frameKey();if(key!==lastKey||camAnim||grab||glLost){lastKey=key;learnRows=null;draw();renderLearn(mode==="nauka"?learnRows:null)}
   status();syncUI();requestAnimationFrame(loop)}
@@ -781,7 +786,7 @@ const tsnap=()=>T.tour.snap?JSON.parse(JSON.stringify(T.tour.snap())):null;
 function tourGo(i,fwd){const S=T.tour.steps;i=Math.max(0,Math.min(S.length-1,i));const s=S[i];TOUR.i=i;TOUR.run=false;TOUR.done=false;TOUR.k=1;
  if(fwd||!TOUR.snaps[i]){s.enter&&s.enter();TOUR.snaps[i]=tsnap();TOUR.snaps.length=i+1}   // dalej: nowy stan; wstecz: powrót do stanu z początku kroku
  else if(T.tour.restore)T.tour.restore(JSON.parse(JSON.stringify(TOUR.snaps[i])));
- if(s.cam)goCam(s.cam(),s.camMs||1400);setMode(s.nauka?"nauka":"pomiar");forceRedraw();tourRender()}
+ if(s.cam){viewOff();goCam(s.cam(),s.camMs||1400)}setMode(s.nauka?"nauka":"pomiar");forceRedraw();tourRender()}
 function tourAct(){const s=T.tour.steps[TOUR.i];if(!s.ruch)return;if(TOUR.done||TOUR.run){if(T.tour.restore&&TOUR.snaps[TOUR.i])T.tour.restore(JSON.parse(JSON.stringify(TOUR.snaps[TOUR.i])));if(s.cam)goCam(s.cam(),500)}
  TOUR.run=true;TOUR.done=false;TOUR.k=s.ruch.speed||1;s.ruch.start&&s.ruch.start();forceRedraw();tourRender()}
 function tourTick(dt){if(!TOUR)return;const s=T.tour.steps[TOUR.i];if(!s)return;

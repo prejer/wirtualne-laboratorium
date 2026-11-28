@@ -57,6 +57,7 @@ function setI(I){let lo=0,hi=12;for(let k=0;k<50;k++){st.U=(lo+hi)/2;diode().I>I
 const xEdge=()=>{const l=lamG(st.dioda)*1e-9,sa=l/DTR;return st.H*sa/Math.sqrt(1-sa*sa)};
 const camOko=()=>({t:marker(),yaw:0,pitch:1.563,dist:0.19});
 const camLin=()=>({t:V(st.x*0.5-0.01,-0.05,0.01),yaw:0,pitch:0.82,dist:0.36});
+const camH=()=>({t:V(st.linX*0.5,0.035,st.H*0.5+0.015),yaw:0.22,pitch:0.1,dist:Math.max(0.42,st.H*2.3)});
 const camEl=()=>({t:V(-0.03,0.12,0.04),yaw:0,pitch:0.8,dist:0.95});
 function slideTo(x,dur){TR.slide={x0:st.x,x1:x,t0:simT,d:dur}}
 function slideStep(){const S=TR.slide;if(!S)return true;const u=Math.min(1,(simT-S.t0)/S.d);st.x=S.x0+(S.x1-S.x0)*u;if(TR.follow&&simT-S.t0>0.3&&LAB.camSet)LAB.camSet(camOko());if(u>=1){TR.slide=null;return true}return false}
@@ -133,8 +134,13 @@ LAB.defineTask({id:"of56-2-led-cd",tour:TOURDEF,
  hints:["Gdy znacznik jest pod diodą, widzisz jej lustrzane odbicie (rząd zerowy). Przesuwaj płytę — w odległości x pojawi się barwny obraz pierwszego rzędu.","Warunek siatki dla światła biegnącego pionowo do oka: d·sinα = λ, a sinα = x/√(x² + H²).","Prąd: I = U_R/460 Ω. U_g z ekstrapolacji U_diody(I) do I = 0; potem U_g od 1/λ_g — prosta o nachyleniu hc/e."],
  params:{lpR:{min:628,max:640},lpG:{min:562,max:572},lpB:{min:462,max:474},dugR:{min:0.0,max:0.07},dugG:{min:0.0,max:0.07},dugB:{min:0.0,max:0.07},rsf:{min:0.85,max:1.15}},
  scene:{table:TB,draw,light:V(0.3,-0.5,1)},
- views:[{label:"3D",cam:()=>({t:V(0,0.04,0.1),yaw:0.55,pitch:0.42,dist:0.85})},{label:"Oko",cam:()=>({t:marker(),yaw:0,pitch:1.563,dist:0.34})},
-  {label:"Z boku",cam:()=>({t:V(0.05,0,0.13),yaw:0,pitch:0.05,dist:0.6})},{label:"Elektryka",cam:()=>({t:V(-0.12,0.18,0.03),yaw:0.1,pitch:0.85,dist:0.5})}],
+ views:[   // skróty: cały układ + kluczowe miejsca pomiaru; widoki z track podążają za płytą
+  {label:"Cały układ",tip:"Cały układ: statyw z diodą, płyta CD, linijki, zasilacz i multimetr",cam:()=>({t:V(0.07,0.05,0.07),yaw:0.3,pitch:0.55,dist:1.15})},
+  {label:"Oko",tip:"Patrzysz z góry dokładnie na znacznik — tak jak w zadaniu. Widok podąża za płytą.",track:true,cam:camOko},
+  {label:"Odczyt x",tip:"Linijka pozioma przy znaczniku — odczyt położenia płyty. Widok podąża za płytą.",track:true,cam:camLin},
+  {label:"Wysokość H",tip:"Linijka pionowa przy diodzie — odczyt wysokości H nad płytą",track:true,cam:camH},
+  {label:"Multimetr",tip:"Wyświetlacz multimetru (napięcie na oporniku albo na diodzie)",cam:()=>({t:V(0.3,0.17,0.02),yaw:0,pitch:0.95,dist:0.3})},
+  {label:"Zasilacz",tip:"Zasilacz z pokrętłem napięcia i opornik 460 Ω na płytce",cam:()=>({t:V(-0.27,0.13,0.03),yaw:-0.15,pitch:0.62,dist:0.5})}],
  movables:[
   {id:"cd",label:"Płyta CD",hint:"przesuwaj wzdłuż znacznika",grab:()=>({p:add(cdC(),V(0.035,0.02,0.002)),r:0.02,axis:V(1,0,0),onMove:ds=>{st.x=Math.max(-0.3,Math.min(0.3,st.x+ds))}})},
   {id:"led",label:"Wysokość diody",hint:"przesuń łapę statywu",grab:()=>({p:V(0,0.17,st.H+0.03),r:0.015,axis:Z,onMove:ds=>{st.H=Math.max(0.12,Math.min(0.40,st.H+ds))}})},
