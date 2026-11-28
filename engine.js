@@ -190,7 +190,7 @@ function scene(view,pip){VW=view.w;VH=view.h;VX=view.x;VY=view.y;isPip=pip;camBa
   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-18);drawTapes(M);gl.disable(gl.POLYGON_OFFSET_FILL);                      // 4) podziałki taśm i linijek
   gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST)}
  const c=ctx;c.save();c.beginPath();c.rect(VX,VY,VW,VH);c.clip();
- if(!pip&&mode==="nauka"&&T.learn)T.learn(D,ctx,viz);if(!pip)drawGrabUI(ctx);
+ if(!pip&&mode==="nauka"&&T.learn)T.learn(D,ctx,viz);if(!pip&&typeof TOUR!=="undefined"&&TOUR){const s=T.tour.steps[TOUR.i];if(s&&s.pokaz)s.pokaz(D,ctx,viz)}if(!pip)drawGrabUI(ctx);
  if(pip){ // celownik ułatwiający odczyt skali + ramka Lupy
   const cx=VX+VW/2,cy=VY+VH/2,g=7;c.lineWidth=1;c.strokeStyle="rgba(200,30,30,.55)";c.beginPath();
   c.moveTo(VX,cy+.5);c.lineTo(cx-g,cy+.5);c.moveTo(cx+g,cy+.5);c.lineTo(VX+VW,cy+.5);c.moveTo(cx+.5,VY);c.lineTo(cx+.5,cy-g);c.moveTo(cx+.5,cy+g);c.lineTo(cx+.5,VY+VH);c.stroke();
@@ -261,7 +261,7 @@ function flyStep(dt){if(!keys.size)return;VW=SW;VH=SH;camBasis(cam);const sp=Mat
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.27";
+const VERSION="0.28";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -320,7 +320,7 @@ let learnHTML="";function renderLearn(rows){const h=rows?rows.map(r=>`<div class
 
 // ---------- rysowanie na żądanie ----------
 let lastKey=null;function forceRedraw(){lastKey=null}
-function frameKey(){let st="";try{st=T.getState?JSON.stringify(T.getState()):""}catch(e){}return [cam.t.x,cam.t.y,cam.t.z,cam.yaw,cam.pitch,cam.dist,SW,SH,mode,moveTool,hoverId,st].join("|")}
+function frameKey(){let st="";try{st=T.getState?JSON.stringify(T.getState()):""}catch(e){}return [cam.t.x,cam.t.y,cam.t.z,cam.yaw,cam.pitch,cam.dist,SW,SH,mode,moveTool,hoverId,st,(typeof TOUR!=="undefined"&&TOUR)?TOUR.i:-1].join("|")}
 
 // ---------- tempo symulacji ----------
 const SPEEDS=[1,0.25];let speed=1;
@@ -375,7 +375,7 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
  const persist=()=>{if(T.getState)try{localStorage.setItem(SKEY,JSON.stringify({...T.getState(),__params:P}))}catch(e){}};setInterval(persist,2000);document.addEventListener("visibilitychange",persist);window.addEventListener("pagehide",persist);
  buildDock();resize();Object.assign(cam,T.views[0].cam());cam.dist*=2;cam.yaw-=0.6;
  let tPrev=performance.now();function loop(now){let dt=Math.min(0.05,(now-tPrev)/1000);tPrev=now;
-  flyStep(dt);T.update(dt*speed*(TOUR?(TOUR.play?TOUR.k:0):1));tourTick(dt);
+  flyStep(dt);T.update(dt*speed*(TOUR?TOUR.k:1));tourTick(dt);
   // rysujemy tylko, gdy coś się zmieniło (kamera, stan układu, uchwyty, tryb) — mniej pracy GPU, mniej utrat grafiki na tabletach
   const key=frameKey();if(key!==lastKey||camAnim||grab||glLost){lastKey=key;learnRows=null;draw();renderLearn(mode==="nauka"?learnRows:null)}
   status();syncUI();requestAnimationFrame(loop)}
@@ -389,6 +389,10 @@ const viz={
   c.beginPath();c.moveTo(B.x,B.y);c.lineTo(B.x-ux*h-uy*h*0.45,B.y-uy*h+ux*h*0.45);c.lineTo(B.x-ux*h+uy*h*0.45,B.y-uy*h-ux*h*0.45);c.closePath();c.fill();
   if(label)viz.tag(c,B.x+ux*10,B.y+uy*10,label,col);c.restore()},
  tag(c,x,y,t,col){c.save();c.font="600 13px system-ui";c.textAlign="center";c.textBaseline="middle";const w=c.measureText(t).width+10;c.fillStyle="rgba(255,255,255,.88)";c.beginPath();c.roundRect(x-w/2,y-10,w,20,6);c.fill();c.fillStyle=col||"#111";c.fillText(t,x,y);c.restore()},
+ // znacznik w scenie: kółko wokół punktu i podpis (pokaz rozwiązania: „tu odczytaj”)
+ ring(c,D,p,label,col,r){const A=D.P2(p);if(!A)return;col=col||"#c8372d";r=r||14;c.save();c.strokeStyle=col;c.lineWidth=2.4;c.beginPath();c.arc(A.x,A.y,r,0,7);c.stroke();
+  if(label){c.font="600 13px Archivo,system-ui,sans-serif";const w=c.measureText(label).width+14,x=A.x+r+6,y=A.y-r-24;c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(x,y,w,22,5):c.rect(x,y,w,22);c.fill();
+   c.strokeStyle=col;c.lineWidth=1.5;c.beginPath();c.moveTo(A.x+r*0.7,A.y-r*0.7);c.lineTo(x,y+22);c.stroke();c.fillStyle="#fff";c.textBaseline="middle";c.fillText(label,x+7,y+11.5)}c.restore()},
  dim(c,D,a,b,label,col){const A=D.P2(a),B=D.P2(b);if(!A||!B)return;c.save();c.strokeStyle=col||"#333";c.lineWidth=1.3;c.setLineDash([4,3]);c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.stroke();c.setLineDash([]);
   for(const[P,Q]of[[A,B],[B,A]]){const dx=Q.x-P.x,dy=Q.y-P.y,L=Math.hypot(dx,dy)||1;c.beginPath();c.moveTo(P.x-dy/L*5,P.y+dx/L*5);c.lineTo(P.x+dy/L*5,P.y-dx/L*5);c.stroke()}
   if(label)viz.tag(c,(A.x+B.x)/2,(A.y+B.y)/2,label,col);c.restore()},
@@ -735,19 +739,22 @@ Object.assign(sprzet,{
  napis(pts,tekst,kolor="#f2f2f2"){texQuadNow(pts,[0,0,1,0,1,1,0,1],"lbl:"+tekst+"|"+kolor,128,(g,S)=>{g.clearRect(0,0,S,S);g.fillStyle=kolor;g.font=`700 ${Math.round(S*0.8)}px system-ui,sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText(tekst,S/2,S*0.55)})}
 });
 
-// ---------- pokaz rozwiązania: kamera prowadzi przez doświadczenie, pomiary zbierają się na bieżąco ----------
-// Zadanie podaje T.tour = {steps:[{title, text (tekst lub funkcja), cam (funkcja → widok), enter(), until() → true gdy krok skończony,
-//   min, max [s], speed (przyspieszenie symulacji), nauka (tryb Nauka w tym kroku)}], table:{cols:[...], rows:()=>[[...]]}, plot:()=>{pts,fit,xl,yl}}
-let TOUR=null;
-function tourOpen(){if(!T.tour)return;TOUR={i:-1,t:0,play:true,k:1,doneAt:null};$("stage").classList.add("touring");$("tour").classList.add("on");$("bTour").classList.add("on");tourGo(0)}
-function tourClose(){if(!TOUR)return;TOUR=null;$("tour").classList.remove("on");$("stage").classList.remove("touring");$("bTour").classList.remove("on");setMode("pomiar");T.tour.exit&&T.tour.exit()}
-function tourGo(i){const S=T.tour.steps;if(i<0)i=0;if(i>=S.length){tourRender();return}TOUR.i=i;TOUR.t=0;TOUR.doneAt=null;const s=S[i];TOUR.k=s.speed||1;
- if(s.cam)goCam(s.cam(),s.camMs||1500);setMode(s.nauka?"nauka":"pomiar");s.enter&&s.enter();tourRender()}
-function tourTick(dt){if(!TOUR)return;const s=T.tour.steps[TOUR.i];if(!s)return;TOUR.t+=dt;
- const u=s.until?s.until():true;   // until() wołamy w każdej klatce — kroki mogą w nim animować układ
- const ok=TOUR.t>=(s.min??3)&&u||TOUR.t>=(s.max??120);
- if(ok&&TOUR.doneAt==null){TOUR.doneAt=TOUR.t;tourRender()}
- if(TOUR.play&&TOUR.doneAt!=null&&TOUR.t-TOUR.doneAt>1.2&&TOUR.i<T.tour.steps.length-1)tourGo(TOUR.i+1);
+// ---------- pokaz rozwiązania: krok po kroku, przewijany tylko przez człowieka ----------
+// T.tour = {steps:[krok], table:{cols (tablica lub funkcja), rows()}, plot() → {pts,fit,xl,yl}, exit()}
+// krok = {title, text (tekst lub funkcja), cam() → widok, nauka, enter() — przygotowanie (zawsze),
+//   auto:{start(), tick() → true gdy skończone} — czynność wykonywana sama (autoruch włączony),
+//   reka:{opis (tekst/funkcja), gotowe() → bool} — ta sama czynność do zrobienia samemu (autoruch wyłączony),
+//   zapis:[{label, run()}] — przyciski zapisu pomiaru przy samodzielnej pracy,
+//   pokaz(D,c,viz) — wymiary i znaczniki rysowane w scenie, żeby było widać, co i gdzie się mierzy,
+//   speed — przyspieszenie symulacji przy autoruchu}
+let TOUR=null,AUTORUCH=true;try{AUTORUCH=localStorage.getItem("lab-autoruch")!=="0"}catch(e){}
+function tourOpen(){if(!T.tour)return;TOUR={i:-1,k:1,autoDone:false};$("stage").classList.add("touring");$("tour").classList.add("on");$("bTour").classList.add("on");tourGo(0)}
+function tourClose(){if(!TOUR)return;TOUR=null;$("tour").classList.remove("on");$("stage").classList.remove("touring");$("bTour").classList.remove("on");setMode("pomiar");T.tour.exit&&T.tour.exit();forceRedraw()}
+function tourStartAuto(){const s=T.tour.steps[TOUR.i];TOUR.autoDone=!s.auto;TOUR.k=s.auto&&AUTORUCH?(s.speed||1):1;if(s.auto&&AUTORUCH)s.auto.start&&s.auto.start()}
+function tourGo(i){const S=T.tour.steps;i=Math.max(0,Math.min(S.length-1,i));TOUR.i=i;const s=S[i];
+ if(s.cam)goCam(s.cam(),s.camMs||1400);setMode(s.nauka?"nauka":"pomiar");s.enter&&s.enter();tourStartAuto();forceRedraw();tourRender()}
+function tourTick(dt){if(!TOUR)return;const s=T.tour.steps[TOUR.i];if(!s)return;
+ if(AUTORUCH&&s.auto&&!TOUR.autoDone){TOUR.autoDone=!!s.auto.tick();if(TOUR.autoDone){TOUR.k=1;tourRender()}}
  if((TOUR._r=(TOUR._r||0)+dt)>0.25){TOUR._r=0;tourLive()}}
 function tourPlot(){const p=T.tour.plot&&T.tour.plot();if(!p||p.pts.length<2)return"";const W=300,H=190,m={l:40,r:10,t:10,b:38};
  const xs=p.pts.map(q=>q[0]),ys=p.pts.map(q=>q[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const px=(x1-x0)*0.12||0.1,py=(y1-y0)*0.12||0.1;x0-=px;x1+=px;y0-=py;y1+=py;
@@ -759,17 +766,24 @@ function tourPlot(){const p=T.tour.plot&&T.tour.plot();if(!p||p.pts.length<2)ret
  if(p.fit)g+=`<line x1="${X(x0)}" y1="${Y(p.fit.b+p.fit.a*x0)}" x2="${X(x1)}" y2="${Y(p.fit.b+p.fit.a*x1)}" class="fit"/>`;
  for(const[x,y]of p.pts)g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="3.6" class="pt"/>`;
  return g+`<text x="${(W+m.l)/2}" y="${H-3}" text-anchor="middle" class="ax">${p.xl}</text><text x="11" y="${(H-m.b)/2}" text-anchor="middle" class="ax" transform="rotate(-90 11 ${(H-m.b)/2})">${p.yl}</text></svg>`}
-function tourLive(){if(!TOUR)return;const s=T.tour.steps[TOUR.i];const tx=$("tourTxt");if(tx&&typeof s.text==="function"){const h=s.text();if(tx.innerHTML!==h)tx.innerHTML=h}
- const tb=T.tour.table,rows=tb?tb.rows():[];const k=JSON.stringify(rows)+(typeof tb.cols==="function"?tb.cols().join():"");if(k!==TOUR._rows){TOUR._rows=k;$("tourData").innerHTML=(rows.length?`<table class="ttab"><thead><tr>${(typeof tb.cols==="function"?tb.cols():tb.cols).map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="tempty">Pomiary pojawią się tutaj.</p>`)+tourPlot()}
- const pb=$("tourBar");if(pb)pb.style.width=(TOUR.doneAt!=null?100:Math.min(96,100*TOUR.t/Math.max(s.min??3,1)))+"%"}
-function tourRender(){if(!TOUR)return;const S=T.tour.steps,s=S[TOUR.i],n=S.length,last=TOUR.i===n-1;
+const tv=v=>typeof v==="function"?v():v;
+function tourStatus(s){if(AUTORUCH&&s.auto)return TOUR.autoDone?`<div class="tst ok">Zrobione. Przejdź dalej, kiedy chcesz.</div>`:`<div class="tst run">Wykonuje się samo…</div>`;
+ if(!AUTORUCH&&s.reka){const ok=s.reka.gotowe?s.reka.gotowe():false;return`<div class="tst you${ok?" ok":""}"><b>${ok?"Zrobione":"Twoja kolej"}</b>${tv(s.reka.opis)}</div>`}return""}
+function tourLive(){if(!TOUR)return;const s=T.tour.steps[TOUR.i];const tx=$("tourTxt");if(tx){const h=tv(s.text);if(tx.innerHTML!==h)tx.innerHTML=h}
+ const sb=$("tourSt");if(sb){const h=tourStatus(s);if(sb.innerHTML!==h)sb.innerHTML=h}
+ const tb=T.tour.table,rows=tb?tb.rows():[],cols=tb?tv(tb.cols):[];const k=JSON.stringify(rows)+cols.join();if(k!==TOUR._rows){TOUR._rows=k;
+  $("tourData").innerHTML=(rows.length?`<table class="ttab"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="tempty">Pomiary pojawią się tutaj.</p>`)+tourPlot()}}
+function tourRender(){if(!TOUR)return;const S=T.tour.steps,s=S[TOUR.i],n=S.length,last=TOUR.i===n-1;const zap=!AUTORUCH&&s.zapis?s.zapis:[];
  $("tour").innerHTML=`<div class="th"><b>Pokaz rozwiązania</b><button class="tx" id="tourX" aria-label="Zakończ pokaz">✕</button></div>
+  <label class="tauto"><input type="checkbox" id="tAuto"${AUTORUCH?" checked":""}><span class="sw" aria-hidden="true"></span><span><b>Autoruch</b>${AUTORUCH?"czynności wykonują się same":"czynności wykonujesz sam"}</span></label>
   <div class="tsteps" aria-hidden="true">${S.map((_,j)=>`<i class="${j<TOUR.i?"d":j===TOUR.i?"c":""}"></i>`).join("")}</div>
-  <div class="tn">Krok ${TOUR.i+1} z ${n}${TOUR.k>1?` · symulacja przyspieszona ×${TOUR.k}`:""}</div><h3>${s.title}</h3><div class="ttxt" id="tourTxt">${typeof s.text==="function"?s.text():s.text}</div>
-  <div class="tbar"><span id="tourBar"></span></div>
-  <div class="tctl"><button class="btn" id="tPrev"${TOUR.i?"":" disabled"}>Wstecz</button><button class="btn" id="tPlay">${TOUR.play?"Pauza":"Wznów"}</button><button class="btn p" id="tNext">${last?"Zakończ":"Dalej"}</button></div>
+  <div class="tn">Krok ${TOUR.i+1} z ${n}${AUTORUCH&&TOUR.k>1&&!TOUR.autoDone?` · symulacja przyspieszona ×${TOUR.k}`:""}</div><h3>${s.title}</h3><div class="ttxt" id="tourTxt">${tv(s.text)}</div>
+  <div id="tourSt">${tourStatus(s)}</div>${zap.length?`<div class="tzap">${zap.map((z,j)=>`<button class="btn" data-z="${j}">${z.label}</button>`).join("")}</div>`:""}
+  <div class="tctl"><button class="btn" id="tPrev"${TOUR.i?"":" disabled"}>Wstecz</button><button class="btn p" id="tNext">${last?"Zakończ":"Dalej"}</button></div>
   <div id="tourData"></div>`;TOUR._rows=null;tourLive();
- $("tourX").onclick=tourClose;$("tPrev").onclick=()=>tourGo(TOUR.i-1);$("tNext").onclick=()=>last?tourClose():tourGo(TOUR.i+1);$("tPlay").onclick=()=>{TOUR.play=!TOUR.play;tourRender()}}
+ $("tourX").onclick=tourClose;$("tPrev").onclick=()=>tourGo(TOUR.i-1);$("tNext").onclick=()=>last?tourClose():tourGo(TOUR.i+1);
+ $("tAuto").onchange=e=>{AUTORUCH=e.target.checked;try{localStorage.setItem("lab-autoruch",AUTORUCH?"1":"0")}catch(_){}if(AUTORUCH)tourStartAuto();else TOUR.k=1;tourRender()};
+ $("tour").querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{zap[+b.dataset.z].run();forceRedraw();tourLive()})}
 
 return{sprzet,_draw:()=>draw(),_grabs:()=>grabList(),defineTask,params,screenOf,V,add,sub,mul,dot,cross,len,nrm,lerp,Z,goCam,camSet:v=>{Object.assign(cam,v);camAnim=null},flash,showHint,hideHint,viz,fmt,num,esc,gauss,get seed(){return seed},get P(){return P},VERSION};
 })();

@@ -1,16 +1,19 @@
-// ---------- pokaz rozwiązania: kamera prowadzi przez doświadczenie, pomiary zbierają się na bieżąco ----------
-// Zadanie podaje T.tour = {steps:[{title, text (tekst lub funkcja), cam (funkcja → widok), enter(), until() → true gdy krok skończony,
-//   min, max [s], speed (przyspieszenie symulacji), nauka (tryb Nauka w tym kroku)}], table:{cols:[...], rows:()=>[[...]]}, plot:()=>{pts,fit,xl,yl}}
-let TOUR=null;
-function tourOpen(){if(!T.tour)return;TOUR={i:-1,t:0,play:true,k:1,doneAt:null};$("stage").classList.add("touring");$("tour").classList.add("on");$("bTour").classList.add("on");tourGo(0)}
-function tourClose(){if(!TOUR)return;TOUR=null;$("tour").classList.remove("on");$("stage").classList.remove("touring");$("bTour").classList.remove("on");setMode("pomiar");T.tour.exit&&T.tour.exit()}
-function tourGo(i){const S=T.tour.steps;if(i<0)i=0;if(i>=S.length){tourRender();return}TOUR.i=i;TOUR.t=0;TOUR.doneAt=null;const s=S[i];TOUR.k=s.speed||1;
- if(s.cam)goCam(s.cam(),s.camMs||1500);setMode(s.nauka?"nauka":"pomiar");s.enter&&s.enter();tourRender()}
-function tourTick(dt){if(!TOUR)return;const s=T.tour.steps[TOUR.i];if(!s)return;TOUR.t+=dt;
- const u=s.until?s.until():true;   // until() wołamy w każdej klatce — kroki mogą w nim animować układ
- const ok=TOUR.t>=(s.min??3)&&u||TOUR.t>=(s.max??120);
- if(ok&&TOUR.doneAt==null){TOUR.doneAt=TOUR.t;tourRender()}
- if(TOUR.play&&TOUR.doneAt!=null&&TOUR.t-TOUR.doneAt>1.2&&TOUR.i<T.tour.steps.length-1)tourGo(TOUR.i+1);
+// ---------- pokaz rozwiązania: krok po kroku, przewijany tylko przez człowieka ----------
+// T.tour = {steps:[krok], table:{cols (tablica lub funkcja), rows()}, plot() → {pts,fit,xl,yl}, exit()}
+// krok = {title, text (tekst lub funkcja), cam() → widok, nauka, enter() — przygotowanie (zawsze),
+//   auto:{start(), tick() → true gdy skończone} — czynność wykonywana sama (autoruch włączony),
+//   reka:{opis (tekst/funkcja), gotowe() → bool} — ta sama czynność do zrobienia samemu (autoruch wyłączony),
+//   zapis:[{label, run()}] — przyciski zapisu pomiaru przy samodzielnej pracy,
+//   pokaz(D,c,viz) — wymiary i znaczniki rysowane w scenie, żeby było widać, co i gdzie się mierzy,
+//   speed — przyspieszenie symulacji przy autoruchu}
+let TOUR=null,AUTORUCH=true;try{AUTORUCH=localStorage.getItem("lab-autoruch")!=="0"}catch(e){}
+function tourOpen(){if(!T.tour)return;TOUR={i:-1,k:1,autoDone:false};$("stage").classList.add("touring");$("tour").classList.add("on");$("bTour").classList.add("on");tourGo(0)}
+function tourClose(){if(!TOUR)return;TOUR=null;$("tour").classList.remove("on");$("stage").classList.remove("touring");$("bTour").classList.remove("on");setMode("pomiar");T.tour.exit&&T.tour.exit();forceRedraw()}
+function tourStartAuto(){const s=T.tour.steps[TOUR.i];TOUR.autoDone=!s.auto;TOUR.k=s.auto&&AUTORUCH?(s.speed||1):1;if(s.auto&&AUTORUCH)s.auto.start&&s.auto.start()}
+function tourGo(i){const S=T.tour.steps;i=Math.max(0,Math.min(S.length-1,i));TOUR.i=i;const s=S[i];
+ if(s.cam)goCam(s.cam(),s.camMs||1400);setMode(s.nauka?"nauka":"pomiar");s.enter&&s.enter();tourStartAuto();forceRedraw();tourRender()}
+function tourTick(dt){if(!TOUR)return;const s=T.tour.steps[TOUR.i];if(!s)return;
+ if(AUTORUCH&&s.auto&&!TOUR.autoDone){TOUR.autoDone=!!s.auto.tick();if(TOUR.autoDone){TOUR.k=1;tourRender()}}
  if((TOUR._r=(TOUR._r||0)+dt)>0.25){TOUR._r=0;tourLive()}}
 function tourPlot(){const p=T.tour.plot&&T.tour.plot();if(!p||p.pts.length<2)return"";const W=300,H=190,m={l:40,r:10,t:10,b:38};
  const xs=p.pts.map(q=>q[0]),ys=p.pts.map(q=>q[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const px=(x1-x0)*0.12||0.1,py=(y1-y0)*0.12||0.1;x0-=px;x1+=px;y0-=py;y1+=py;
@@ -22,14 +25,21 @@ function tourPlot(){const p=T.tour.plot&&T.tour.plot();if(!p||p.pts.length<2)ret
  if(p.fit)g+=`<line x1="${X(x0)}" y1="${Y(p.fit.b+p.fit.a*x0)}" x2="${X(x1)}" y2="${Y(p.fit.b+p.fit.a*x1)}" class="fit"/>`;
  for(const[x,y]of p.pts)g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="3.6" class="pt"/>`;
  return g+`<text x="${(W+m.l)/2}" y="${H-3}" text-anchor="middle" class="ax">${p.xl}</text><text x="11" y="${(H-m.b)/2}" text-anchor="middle" class="ax" transform="rotate(-90 11 ${(H-m.b)/2})">${p.yl}</text></svg>`}
-function tourLive(){if(!TOUR)return;const s=T.tour.steps[TOUR.i];const tx=$("tourTxt");if(tx&&typeof s.text==="function"){const h=s.text();if(tx.innerHTML!==h)tx.innerHTML=h}
- const tb=T.tour.table,rows=tb?tb.rows():[];const k=JSON.stringify(rows)+(typeof tb.cols==="function"?tb.cols().join():"");if(k!==TOUR._rows){TOUR._rows=k;$("tourData").innerHTML=(rows.length?`<table class="ttab"><thead><tr>${(typeof tb.cols==="function"?tb.cols():tb.cols).map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="tempty">Pomiary pojawią się tutaj.</p>`)+tourPlot()}
- const pb=$("tourBar");if(pb)pb.style.width=(TOUR.doneAt!=null?100:Math.min(96,100*TOUR.t/Math.max(s.min??3,1)))+"%"}
-function tourRender(){if(!TOUR)return;const S=T.tour.steps,s=S[TOUR.i],n=S.length,last=TOUR.i===n-1;
+const tv=v=>typeof v==="function"?v():v;
+function tourStatus(s){if(AUTORUCH&&s.auto)return TOUR.autoDone?`<div class="tst ok">Zrobione. Przejdź dalej, kiedy chcesz.</div>`:`<div class="tst run">Wykonuje się samo…</div>`;
+ if(!AUTORUCH&&s.reka){const ok=s.reka.gotowe?s.reka.gotowe():false;return`<div class="tst you${ok?" ok":""}"><b>${ok?"Zrobione":"Twoja kolej"}</b>${tv(s.reka.opis)}</div>`}return""}
+function tourLive(){if(!TOUR)return;const s=T.tour.steps[TOUR.i];const tx=$("tourTxt");if(tx){const h=tv(s.text);if(tx.innerHTML!==h)tx.innerHTML=h}
+ const sb=$("tourSt");if(sb){const h=tourStatus(s);if(sb.innerHTML!==h)sb.innerHTML=h}
+ const tb=T.tour.table,rows=tb?tb.rows():[],cols=tb?tv(tb.cols):[];const k=JSON.stringify(rows)+cols.join();if(k!==TOUR._rows){TOUR._rows=k;
+  $("tourData").innerHTML=(rows.length?`<table class="ttab"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="tempty">Pomiary pojawią się tutaj.</p>`)+tourPlot()}}
+function tourRender(){if(!TOUR)return;const S=T.tour.steps,s=S[TOUR.i],n=S.length,last=TOUR.i===n-1;const zap=!AUTORUCH&&s.zapis?s.zapis:[];
  $("tour").innerHTML=`<div class="th"><b>Pokaz rozwiązania</b><button class="tx" id="tourX" aria-label="Zakończ pokaz">✕</button></div>
+  <label class="tauto"><input type="checkbox" id="tAuto"${AUTORUCH?" checked":""}><span class="sw" aria-hidden="true"></span><span><b>Autoruch</b>${AUTORUCH?"czynności wykonują się same":"czynności wykonujesz sam"}</span></label>
   <div class="tsteps" aria-hidden="true">${S.map((_,j)=>`<i class="${j<TOUR.i?"d":j===TOUR.i?"c":""}"></i>`).join("")}</div>
-  <div class="tn">Krok ${TOUR.i+1} z ${n}${TOUR.k>1?` · symulacja przyspieszona ×${TOUR.k}`:""}</div><h3>${s.title}</h3><div class="ttxt" id="tourTxt">${typeof s.text==="function"?s.text():s.text}</div>
-  <div class="tbar"><span id="tourBar"></span></div>
-  <div class="tctl"><button class="btn" id="tPrev"${TOUR.i?"":" disabled"}>Wstecz</button><button class="btn" id="tPlay">${TOUR.play?"Pauza":"Wznów"}</button><button class="btn p" id="tNext">${last?"Zakończ":"Dalej"}</button></div>
+  <div class="tn">Krok ${TOUR.i+1} z ${n}${AUTORUCH&&TOUR.k>1&&!TOUR.autoDone?` · symulacja przyspieszona ×${TOUR.k}`:""}</div><h3>${s.title}</h3><div class="ttxt" id="tourTxt">${tv(s.text)}</div>
+  <div id="tourSt">${tourStatus(s)}</div>${zap.length?`<div class="tzap">${zap.map((z,j)=>`<button class="btn" data-z="${j}">${z.label}</button>`).join("")}</div>`:""}
+  <div class="tctl"><button class="btn" id="tPrev"${TOUR.i?"":" disabled"}>Wstecz</button><button class="btn p" id="tNext">${last?"Zakończ":"Dalej"}</button></div>
   <div id="tourData"></div>`;TOUR._rows=null;tourLive();
- $("tourX").onclick=tourClose;$("tPrev").onclick=()=>tourGo(TOUR.i-1);$("tNext").onclick=()=>last?tourClose():tourGo(TOUR.i+1);$("tPlay").onclick=()=>{TOUR.play=!TOUR.play;tourRender()}}
+ $("tourX").onclick=tourClose;$("tPrev").onclick=()=>tourGo(TOUR.i-1);$("tNext").onclick=()=>last?tourClose():tourGo(TOUR.i+1);
+ $("tAuto").onchange=e=>{AUTORUCH=e.target.checked;try{localStorage.setItem("lab-autoruch",AUTORUCH?"1":"0")}catch(_){}if(AUTORUCH)tourStartAuto();else TOUR.k=1;tourRender()};
+ $("tour").querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{zap[+b.dataset.z].run();forceRedraw();tourLive()})}
