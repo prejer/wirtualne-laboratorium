@@ -400,6 +400,15 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 #taskOv .btn{flex:0 0 auto;width:auto;min-height:42px;padding:0 16px;border-radius:8px;font:600 14.5px "Archivo",system-ui,sans-serif}#taskOv .btn.sp{background:#1f3d63;border:1px solid #1f3d63;color:#fff}#taskOv .btn.sp:hover{background:#28507f}
 #taskOv button:focus-visible,#taskOv summary:focus-visible{outline:2px solid #1e5aa8;outline-offset:2px}
 @media (max-width:560px){#taskOv .tzs{grid-template-columns:1fr}}
+/* okno potwierdzenia */
+#confOv{z-index:30}#confOv .cbox{width:100%;max-width:440px;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:8px;box-shadow:0 18px 50px rgba(12,15,22,.28);padding:22px 24px 18px;font:400 14.5px/1.55 "Archivo",system-ui,sans-serif;color:#17212c}
+#confOv h2{margin:0 0 8px;font:600 18px/1.3 "Archivo",system-ui,sans-serif;letter-spacing:-.01em}
+#confOv p{margin:0;color:#3c4653}
+#confOv .crow{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+#confOv .btn{min-height:40px;padding:0 16px;border-radius:8px;font:600 14px "Archivo",system-ui,sans-serif}
+#confOv .co{background:#fff;border:1px solid #c6ced6;color:#17212c}#confOv .co:hover{border-color:#1f3d63}
+#confOv .cp{background:#1f3d63;border:1px solid #1f3d63;color:#fff}#confOv .cp:hover{background:#28507f;border-color:#28507f}
+#confOv .btn:focus-visible{outline:2px solid #1e5aa8;outline-offset:2px}
 /* górny pasek doświadczenia — w stylu strony: biel, granat, Archivo */
 #stage .top{top:10px;left:10px;right:10px;gap:8px;align-items:center}
 #stage .top .pill{background:rgba(255,255,255,.96);color:#17212c;border:1px solid #d5dbe1;border-radius:8px;padding:0 12px;min-height:36px;font:500 13.5px/1 "Archivo",system-ui,sans-serif;box-shadow:0 1px 3px rgba(23,33,44,.1);display:inline-flex;align-items:center;gap:6px}
@@ -451,7 +460,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.45";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.45";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.46";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.46";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");

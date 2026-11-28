@@ -2,7 +2,7 @@
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.45";
+const VERSION="0.46";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -52,6 +52,12 @@ function shellDOM(){const st=$("stage");st.insertAdjacentHTML("beforeend",`
 // ---------- komunikaty ----------
 let hintEl=null,hintT=0;function showHint(t,ms){hintEl.textContent=t;hintEl.style.opacity=1;clearTimeout(hintT);hintT=setTimeout(hideHint,ms||8000)}function hideHint(){if(hintEl)hintEl.style.opacity=0}
 let flashT=0,flashMsg="";function flash(m){flashMsg=m;flashT=performance.now()}
+// własne okno potwierdzenia (zamiast window.confirm) — styl okna powitalnego; Esc i klik obok = Anuluj
+function askConfirm(o){return new Promise(res=>{let el=$("confOv");if(!el){document.body.insertAdjacentHTML("beforeend",'<div class="ov" id="confOv" role="dialog" aria-modal="true" aria-labelledby="confT"><div class="cbox"><h2 id="confT"></h2><p id="confP"></p><div class="crow"><button class="btn co" id="confNo">Anuluj</button><button class="btn cp" id="confYes"></button></div></div></div>');el=$("confOv")}
+ $("confT").textContent=o.title;$("confP").textContent=o.text;$("confYes").textContent=o.ok||"OK";el.classList.add("on");const prev=document.activeElement;$("confYes").focus();
+ const done=v=>{el.classList.remove("on");removeEventListener("keydown",key,true);el.onclick=null;prev&&prev.focus&&prev.focus();res(v)};
+ const key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();done(false)}else if(e.key==="Tab"){const a=$("confNo"),b=$("confYes");if(document.activeElement===b&&!e.shiftKey){e.preventDefault();a.focus()}else if(document.activeElement===a&&e.shiftKey){e.preventDefault();b.focus()}}};
+ addEventListener("keydown",key,true);$("confNo").onclick=()=>done(false);$("confYes").onclick=()=>done(true);el.onclick=e=>{if(e.target===el)done(false)}})}
 let toastT=null;function toast(m,ms){const el=$("toast");if(!el)return;el.textContent=m;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),ms||2600)}
 let lastStatus=null;function status(){let s=T.status?T.status():"";if(flashMsg&&performance.now()-flashT<3500)s+=(s?" · ":"")+"<b style='color:#1e5aa8'>"+esc(flashMsg)+"</b>";if(s===lastStatus)return;lastStatus=s;const el=$("status");el.innerHTML=s;el.style.display=s?"":"none"}
 
@@ -120,12 +126,13 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
   (hintsH?`<section class="tzh2"><h3>Wskazówki</h3><p class="tzhn">Odkrywaj po kolei, dopiero gdy utkniesz.</p>${hintsH}</section>`:"")+
   `<div class="tzf"><button class="btn sp" id="taskX">Przejdź do układu</button></div>`);
  let pendToast=null;try{pendToast=sessionStorage.getItem("lab-toast");sessionStorage.removeItem("lab-toast")}catch(e){}   // komunikat po losowaniu pokazujemy, gdy uczeń wejdzie do układu
- const enter=tour=>{ov.classList.remove("on");if(pendToast){const m=pendToast;pendToast=null;setTimeout(()=>toast(m),250)}if(!tour)try{if(!localStorage.getItem("lab-help-seen"))$("help").classList.add("on")}catch(e){}T.start&&T.start(!!saved);if(tour)tourOpen()};
+ const enter=(tour,quiet)=>{ov.classList.remove("on");if(pendToast){const m=pendToast;pendToast=null;setTimeout(()=>toast(m,2500),250)}if(!tour&&!quiet)try{if(!localStorage.getItem("lab-help-seen"))$("help").classList.add("on")}catch(e){}T.start&&T.start(!!saved);if(tour)tourOpen()};
  $("goStart").onclick=()=>enter(false);if($("goTour"))$("goTour").onclick=()=>enter(true);$("goTask").onclick=()=>taskOpen();
  // nowa próba: nowe ziarno losowania = nowe parametry i czysty stan (pomiary poprzedniej próby zostają przy jej ziarnie)
- const newSet=t=>{let ns;do ns=1000+Math.floor(Math.random()*899000);while(ns===seed);try{localStorage.removeItem("lab-"+T.id+"-"+ns+"-state");if(t)sessionStorage.setItem("lab-toast","Wylosowano nowe parametry układu — zacznij nową serię pomiarów")}catch(e){}location.hash="#"+T.id+"/"+ns};
+ const newSet=t=>{let ns;do ns=1000+Math.floor(Math.random()*899000);while(ns===seed);try{localStorage.removeItem("lab-"+T.id+"-"+ns+"-state");if(t)sessionStorage.setItem("lab-toast","Wylosowano nowy zestaw parametrów")}catch(e){}location.hash="#"+T.id+"/"+ns};
  $("newS").onclick=e=>{e.preventDefault();newSet(true)};
- $("bNew").onclick=()=>{if(confirm("Wylosować nowy zestaw parametrów?\nUkryte parametry (np. współczynniki tarcia) zostaną wylosowane od nowa, układ wróci do stanu początkowego, a pomiary bieżącej próby zostaną wyczyszczone."))newSet(true)};
+ $("bNew").onclick=()=>askConfirm({title:"Wylosować nowy zestaw parametrów?",text:"Ukryte parametry układu (np. stałe fizyczne lub tarcie) zostaną wylosowane na nowo, układ wróci do stanu początkowego, a dotychczasowe pomiary z bieżącej próby zostaną wyczyszczone.",ok:"Losuj nowy zestaw"}).then(y=>{if(y)newSet(true)});
+ if(pendToast)setTimeout(()=>enter(false,true),0);   // po losowaniu wracamy prosto do układu (bez okna powitalnego) i pokazujemy komunikat
 
  const taskOpen=()=>{$("taskBox").querySelectorAll("details[open]").forEach(d=>d.open=false);$("taskOv").classList.add("on");$("taskBox").scrollTop=0},taskClose=()=>$("taskOv").classList.remove("on");
  $("bTask").onclick=taskOpen;$("taskX").onclick=taskClose;$("taskXx").onclick=taskClose;addEventListener("keydown",e=>{if(e.key==="Escape"&&$("taskOv").classList.contains("on")){taskClose();e.stopImmediatePropagation()}},true);$("taskOv").addEventListener("click",e=>{if(e.target===$("taskOv"))$("taskOv").classList.remove("on")});
