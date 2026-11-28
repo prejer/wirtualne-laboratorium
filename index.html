@@ -289,8 +289,18 @@ table.cmpt{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}.
 .seg{display:inline-flex;gap:0;margin-right:6px}.seg .pill{border-radius:0}.seg .pill:first-child{border-radius:999px 0 0 999px}.seg .pill:last-child{border-radius:0 999px 999px 0}
 #status:empty{display:none}
 #toast{position:absolute;top:58px;left:50%;transform:translate(-50%,-6px);z-index:7;background:#1f3d63;color:#fff;font-size:13px;padding:8px 14px;border-radius:8px;box-shadow:0 4px 16px rgba(23,33,44,.22);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;max-width:calc(100% - 24px)}#toast.on{opacity:1;transform:translate(-50%,0)}@media (prefers-reduced-motion:reduce){#toast{transition:none}}
-#help .hico{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8}
-#help{position:absolute;top:56px;right:12px;z-index:6;background:rgba(255,255,255,.96);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:12px 14px;font-size:13px;max-width:430px;display:none}#help.on{display:block}#help table{border-collapse:collapse;margin:6px 0 8px}#help td{padding:3px 8px 3px 0;vertical-align:top}#help td:first-child{color:#666;white-space:nowrap}kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-radius:4px;padding:0 5px;font:600 11px system-ui;margin-right:2px;background:#fafafa}
+#help{position:absolute;top:56px;right:12px;z-index:6;width:360px;max-width:calc(100% - 24px);max-height:calc(100% - 70px);overflow:auto;background:#fff;border:1px solid #d5dbe1;border-radius:10px;box-shadow:0 10px 30px rgba(23,33,44,.16);padding:0;font-size:12.5px;color:#17212c;display:none}#help.on{display:block}
+#help .hh{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 8px 16px;border-bottom:1px solid #e6e9ed}#help .hh b{font-size:13.5px;font-weight:600}
+#help .hx{width:28px;height:28px;border:0;background:none;border-radius:6px;font:400 19px/1 system-ui;color:#6b7684;cursor:pointer}#help .hx:hover{background:#eef1f4;color:#17212c}
+#help h4{margin:12px 16px 4px;font-size:11.5px;font-weight:600;color:#6b7684}
+#help dl{display:grid;grid-template-columns:auto 1fr;margin:0 16px}#help dt{padding-right:16px!important}#help dt,#help dd{margin:0;padding:5px 0;border-top:1px solid #f0f2f4}#help dl>:nth-child(-n+2){border-top:0}
+#help dt{color:#3c4653}#help dd{text-align:right;color:#4a5664;white-space:nowrap}#help dd i{font-style:normal;color:#8a94a0;margin:0 3px}
+#help .hk{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 6px;border:1px solid #d5dbe1;border-radius:4px;font-size:11.5px;font-weight:600;color:#1f3d63;vertical-align:middle;margin:0}#help .hk svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+#help .hq{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 16px 12px;border-top:1px solid #e6e9ed}#help .hq>span:first-child{color:#3c4653}
+#help .seg2{display:inline-flex;padding:2px;gap:2px;background:#eef1f4;border-radius:7px}#help .seg2 button{border:0;background:none;font:inherit;font-size:12px;padding:4px 12px;border-radius:5px;color:#4a5664;cursor:pointer}#help .seg2 button.on{background:#fff;color:#17212c;font-weight:600;box-shadow:0 1px 2px rgba(23,33,44,.15);cursor:default}
+#help kbd{border:1px solid #d5dbe1;border-bottom-width:1px;background:#f7f8fa;font:600 11px system-ui;color:#3c4653;padding:1px 5px;margin:0 1px;border-radius:4px}
+#help button:focus-visible{outline:2px solid #1e5aa8;outline-offset:1px}
+kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-radius:4px;padding:0 5px;font:600 11px system-ui;margin-right:2px;background:#fafafa}
 /* --- LabShell: dock --- */
 #dock{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;display:flex;align-items:stretch;z-index:3;padding:6px;border-radius:20px;background:rgba(255,253,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 34px rgba(20,25,40,.22),0 0 0 1px rgba(0,0,0,.06);max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
 #dock::-webkit-scrollbar{display:none}
@@ -401,7 +411,7 @@ table.cmpt{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}.
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.38";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.38";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.39";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.39";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");

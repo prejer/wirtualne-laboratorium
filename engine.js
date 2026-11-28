@@ -263,7 +263,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.38";
+const VERSION="0.39";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -288,15 +288,22 @@ function shellDOM(){const st=$("stage");st.insertAdjacentHTML("beforeend",`
   ${T.hasTimeScale!==false?'<button class="pill" id="bSpeed" title="Tempo symulacji: ×1 → ×½ → ×¼ (zwolnione tempo ułatwia obserwację)">×1</button>':""}
   <button class="pill ico" id="bNew" title="Wylosuj nowy zestaw parametrów (nowa próba pomiarowa)" aria-label="Wylosuj nowy zestaw parametrów (nowa próba pomiarowa)">${'<svg viewBox="0 0 24 24">'+ICONS.dice+'</svg>'}</button>
   <button class="pill tourb" id="bTour" title="Przewodnik 3D: kamera przeprowadzi przez doświadczenie krok po kroku" hidden>▶ Przewodnik 3D</button><button class="pill" id="bHelp" title="Pomoc: sterowanie i przyciski">?</button><button class="pill" id="bTask">Zadanie</button></div>
- <div id="help"><b>Poruszanie się</b><table>
-  <tr><td>obrót</td><td>przeciągnij · dwa palce na touchpadzie · strzałki</td></tr>
-  <tr><td>przybliżanie</td><td>szczypanie · kółko myszy · dwuklik (do kursora)</td></tr>
-  <tr><td>przesuwanie</td><td>Shift + przeciągnij · Shift + dwa palce · prawy przycisk</td></tr>
-  <tr><td>latanie</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>E</kbd>/<kbd>Spacja</kbd> w górę · <kbd>Q</kbd> w dół · <kbd>Shift</kbd> szybciej</td></tr>
-  <tr><td>przedmioty</td><td>złap i przeciągnij · ✋ na pasku pokazuje przedmiot · <kbd>Esc</kbd> odznacza</td></tr></table><p style="margin:10px 0 0;font-size:13px">Grafika: <button class="btn" id="bQual" style="padding:4px 10px"></button></p><b style="display:block;margin-top:10px">Przyciski na pasku</b><table>
-  <tr><td><svg viewBox="0 0 24 24" class="hico">${ICONS.dice}</svg></td><td>Wylosuj nowy zestaw parametrów (nowa próba pomiarowa). Układ wraca do stanu początkowego, a pomiary poprzedniej próby nie przechodzą do nowej.</td></tr>
-  ${T.hasTimeScale!==false?'<tr><td>×1</td><td>tempo symulacji: ×1, ×½ albo ×¼ — w zwolnionym tempie łatwiej zobaczyć szybki ruch</td></tr>':""}
-  ${T.tour?'<tr><td>▶</td><td>Przewodnik 3D — pokaz doświadczenia krok po kroku z pomiarami i wzorami</td></tr>':""}</table><button class="btn" id="helpX">OK</button></div>
+ <div id="help" role="dialog" aria-label="Sterowanie i skróty"><div class="hh"><b>Sterowanie</b><button class="hx" id="helpX" aria-label="Zamknij">×</button></div>
+  <h4>Kamera</h4><dl>
+   <dt>Obrót widoku</dt><dd><kbd>LPM</kbd>+ przeciągnij <i>lub</i> <kbd>Strzałki</kbd></dd>
+   <dt>Przybliżanie</dt><dd><kbd>Scroll</kbd> <i>lub</i> szczypanie</dd>
+   <dt>Przesuwanie</dt><dd><kbd>Shift</kbd>+<kbd>LPM</kbd> <i>lub</i> <kbd>PPM</kbd></dd>
+   <dt>Swobodny ruch</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd>
+   <dt>Góra / dół</dt><dd><kbd>E</kbd> / <kbd>Q</kbd></dd>
+   <dt>Szybciej</dt><dd><kbd>Shift</kbd></dd></dl>
+  <h4>Interakcja</h4><dl>
+   <dt>Chwytanie obiektu</dt><dd>przeciągnij <i>lub</i> dolny pasek</dd>
+   <dt>Odznacz / zamknij</dt><dd><kbd>Esc</kbd></dd></dl>
+  <h4>Narzędzia</h4><dl>
+   <dt>Nowa próba, nowe parametry</dt><dd><span class="hk" aria-label="kostka"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS.dice}</svg></span></dd>
+   ${T.hasTimeScale!==false?'<dt>Tempo symulacji</dt><dd><span class="hk">×1</span><i>→</i><span class="hk">×½</span><i>→</i><span class="hk">×¼</span></dd>':""}
+   ${T.tour?'<dt>Instruktaż krok po kroku</dt><dd><span class="hk">▶ Przewodnik 3D</span></dd>':""}</dl>
+  <div class="hq"><span>Jakość 3D</span><span class="seg2" role="group" aria-label="Jakość 3D"><button data-q="full">Wysoka</button><button data-q="low">Wydajna</button></span></div></div>
  <div id="toast" role="status" aria-live="polite"></div>
  <aside id="learn" aria-hidden="true"></aside><aside id="tour" aria-live="polite"></aside>
  <div id="dock"><div class="dsec" id="dockMove"></div><div class="dsplit"></div><div class="dsec" id="dockAct"></div></div>
@@ -379,7 +386,11 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
   `GPU: ${ri?g.getParameter(ri.UNMASKED_RENDERER_WEBGL):"?"} · głębia: ${g?g.getParameter(g.DEPTH_BITS):"?"} bit · grafika: ${LQ?"lżejsza":"pełna"}\nutraty: ${GLSTAT.lost} · odtworzenia: ${GLSTAT.remade} · próby: ${GLSTAT.retry||0} · klatki: ${GLSTAT.frames}\n`+
   `płótno 3D: ${glc?glc.width+"×"+glc.height:"-"} (gdpr ${gdpr})\nkamera: t=(${[cam.t.x,cam.t.y,cam.t.z].map(v=>v.toFixed(3))}) yaw=${cam.yaw.toFixed(2)} pitch=${cam.pitch.toFixed(2)} dist=${cam.dist.toFixed(3)}\n`+
   `błąd: ${GLSTAT.err||"-"}`},500);
- $("bHelp").onclick=()=>$("help").classList.toggle("on");{const q=$("bQual");q.textContent=LQ?"lżejsza — przełącz na pełną":"pełna — przełącz na lżejszą";q.onclick=()=>{try{localStorage.setItem("lab-quality",LQ?"full":"low")}catch(e){}location.reload()}}$("helpX").onclick=()=>{$("help").classList.remove("on");try{localStorage.setItem("lab-help-seen","1")}catch(e){}};
+ const help=$("help"),helpClose=()=>{if(!help.classList.contains("on"))return;help.classList.remove("on");try{localStorage.setItem("lab-help-seen","1")}catch(e){}};
+ $("bHelp").onclick=()=>help.classList.contains("on")?helpClose():help.classList.add("on");$("helpX").onclick=helpClose;
+ document.addEventListener("pointerdown",e=>{if(help.classList.contains("on")&&!help.contains(e.target)&&!$("bHelp").contains(e.target))helpClose()},true);
+ addEventListener("keydown",e=>{if(e.key==="Escape"&&help.classList.contains("on")){helpClose();e.stopImmediatePropagation()}},true);
+ help.querySelectorAll("[data-q]").forEach(b=>{const on=(b.dataset.q==="low")===LQ;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.onclick=()=>{if(on)return;try{localStorage.setItem("lab-quality",b.dataset.q)}catch(e){}location.reload()}});
  const bs=$("bSpeed");if(bs)bs.onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];bs.textContent={1:"×1",0.5:"×½",0.25:"×¼"}[speed];bs.classList.toggle("on",speed!==1)};
  if(T.tour){$("bTour").hidden=false;$("bTour").onclick=()=>TOUR?tourClose():tourOpen()}
  $("bZad").onclick=()=>{renderCatalog(window.LAB_TASKS||[]);$("catalog").classList.add("on")};
