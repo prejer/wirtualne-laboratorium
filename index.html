@@ -27,7 +27,6 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#20262f;display:flex;height:100dvh;-webkit-user-select:none;user-select:none}
 #main{flex:1;display:flex;flex-direction:column;min-width:0}
 
-.resume{background:#e8f3ea;border:1px solid #b7dcc0;border-radius:8px;padding:8px 10px;font-size:13.5px}
 #stage{flex:1;position:relative;min-height:0;background:linear-gradient(#dfe3e8,#b9bcc0)}
 #glc{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;background:transparent}
@@ -361,6 +360,18 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:900px){.nlb{grid-template-columns:1fr;gap:18px;padding:26px 22px}}
 @media (max-width:520px){.nlrow{flex-direction:column}}
+/* okno powitalne doświadczenia */
+#startOv .box{max-width:560px;padding:24px 26px 18px;border-radius:10px;border:1px solid rgba(0,0,0,.08);background:#fff;box-shadow:0 18px 50px rgba(12,15,22,.28);font:400 14.5px/1.55 "Archivo",system-ui,sans-serif;color:#17212c}
+#startOv .kick{font-size:12.5px;font-weight:600;color:#6b7684}
+#startOv h2{font:600 24px/1.2 "Archivo",system-ui,sans-serif;letter-spacing:-.02em;margin:6px 0 10px;color:#17212c}
+#startOv .box>p:not(.smeta){margin:0 0 20px;color:#3c4653}
+#startOv .srow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+#startOv .btn{flex:none;min-height:42px;padding:0 16px;border-radius:8px;font:600 14.5px "Archivo",system-ui,sans-serif}
+#startOv .btn.sp{background:#1f3d63;border:1px solid #1f3d63;color:#fff}#startOv .btn.sp:hover{background:#28507f;border-color:#28507f}
+#startOv .btn.so{background:#fff;border:1px solid #c6ced6;color:#17212c}#startOv .btn.so:hover{border-color:#1f3d63}
+#startOv .btn.sl{background:none;border:0;color:#1f3d63;padding:0 10px}#startOv .btn.sl:hover{text-decoration:underline}
+#startOv .btn:focus-visible{outline:2px solid #1e5aa8;outline-offset:2px}
+#startOv .smeta{margin:18px 0 0;padding-top:12px;border-top:1px solid #e6e9ed;font-size:12.5px;color:#6b7684}#startOv .smeta b{font-weight:600;color:#3c4653}#startOv .smeta a{color:#1f3d63}
 /* górny pasek doświadczenia — w stylu strony: biel, granat, Archivo */
 #stage .top{top:10px;left:10px;right:10px;gap:8px;align-items:center}
 #stage .top .pill{background:rgba(255,255,255,.96);color:#17212c;border:1px solid #d5dbe1;border-radius:8px;padding:0 12px;min-height:36px;font:500 13.5px/1 "Archivo",system-ui,sans-serif;box-shadow:0 1px 3px rgba(23,33,44,.1);display:inline-flex;align-items:center;gap:6px}
@@ -412,7 +423,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.40";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.40";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.41";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.41";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");
