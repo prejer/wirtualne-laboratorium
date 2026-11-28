@@ -145,14 +145,14 @@ Uwaga: dla LVIII w przesłanym pliku była tylko treść zadania, bez rozwiązan
 
 ### LXXII OF (2022/23) — Kąt Brewstera dla krzemu
 
-- **Cel:** Wyznaczyć oś polaryzatora i współczynnik załamania krzemu dla światła czerwonego i niebieskiego.
+- **Cel:** Ustalić kierunek osi polaryzatora i zmierzyć współczynnik załamania krzemu dla czerwonej i niebieskiej diody.
 - **Pomysł z rozwiązania:** wygaszenie światła odbitego polaryzatorem pod kątem Brewstera: n = tg α
 - **Sprzęt:** płytka krzemowa, polaryzator, dioda LED, bateria, przewody i zaciski, papier milimetrowy, taśma klejąca, nożyczki
 - **Tagi:** `optyka`, `polaryzacja`, `odbicie` · **symulacja:** gotowe
 
 ### LXXIII OF (2023/24) — Tarcie ołówka o papier
 
-- **Cel:** Wyznaczyć współczynnik tarcia statycznego wkładu ołówka o papier.
+- **Cel:** Zmierzyć współczynnik tarcia statycznego grafitu o kartkę papieru.
 - **Pomysł z rozwiązania:** ołówek na nici przy pudle, wyciąganie kartki do zerwania tarcia; f z geometrii (x_P, y_P)
 - **Sprzęt:** ołówek, kartki papieru, stół, linijka, pudełko kartonowe, nić, taśma klejąca, nożyczki, papier milimetrowy
 - **Tagi:** `mechanika`, `statyka`, `tarcie` · **symulacja:** gotowe
