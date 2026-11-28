@@ -136,7 +136,7 @@ LAB.defineTask({id:"of56-2-led-cd",tour:TOURDEF,
  scene:{table:TB,draw,light:V(0.3,-0.5,1)},
  views:[   // skróty: cały układ + kluczowe miejsca pomiaru; widoki z track podążają za płytą
   {label:"Cały układ",tip:"Cały układ: statyw z diodą, płyta CD, linijki, zasilacz i multimetr",cam:()=>({t:V(0.07,0.05,0.07),yaw:0.3,pitch:0.55,dist:1.15})},
-  {label:"Oko",tip:"Patrzysz z góry dokładnie na znacznik — tak jak w zadaniu. Widok podąża za płytą.",track:true,cam:camOko},
+  {label:"Oko",tip:"Patrzysz z góry na znacznik — tak jak w zadaniu",cam:camOko},
   {label:"Odczyt x",tip:"Linijka pozioma przy znaczniku — odczyt położenia płyty. Widok podąża za płytą.",track:true,cam:camLin},
   {label:"Wysokość H",tip:"Linijka pionowa przy diodzie — odczyt wysokości H nad płytą",track:true,cam:camH},
   {label:"Multimetr",tip:"Wyświetlacz multimetru (napięcie na oporniku albo na diodzie)",cam:()=>({t:V(0.3,0.17,0.02),yaw:0,pitch:0.95,dist:0.3})},
