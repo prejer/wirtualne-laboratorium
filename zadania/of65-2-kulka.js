@@ -47,7 +47,7 @@ function draw(D){const G=geo();
  // kulka stalowa
  D.sphere(ballPos(),r(),"#c7ccd2",{metal:70,spec:0.9,amb:0.35});
  S.chusteczki({c:V(0.55,0.25,0)})}
-LAB.defineTask({id:"of65-2-kulka",
+LAB.defineTask({id:"of65-2-kulka",hasTimeScale:true,
  meta:{kicker:"LXV OF · II etap · 2015/16",title:"Tarcie toczne kulki",desc:"Deska z gumą na pudle, stalowa kulka, papier milimetrowy, kalka, plastelina."},
  taskHtml:`<h2>Tarcie toczne kulki</h2><p>Kulka tocząca się bez poślizgu doznaje oporu toczenia: siły F<sub>T</sub> = R·k/r przeciwnej do ruchu (R — reakcja podłoża, r — promień kulki, k — współczynnik tarcia tocznego).</p>
  <p><b>Masz:</b> stalową kulkę, deskę pokrytą gumą, kartonowe pudło, papier milimetrowy, kalkę, plastelinę, linijki.</p>

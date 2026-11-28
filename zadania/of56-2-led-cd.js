@@ -125,7 +125,7 @@ const TOURDEF={exit(){TR.slide=null;TR.follow=false},
  {title:"Na co uważać",cam:camLin,pokaz:showX,enter(){TR.ph="h"},
   text:`<p>• Odstęp ścieżek płyty znamy z niepewnością około 3 % — tyle samo wnosi do $\\lambda_g$ i do h.<br>• Moment pojawienia się barwy ocenia oko, więc warto powtórzyć odczyt kilka razy i przy różnych prądach.<br>• Prąd powyżej 10 mA grzeje diodę i może ją uszkodzić.</p><p>Wyznaczona w ten sposób stała Plancka zwykle zgadza się z tablicową z dokładnością do kilku procent.</p>`}
 ]};
-LAB.defineTask({id:"of56-2-led-cd",tour:TOURDEF,
+LAB.defineTask({id:"of56-2-led-cd",hasTimeScale:false,tour:TOURDEF,
  meta:{kicker:"LVI OF · II etap · 2006/07",title:"Diody LED, płyta CD i stała Plancka",desc:"Trzy diody, płyta CD jako siatka dyfrakcyjna, zasilacz, opornik 460 Ω, woltomierz. Wyznacz granice widm diod i stałą Plancka."},
  taskHtml:`<h2>Diody LED i stała Plancka</h2><p>Największa energia kwantu wysyłanego przez diodę (krótkofalowa granica widma λ<sub>g</sub>) odpowiada zamianie w foton całej energii, jaką elektron pobrał ze źródła: eU<sub>g</sub> = hc/λ<sub>g</sub>.</p>
  <p><b>Masz:</b> trzy diody (czerwoną, zieloną, niebieską), płytę CD (odstęp ścieżek d = 1,55 ± 0,05 µm), linijki, zasilacz o regulowanym napięciu, woltomierz, opornik 460 Ω, statyw, taśmę.</p>

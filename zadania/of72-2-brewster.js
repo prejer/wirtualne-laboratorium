@@ -45,7 +45,7 @@ function draw(D){const d=DIODY[st.dioda],L=LEDp(),dir=nrm(sub(C0,L));
  for(const[a,b]of[[[-0.025,-0.015],[0.025,-0.015]],[[0.025,-0.015],[0.025,0.015]],[[0.025,0.015],[-0.025,0.015]],[[-0.025,0.015],[-0.025,-0.015]]])D.lineNow(pp(...a),pp(...b),0.0005,"#2a2d33");
  // kartka papieru milimetrowego obok polaryzatora (w jego płaszczyźnie) — odniesienie poziomu/pionu do pomiaru kąta krawędzi
  const bb=add(pc,mul(h,0.055));S.papierMmNa([add(bb,add(mul(h,-0.02),V(0,0,0.02))),add(bb,add(mul(h,0.02),V(0,0,0.02))),add(bb,add(mul(h,0.02),V(0,0,-0.02))),add(bb,add(mul(h,-0.02),V(0,0,-0.02)))].map(q=>add(q,mul(pn,0.0005))),0.04,0.04,1)}
-LAB.defineTask({id:"of72-2-brewster",
+LAB.defineTask({id:"of72-2-brewster",hasTimeScale:false,
  meta:{kicker:"LXXII OF · II etap · 2022/23",title:"Kąt Brewstera dla krzemu",desc:"Płytka krzemowa, polaryzator, diody czerwona i niebieska, papier milimetrowy. Wyznacz n krzemu i oś polaryzatora."},
  taskHtml:`<h2>Kąt Brewstera dla krzemu</h2><p><b>Masz:</b> płytkę krzemową o płaskiej powierzchni (przyklejoną do rolki taśmy), polaryzator liniowy, czerwoną i niebieską diodę zasilaną z baterii, papier milimetrowy.</p>
  <p><b>Wyznacz</b> kąt między osią polaryzacji polaryzatora a jego dłuższą krawędzią oraz współczynniki załamania krzemu dla światła czerwonego i niebieskiego.</p>

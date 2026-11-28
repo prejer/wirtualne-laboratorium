@@ -3,7 +3,8 @@
 const st={x:0.1};let P;
 function draw(D){D.quadNow([V(-0.5,-0.4,0),V(0.6,-0.4,0),V(0.6,0.4,0),V(-0.5,0.4,0)],"#dcbf93");
  D.box(V(st.x,0,0.02),V(0.03,0,0),V(0,0.02,0),V(0,0,0.02),"#8d949c",{metal:20})}
-LAB.defineTask({id:"szablon",
+LAB.defineTask({id:"szablon",hasTimeScale:true,   // false dla układów statycznych (bez ruchu w czasie): ukrywa przycisk tempa ×1
+ 
  meta:{kicker:"Szablon",title:"Nowe doświadczenie",desc:"Opis układu."},
  taskHtml:`<h2>Treść zadania</h2><p>…</p>`,
  params:{m:{min:0.09,max:0.11}},

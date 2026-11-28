@@ -103,7 +103,7 @@ const TOURDEF={exit(){q=0;qd=0;TR.ruler=false},
   pokaz(D,c,viz){viz.ring(c,D,V(0.012,-0.003,0.002),"zamocowanie","#1f3d63",14)},
   text:`<p>Wynik zwykle wychodzi trochę różny od −2, i tak jest też w rozwiązaniu Komitetu. Powody:</p><p>• zamocowanie nie jest idealnie sztywne — brzeszczot ugina się też trochę pod klockiem, więc „efektywna” długość jest większa od zmierzonej,<br>• spinacz dokłada masę na końcu i obniża częstość,<br>• amplitudę odczytujemy z dokładnością do około pół milimetra.</p><p>Przy samodzielnym pomiarze warto zrobić kilka odczytów dla każdej długości i oszacować niepewność γ z rozrzutu punktów.</p>`}
 ]};
-LAB.defineTask({id:"of59-2-brzeszczot",tour:TOURDEF,
+LAB.defineTask({id:"of59-2-brzeszczot",hasTimeScale:true,tour:TOURDEF,
  meta:{kicker:"LIX OF · II etap · 2009/10",title:"Drgania brzeszczotu",desc:"Brzeszczot w ścisku przy krawędzi stołu, spinacz na końcu, papier milimetrowy. Sprawdź hipotezę f = A·L^γ."},
  taskHtml:`<h2>Drgania brzeszczotu</h2><p>Hipoteza: częstość drgań brzeszczotu zamocowanego jednym końcem zależy od długości części drgającej L jak <b>f = A·L<sup>γ</sup></b>.</p>
  <p><b>Masz:</b> stalowy brzeszczot, ścisk stolarski z klockiem, papier milimetrowy (szablon za końcem brzeszczotu), spinacz biurowy, linijkę.</p>

@@ -76,7 +76,7 @@ function draw(D){const F=frame(),A=anchor(),cp=D.camPos;
 }
 // podpisy uchwytów w widoku głównym
 
-LAB.defineTask({id:"of75-2-tarcie",
+LAB.defineTask({id:"of75-2-tarcie",hasTimeScale:true,
  meta:{kicker:"LXXV Olimpiada Fizyczna · zawody II stopnia · część doświadczalna · 15.02.2026",title:"Tarcie wstążki o rurkę",
   desc:"Wyznacz współczynniki tarcia statycznego i kinetycznego między aluminiową rurką a wstążką, mając statyw, ściski, rurkę, wstążkę, nakrętkę i miarkę krawiecką.",start:"Wejdź do laboratorium"},
  taskHtml:`<h2>Treść zadania</h2><p><b>Masz:</b> statyw z poprzeczką, dwa ściski stolarskie, rurkę aluminiową (50 cm, Ø 2 cm), wstążkę (ok. 1 m, 6 mm), stalową nakrętkę M24 (90 g), miarkę krawiecką (150 cm), chusteczki.</p>

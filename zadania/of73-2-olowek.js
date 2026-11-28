@@ -82,7 +82,7 @@ function draw(D){const c=cfg(st.Xt);const P=c?c.P:V(0.03,0,0.02),tip=V(st.Xt,0,0
  S.linijka({o:V(st.r,-0.008,0),d:Z,w:X,L:0.20,W:0.03,przezroczysta:true});           // linijka pionowa (przezroczysta)
 }
 
-LAB.defineTask({id:"of73-2-olowek",
+LAB.defineTask({id:"of73-2-olowek",hasTimeScale:true,
  meta:{kicker:"LXXIII Olimpiada Fizyczna · zawody II stopnia · część doświadczalna · 18.02.2024",title:"Tarcie ołówka o papier",
   desc:"Wyznacz współczynnik tarcia statycznego wkładu ołówka o papier, mając ołówek, kartkę, linijkę, tekturowe pudło, nić, taśmę klejącą i nożyczki.",start:"Wejdź do laboratorium"},
  taskHtml:`<h2>Treść zadania</h2><p><b>Masz:</b> ołówek, kartkę papieru, równy poziomy blat, linijkę, tekturowe pudło, nić, taśmę klejącą, nożyczki, papier milimetrowy.</p>

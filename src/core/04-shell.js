@@ -2,7 +2,7 @@
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.37";
+const VERSION="0.38";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -24,15 +24,19 @@ ICONS.dice='<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="
 function shellDOM(){const st=$("stage");st.insertAdjacentHTML("beforeend",`
  <div class="top"><button class="pill zad" id="bZad">☰ Zadania</button><span id="views"></span><span class="sp"></span>
   <span id="modes" class="seg" title="Pomiar: jak w laboratorium · Nauka: siły, kąty i odległości na żywo"><button class="pill on" data-m="pomiar">Pomiar</button><button class="pill" data-m="nauka">Nauka</button></span>
-  <button class="pill" id="bSpeed" title="Zwolnione tempo (ułatwienie symulacji)">×1</button>
-  <button class="pill ico" id="bNew" title="Nowy zestaw pomiarowy — losuje ukryte parametry">${'<svg viewBox="0 0 24 24">'+ICONS.dice+'</svg>'}</button>
-  <button class="pill tourb" id="bTour" title="Kamera przeprowadzi przez doświadczenie krok po kroku" hidden>▶ Pokaz rozwiązania</button><button class="pill" id="bHelp" title="Sterowanie">?</button><button class="pill" id="bTask">Zadanie</button></div>
+  ${T.hasTimeScale!==false?'<button class="pill" id="bSpeed" title="Tempo symulacji: ×1 → ×½ → ×¼ (zwolnione tempo ułatwia obserwację)">×1</button>':""}
+  <button class="pill ico" id="bNew" title="Wylosuj nowy zestaw parametrów (nowa próba pomiarowa)" aria-label="Wylosuj nowy zestaw parametrów (nowa próba pomiarowa)">${'<svg viewBox="0 0 24 24">'+ICONS.dice+'</svg>'}</button>
+  <button class="pill tourb" id="bTour" title="Przewodnik 3D: kamera przeprowadzi przez doświadczenie krok po kroku" hidden>▶ Przewodnik 3D</button><button class="pill" id="bHelp" title="Pomoc: sterowanie i przyciski">?</button><button class="pill" id="bTask">Zadanie</button></div>
  <div id="help"><b>Poruszanie się</b><table>
   <tr><td>obrót</td><td>przeciągnij · dwa palce na touchpadzie · strzałki</td></tr>
   <tr><td>przybliżanie</td><td>szczypanie · kółko myszy · dwuklik (do kursora)</td></tr>
   <tr><td>przesuwanie</td><td>Shift + przeciągnij · Shift + dwa palce · prawy przycisk</td></tr>
   <tr><td>latanie</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>E</kbd>/<kbd>Spacja</kbd> w górę · <kbd>Q</kbd> w dół · <kbd>Shift</kbd> szybciej</td></tr>
-  <tr><td>przedmioty</td><td>złap i przeciągnij · ✋ na pasku pokazuje przedmiot · <kbd>Esc</kbd> odznacza</td></tr></table><p style="margin:10px 0 0;font-size:13px">Grafika: <button class="btn" id="bQual" style="padding:4px 10px"></button></p><button class="btn" id="helpX">OK</button></div>
+  <tr><td>przedmioty</td><td>złap i przeciągnij · ✋ na pasku pokazuje przedmiot · <kbd>Esc</kbd> odznacza</td></tr></table><p style="margin:10px 0 0;font-size:13px">Grafika: <button class="btn" id="bQual" style="padding:4px 10px"></button></p><b style="display:block;margin-top:10px">Przyciski na pasku</b><table>
+  <tr><td><svg viewBox="0 0 24 24" class="hico">${ICONS.dice}</svg></td><td>Wylosuj nowy zestaw parametrów (nowa próba pomiarowa). Układ wraca do stanu początkowego, a pomiary poprzedniej próby nie przechodzą do nowej.</td></tr>
+  ${T.hasTimeScale!==false?'<tr><td>×1</td><td>tempo symulacji: ×1, ×½ albo ×¼ — w zwolnionym tempie łatwiej zobaczyć szybki ruch</td></tr>':""}
+  ${T.tour?'<tr><td>▶</td><td>Przewodnik 3D — pokaz doświadczenia krok po kroku z pomiarami i wzorami</td></tr>':""}</table><button class="btn" id="helpX">OK</button></div>
+ <div id="toast" role="status" aria-live="polite"></div>
  <aside id="learn" aria-hidden="true"></aside><aside id="tour" aria-live="polite"></aside>
  <div id="dock"><div class="dsec" id="dockMove"></div><div class="dsplit"></div><div class="dsec" id="dockAct"></div></div>
  <div id="hint"></div><div id="status"></div><div id="ver" title="Dotknij: diagnostyka">v${VERSION} · Wirtualne Laboratorium</div><pre id="diag"></pre>`)}
@@ -40,6 +44,7 @@ function shellDOM(){const st=$("stage");st.insertAdjacentHTML("beforeend",`
 // ---------- komunikaty ----------
 let hintEl=null,hintT=0;function showHint(t,ms){hintEl.textContent=t;hintEl.style.opacity=1;clearTimeout(hintT);hintT=setTimeout(hideHint,ms||8000)}function hideHint(){if(hintEl)hintEl.style.opacity=0}
 let flashT=0,flashMsg="";function flash(m){flashMsg=m;flashT=performance.now()}
+let toastT=null;function toast(m,ms){const el=$("toast");if(!el)return;el.textContent=m;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),ms||2600)}
 let lastStatus=null;function status(){let s=T.status?T.status():"";if(flashMsg&&performance.now()-flashT<3500)s+=(s?" · ":"")+"<b style='color:#1e5aa8'>"+esc(flashMsg)+"</b>";if(s===lastStatus)return;lastStatus=s;const el=$("status");el.innerHTML=s;el.style.display=s?"":"none"}
 
 // ---------- dock: przedmioty (lewa sekcja) | akcje (prawa sekcja) ----------
@@ -64,7 +69,7 @@ let lastKey=null;function forceRedraw(){lastKey=null}
 function frameKey(){let st="";try{st=T.getState?JSON.stringify(T.getState()):""}catch(e){}return [cam.t.x,cam.t.y,cam.t.z,cam.yaw,cam.pitch,cam.dist,SW,SH,mode,moveTool,hoverId,st,(typeof TOUR!=="undefined"&&TOUR)?TOUR.i:-1].join("|")}
 
 // ---------- tempo symulacji ----------
-const SPEEDS=[1,0.25];let speed=1;
+const SPEEDS=[1,0.5,0.25];let speed=1;
 
 // ---------- parametry ukryte: losowane z numeru zestawu, z możliwością lokalnego przelosowania ----------
 let P={},PSPEC={},prng=Math.random;
@@ -93,10 +98,13 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
  const ov=$("startOv");ov.querySelector(".box").innerHTML=`<div class="kick">${T.meta.kicker}</div><h2>${T.meta.title}</h2><p>${T.meta.desc}</p>${saved?`<p class="resume">Układ czeka tak, jak go zostawiłeś.</p>`:""}
   <div class="row"><button class="btn p big" id="goStart">${saved?"Wróć do układu":"Wejdź do laboratorium"}</button><button class="btn" id="goTask">Treść zadania</button></div><p class="small">Zestaw nr <b>${seed}</b> · <a href="#" id="newS">nowy zestaw</a></p>`;
  $("taskBox").innerHTML=T.taskHtml+(T.hints||[]).map((h,i)=>typeof h==="string"?{title:"Wskazówka "+(i+1),html:h}:h).map(h=>`<details><summary>${h.title}</summary><div class="small">${h.html}</div></details>`).join("")+`<div class="row"><button class="btn p" id="taskX">Wracam</button></div>`;
- $("goStart").onclick=()=>{ov.classList.remove("on");try{if(!localStorage.getItem("lab-help-seen"))$("help").classList.add("on")}catch(e){}T.start&&T.start(!!saved)};$("goTask").onclick=()=>$("taskOv").classList.add("on");
- const newSet=()=>{location.hash="#"+T.id+"/"+(1000+Math.floor(Math.random()*899000))};
- $("newS").onclick=e=>{e.preventDefault();newSet()};
- $("bNew").onclick=()=>{if(confirm("Nowy zestaw pomiarowy?\nUkryte parametry (np. współczynniki tarcia) zostaną wylosowane od nowa, a układ wróci do stanu początkowego."))newSet()};
+ let pendToast=null;try{pendToast=sessionStorage.getItem("lab-toast");sessionStorage.removeItem("lab-toast")}catch(e){}   // komunikat po losowaniu pokazujemy, gdy uczeń wejdzie do układu
+ $("goStart").onclick=()=>{ov.classList.remove("on");if(pendToast){const m=pendToast;pendToast=null;setTimeout(()=>toast(m),250)}try{if(!localStorage.getItem("lab-help-seen"))$("help").classList.add("on")}catch(e){}T.start&&T.start(!!saved)};$("goTask").onclick=()=>$("taskOv").classList.add("on");
+ // nowa próba: nowe ziarno losowania = nowe parametry i czysty stan (pomiary poprzedniej próby zostają przy jej ziarnie)
+ const newSet=t=>{let ns;do ns=1000+Math.floor(Math.random()*899000);while(ns===seed);try{localStorage.removeItem("lab-"+T.id+"-"+ns+"-state");if(t)sessionStorage.setItem("lab-toast","Wylosowano nowe parametry układu — zacznij nową serię pomiarów")}catch(e){}location.hash="#"+T.id+"/"+ns};
+ $("newS").onclick=e=>{e.preventDefault();newSet(true)};
+ $("bNew").onclick=()=>{if(confirm("Wylosować nowy zestaw parametrów?\nUkryte parametry (np. współczynniki tarcia) zostaną wylosowane od nowa, układ wróci do stanu początkowego, a pomiary bieżącej próby zostaną wyczyszczone."))newSet(true)};
+
  $("bTask").onclick=()=>$("taskOv").classList.add("on");$("taskX").onclick=()=>$("taskOv").classList.remove("on");$("taskOv").addEventListener("click",e=>{if(e.target===$("taskOv"))$("taskOv").classList.remove("on")});
  // górny pasek
  // skróty widoków: pierwszy to zawsze cały układ, kolejne to kluczowe miejsca pomiaru (tip — opis w dymku)
@@ -111,7 +119,7 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
   `płótno 3D: ${glc?glc.width+"×"+glc.height:"-"} (gdpr ${gdpr})\nkamera: t=(${[cam.t.x,cam.t.y,cam.t.z].map(v=>v.toFixed(3))}) yaw=${cam.yaw.toFixed(2)} pitch=${cam.pitch.toFixed(2)} dist=${cam.dist.toFixed(3)}\n`+
   `błąd: ${GLSTAT.err||"-"}`},500);
  $("bHelp").onclick=()=>$("help").classList.toggle("on");{const q=$("bQual");q.textContent=LQ?"lżejsza — przełącz na pełną":"pełna — przełącz na lżejszą";q.onclick=()=>{try{localStorage.setItem("lab-quality",LQ?"full":"low")}catch(e){}location.reload()}}$("helpX").onclick=()=>{$("help").classList.remove("on");try{localStorage.setItem("lab-help-seen","1")}catch(e){}};
- const bs=$("bSpeed");bs.onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];bs.textContent=speed===1?"×1":"×¼";bs.classList.toggle("on",speed!==1)};
+ const bs=$("bSpeed");if(bs)bs.onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];bs.textContent={1:"×1",0.5:"×½",0.25:"×¼"}[speed];bs.classList.toggle("on",speed!==1)};
  if(T.tour){$("bTour").hidden=false;$("bTour").onclick=()=>TOUR?tourClose():tourOpen()}
  $("bZad").onclick=()=>{renderCatalog(window.LAB_TASKS||[]);$("catalog").classList.add("on")};
  // zapis stanu (z parametrami ukrytymi)

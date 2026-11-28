@@ -11,7 +11,7 @@ function card(t){const p=progressOf(t.id),g=grupaOf(t);
   <span class="kbody"><span class="kgr ${g}">${GRUPY[g].n}</span><span class="ktit">${esc(t.title)}</span><span class="kmeta">${esc(edycja(t))}</span><span class="kdesc">${esc(t.desc)}</span>
   <span class="kfoot">${t.przewodnik?PRZ:""}${(t.dzial||[]).map(d=>`<i>${d}</i>`).join("")}${p?`<i class="prog">rozpoczęte</i>`:""}</span></span></button></li>`}
 const odm=n=>{const d=n%10,dd=n%100;return n===1?"doświadczenie":d>=2&&d<=4&&!(dd>=12&&dd<=14)?"doświadczenia":"doświadczeń"};
-const PRZ='<i class="prz" title="To doświadczenie ma pokaz rozwiązania krok po kroku"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z"/></svg>Przewodnik 3D</i>';
+const PRZ='<i class="prz" title="To doświadczenie ma przewodnik 3D krok po kroku"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z"/></svg>Przewodnik 3D</i>';
 // karty „Wkrótce”: daty i tematy do aktualizowania tutaj (to zapowiedź dla odwiedzających — trzymaj się terminów albo je przesuń)
 const WKROTCE=[{d:"7 grudnia 2026",t:"Soczewka i pryzmat",o:"Ogniskowa soczewki skupiającej i rozszczepienie światła w pryzmacie.",g:"lo"},
  {d:"14 grudnia 2026",t:"Obwody RLC",o:"Rezonans w obwodzie szeregowym: amplituda i faza prądu w funkcji częstotliwości.",g:"lo"},

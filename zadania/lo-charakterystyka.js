@@ -42,7 +42,7 @@ function draw(D){solve();const zc=V(-0.32,0.12,0),pc=V(0.0,-0.13,0),ac=V(-0.16,-
  S.przewod({a:h(cB,4),b:zz.minus,kB:V(0,-1,0),wtykA:"pin",kolor:"#1b1d21",luz:0.3,bok:-0.4});
  if(st.vPos===0)S.przewod({a:gv.v,b:h(3,0),wtykB:"pin",kolor:"#c0271d",luz:0.3,bok:0.35});else S.przewod({a:gv.v,b:ga.v,kolor:"#c0271d",luz:0.35,bok:0.5});
  S.przewod({a:gv.com,b:h(cB,0),wtykB:"pin",kolor:"#1b1d21",luz:0.3,bok:-0.3})}
-LAB.defineTask({id:"lo-charakterystyka",
+LAB.defineTask({id:"lo-charakterystyka",hasTimeScale:false,
  meta:{kicker:"Liceum · matura rozszerzona · VIII.15",title:"Charakterystyka prądowo-napięciowa",desc:"Zasilacz, amperomierz, woltomierz i cztery elementy: opornik, żarówka, dioda krzemowa, LED. Które spełniają prawo Ohma?"},
  taskHtml:`<h2>Charakterystyka prądowo-napięciowa</h2><p><b>Masz:</b> zasilacz z regulacją napięcia i ograniczeniem prądu, amperomierz, woltomierz, płytkę stykową, opornik 47 Ω, żarówkę 6 V/0,15 A, diodę krzemową i diodę LED.</p>
  <p><b>Zadania:</b> 1) Zmierz charakterystykę I(U) każdego elementu i narysuj wykresy. 2) Wskaż elementy, które nie spełniają prawa Ohma, i wyjaśnij dlaczego. 3) Pokaż, że dioda przewodzi tylko w jedną stronę.</p>

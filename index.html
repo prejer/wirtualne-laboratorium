@@ -288,6 +288,8 @@ table.cmpt{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}.
 @media(min-width:900px){#nbp.on{width:min(420px,36vw)}}
 .seg{display:inline-flex;gap:0;margin-right:6px}.seg .pill{border-radius:0}.seg .pill:first-child{border-radius:999px 0 0 999px}.seg .pill:last-child{border-radius:0 999px 999px 0}
 #status:empty{display:none}
+#toast{position:absolute;top:58px;left:50%;transform:translate(-50%,-6px);z-index:7;background:#1f3d63;color:#fff;font-size:13px;padding:8px 14px;border-radius:8px;box-shadow:0 4px 16px rgba(23,33,44,.22);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;max-width:calc(100% - 24px)}#toast.on{opacity:1;transform:translate(-50%,0)}@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+#help .hico{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8}
 #help{position:absolute;top:56px;right:12px;z-index:6;background:rgba(255,255,255,.96);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:12px 14px;font-size:13px;max-width:430px;display:none}#help.on{display:block}#help table{border-collapse:collapse;margin:6px 0 8px}#help td{padding:3px 8px 3px 0;vertical-align:top}#help td:first-child{color:#666;white-space:nowrap}kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-radius:4px;padding:0 5px;font:600 11px system-ui;margin-right:2px;background:#fafafa}
 /* --- LabShell: dock --- */
 #dock{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;display:flex;align-items:stretch;z-index:3;padding:6px;border-radius:20px;background:rgba(255,253,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 34px rgba(20,25,40,.22),0 0 0 1px rgba(0,0,0,.06);max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
@@ -399,7 +401,7 @@ table.cmpt{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}.
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.37";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.37";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.38";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.38";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");

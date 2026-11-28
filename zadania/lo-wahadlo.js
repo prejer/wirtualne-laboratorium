@@ -24,7 +24,7 @@ function draw(D){S.statyw({baza:V(0,-0.27,0),H,belka:0.42,belkaY:-0.08});
  // kątomierz kartonowy przyklejony za zaczepem (do oceny amplitudy)
  const kc=add(PIV,V(0,0.012,-0.012));for(let a=-40;a<=40;a+=5){const r0=a%10?0.085:0.075,u=V(Math.sin(a*Math.PI/180),0,-Math.cos(a*Math.PI/180));D.lineNow(add(kc,mul(u,r0)),add(kc,mul(u,0.095)),0.0006,"#333")}
  D.quadNow([add(kc,V(-0.07,0.0005,0)),add(kc,V(0.07,0.0005,0)),add(kc,V(0.07,0.0005,-0.1)),add(kc,V(-0.07,0.0005,-0.1))],"rgba(240,232,214,.85)")}
-LAB.defineTask({id:"lo-wahadlo",
+LAB.defineTask({id:"lo-wahadlo",hasTimeScale:true,
  meta:{kicker:"Liceum · matura rozszerzona · V.8",title:"Wahadło matematyczne — wyznaczanie g",desc:"Statyw, nić, stalowa kulka, taśma miernicza i stoper. Zbadaj T(L) i wyznacz przyspieszenie ziemskie."},
  taskHtml:`<h2>Wahadło matematyczne</h2><p><b>Masz:</b> statyw z poprzeczką, nić, stalową kulkę (średnica 24 mm), taśmę mierniczą, stoper i kątomierz z tektury.</p>
  <p><b>Zadania:</b> 1) Pokaż, że okres małych drgań nie zależy od amplitudy. 2) Zbadaj zależność okresu od długości wahadła. 3) Wyznacz przyspieszenie ziemskie g.</p>

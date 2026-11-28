@@ -41,7 +41,7 @@ function tourLive(){if(!TOUR)return;const s=T.tour.steps[TOUR.i];setMath($("tour
 function tourRender(){if(!TOUR)return;const S=T.tour.steps,s=S[TOUR.i],n=S.length,last=TOUR.i===n-1;const zap=s.zapis||[];
  const act=s.ruch?`<div class="tact"><button class="btn p" id="tAct"${TOUR.run?" disabled":""}>${TOUR.run?"Wykonuje się…":TOUR.done?"↻ Powtórz ruch":"▶ "+(s.ruch.label||"Wykonaj ruch")}</button>${TOUR.done?`<span class="tok">Zrobione</span>`:""}</div>`:"";
  const own=s.reka?`<details class="town"><summary>Zrób to sam</summary><p></p>${zap.length?`<div class="tzap">${zap.map((z,j)=>`<button class="btn" data-z="${j}">${z.label}</button>`).join("")}</div>`:""}</details>`:"";
- $("tour").innerHTML=`<div class="th"><b>Pokaz rozwiązania</b><button class="tx" id="tourX" aria-label="Zakończ pokaz">✕</button></div>
+ $("tour").innerHTML=`<div class="th"><b>Przewodnik 3D</b><button class="tx" id="tourX" aria-label="Zamknij przewodnik">✕</button></div>
   <div class="tsteps" aria-hidden="true">${S.map((_,j)=>`<i class="${j<TOUR.i?"d":j===TOUR.i?"c":""}"></i>`).join("")}</div>
   <div class="tn">Krok ${TOUR.i+1} z ${n}${TOUR.run&&TOUR.k>1?` · symulacja przyspieszona ×${TOUR.k}`:""}</div><h3 id="tourH"></h3><div class="ttxt" id="tourTxt"></div>
   ${act}${own}<div class="tctl"><button class="btn" id="tPrev"${TOUR.i?"":" disabled"}>Wstecz</button><button class="btn${s.ruch&&!TOUR.done?"":" p"}" id="tNext">${last?"Zakończ":"Dalej"}</button></div>

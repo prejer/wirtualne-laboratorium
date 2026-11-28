@@ -36,7 +36,7 @@ function draw(D){const L=LAS[st.laser],R=rays();
  const d=dirA(st.phi),a=add(O,mul(d,0.16)),b=add(O,mul(d,0.27));D.cyl(V(a.x,a.y,ZB+0.0005),V(b.x,b.y,ZB+0.0005),0.0065,"#2b2f36",{n:16,metal:30,spec:0.6});
  D.cyl(V(a.x,a.y,ZB+0.0005),V(a.x-d.x*0.004,a.y-d.y*0.004,ZB+0.0005),0.003,`rgb(${L.rgb})`,{n:12,amb:1});const m=add(O,mul(d,0.215));
  D.box(V(m.x,m.y,0.0028),V(0.012,0,0),V(0,0.012,0),V(0,0,0.0028),"#3a3f47",{metal:20})}
-LAB.defineTask({id:"lo-zalamanie",
+LAB.defineTask({id:"lo-zalamanie",hasTimeScale:false,
  meta:{kicker:"Liceum · matura rozszerzona · X.18",title:"Załamanie światła i kąt graniczny",desc:"Laser, półwalec z pleksi i tarcza ze skalą kątową. Zbadaj prawo Snella i wyznacz współczynnik załamania z kąta granicznego."},
  taskHtml:`<h2>Załamanie światła i kąt graniczny</h2><p><b>Masz:</b> tarczę optyczną ze skalą kątową, półwalec z pleksi ustawiony płaską ścianą na średnicy tarczy, laser.</p>
  <p><b>Zadania:</b> 1) Zmierz kąty padania i załamania dla kilku położeń lasera, sprawdź prawo Snella. 2) Wyznacz kąt graniczny i z niego współczynnik załamania pleksi.</p>

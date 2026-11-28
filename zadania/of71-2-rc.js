@@ -38,7 +38,7 @@ function draw(D){// czarna skrzynka z trzema zaciskami
  lead(g.v,st.mV,V(0.14,0.02,0.004),"#c0271d","banan",V(1,0.3,0),0.4,[0.0025,-0.0025]);lead(g.com,st.mC,V(0.13,-0.04,0.004),"#1b1d21","banan",V(1,-0.2,0),-0.4,[0.0025,0.0025]);
  lead(bl.plus,st.bP,V(-0.14,0.03,0.004),"#c0271d","krokodyl",V(-1,0.2,0),-0.3,[-0.0025,-0.0025]);lead(bl.minus,st.bM,V(-0.13,-0.05,0.004),"#1b1d21","krokodyl",V(-1,-0.3,0),0.3,[-0.0025,0.0025])}
 const cyc=k=>()=>{st[k]=(st[k]+1)%4};const nm=i=>i?"zacisk "+i:"odłączony";
-LAB.defineTask({id:"of71-2-rc",
+LAB.defineTask({id:"of71-2-rc",hasTimeScale:true,
  meta:{kicker:"LXXI OF · II etap · 2021/22",title:"Obwód RC: opór i dwie pojemności",desc:"Czarna skrzynka z trzema wyprowadzeniami, woltomierz 1 MΩ, stoper, bateria 4,5 V. Wyznacz R, C₁ i C₂."},
  taskHtml:`<h2>Obwód RC — czarna skrzynka</h2><p>W skrzynce są opornik R i dwa kondensatory C₁, C₂ połączone tak: zacisk <b>1</b> — C₁ — węzeł — C₂ — zacisk <b>3</b>; opornik R łączy węzeł z zaciskiem <b>2</b>.</p>
  <p><b>Masz:</b> woltomierz o oporze wewnętrznym 1 MΩ (multimetr), stoper, baterię 4,5 V, przewody z krokodylkami.</p><p><b>Wyznacz</b> opór R oraz pojemności C₁ i C₂.</p>
