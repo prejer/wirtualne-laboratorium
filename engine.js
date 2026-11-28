@@ -261,7 +261,7 @@ function flyStep(dt){if(!keys.size)return;VW=SW;VH=SH;camBasis(cam);const sp=Mat
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.26";
+const VERSION="0.27";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -744,7 +744,8 @@ function tourClose(){if(!TOUR)return;TOUR=null;$("tour").classList.remove("on");
 function tourGo(i){const S=T.tour.steps;if(i<0)i=0;if(i>=S.length){tourRender();return}TOUR.i=i;TOUR.t=0;TOUR.doneAt=null;const s=S[i];TOUR.k=s.speed||1;
  if(s.cam)goCam(s.cam(),s.camMs||1500);setMode(s.nauka?"nauka":"pomiar");s.enter&&s.enter();tourRender()}
 function tourTick(dt){if(!TOUR)return;const s=T.tour.steps[TOUR.i];if(!s)return;TOUR.t+=dt;
- const ok=TOUR.t>=(s.min??3)&&(!s.until||s.until())||TOUR.t>=(s.max??120);
+ const u=s.until?s.until():true;   // until() wołamy w każdej klatce — kroki mogą w nim animować układ
+ const ok=TOUR.t>=(s.min??3)&&u||TOUR.t>=(s.max??120);
  if(ok&&TOUR.doneAt==null){TOUR.doneAt=TOUR.t;tourRender()}
  if(TOUR.play&&TOUR.doneAt!=null&&TOUR.t-TOUR.doneAt>1.2&&TOUR.i<T.tour.steps.length-1)tourGo(TOUR.i+1);
  if((TOUR._r=(TOUR._r||0)+dt)>0.25){TOUR._r=0;tourLive()}}
@@ -759,7 +760,7 @@ function tourPlot(){const p=T.tour.plot&&T.tour.plot();if(!p||p.pts.length<2)ret
  for(const[x,y]of p.pts)g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="3.6" class="pt"/>`;
  return g+`<text x="${(W+m.l)/2}" y="${H-3}" text-anchor="middle" class="ax">${p.xl}</text><text x="11" y="${(H-m.b)/2}" text-anchor="middle" class="ax" transform="rotate(-90 11 ${(H-m.b)/2})">${p.yl}</text></svg>`}
 function tourLive(){if(!TOUR)return;const s=T.tour.steps[TOUR.i];const tx=$("tourTxt");if(tx&&typeof s.text==="function"){const h=s.text();if(tx.innerHTML!==h)tx.innerHTML=h}
- const tb=T.tour.table,rows=tb?tb.rows():[];const k=JSON.stringify(rows);if(k!==TOUR._rows){TOUR._rows=k;$("tourData").innerHTML=(rows.length?`<table class="ttab"><thead><tr>${tb.cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="tempty">Pomiary pojawią się tutaj.</p>`)+tourPlot()}
+ const tb=T.tour.table,rows=tb?tb.rows():[];const k=JSON.stringify(rows)+(typeof tb.cols==="function"?tb.cols().join():"");if(k!==TOUR._rows){TOUR._rows=k;$("tourData").innerHTML=(rows.length?`<table class="ttab"><thead><tr>${(typeof tb.cols==="function"?tb.cols():tb.cols).map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="tempty">Pomiary pojawią się tutaj.</p>`)+tourPlot()}
  const pb=$("tourBar");if(pb)pb.style.width=(TOUR.doneAt!=null?100:Math.min(96,100*TOUR.t/Math.max(s.min??3,1)))+"%"}
 function tourRender(){if(!TOUR)return;const S=T.tour.steps,s=S[TOUR.i],n=S.length,last=TOUR.i===n-1;
  $("tour").innerHTML=`<div class="th"><b>Pokaz rozwiązania</b><button class="tx" id="tourX" aria-label="Zakończ pokaz">✕</button></div>
@@ -770,5 +771,5 @@ function tourRender(){if(!TOUR)return;const S=T.tour.steps,s=S[TOUR.i],n=S.lengt
   <div id="tourData"></div>`;TOUR._rows=null;tourLive();
  $("tourX").onclick=tourClose;$("tPrev").onclick=()=>tourGo(TOUR.i-1);$("tNext").onclick=()=>last?tourClose():tourGo(TOUR.i+1);$("tPlay").onclick=()=>{TOUR.play=!TOUR.play;tourRender()}}
 
-return{sprzet,_draw:()=>draw(),_grabs:()=>grabList(),defineTask,params,screenOf,V,add,sub,mul,dot,cross,len,nrm,lerp,Z,goCam,flash,showHint,hideHint,viz,fmt,num,esc,gauss,get seed(){return seed},get P(){return P},VERSION};
+return{sprzet,_draw:()=>draw(),_grabs:()=>grabList(),defineTask,params,screenOf,V,add,sub,mul,dot,cross,len,nrm,lerp,Z,goCam,camSet:v=>{Object.assign(cam,v);camAnim=null},flash,showHint,hideHint,viz,fmt,num,esc,gauss,get seed(){return seed},get P(){return P},VERSION};
 })();

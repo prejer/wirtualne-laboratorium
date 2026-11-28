@@ -7,7 +7,8 @@ function tourClose(){if(!TOUR)return;TOUR=null;$("tour").classList.remove("on");
 function tourGo(i){const S=T.tour.steps;if(i<0)i=0;if(i>=S.length){tourRender();return}TOUR.i=i;TOUR.t=0;TOUR.doneAt=null;const s=S[i];TOUR.k=s.speed||1;
  if(s.cam)goCam(s.cam(),s.camMs||1500);setMode(s.nauka?"nauka":"pomiar");s.enter&&s.enter();tourRender()}
 function tourTick(dt){if(!TOUR)return;const s=T.tour.steps[TOUR.i];if(!s)return;TOUR.t+=dt;
- const ok=TOUR.t>=(s.min??3)&&(!s.until||s.until())||TOUR.t>=(s.max??120);
+ const u=s.until?s.until():true;   // until() wołamy w każdej klatce — kroki mogą w nim animować układ
+ const ok=TOUR.t>=(s.min??3)&&u||TOUR.t>=(s.max??120);
  if(ok&&TOUR.doneAt==null){TOUR.doneAt=TOUR.t;tourRender()}
  if(TOUR.play&&TOUR.doneAt!=null&&TOUR.t-TOUR.doneAt>1.2&&TOUR.i<T.tour.steps.length-1)tourGo(TOUR.i+1);
  if((TOUR._r=(TOUR._r||0)+dt)>0.25){TOUR._r=0;tourLive()}}
@@ -22,7 +23,7 @@ function tourPlot(){const p=T.tour.plot&&T.tour.plot();if(!p||p.pts.length<2)ret
  for(const[x,y]of p.pts)g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="3.6" class="pt"/>`;
  return g+`<text x="${(W+m.l)/2}" y="${H-3}" text-anchor="middle" class="ax">${p.xl}</text><text x="11" y="${(H-m.b)/2}" text-anchor="middle" class="ax" transform="rotate(-90 11 ${(H-m.b)/2})">${p.yl}</text></svg>`}
 function tourLive(){if(!TOUR)return;const s=T.tour.steps[TOUR.i];const tx=$("tourTxt");if(tx&&typeof s.text==="function"){const h=s.text();if(tx.innerHTML!==h)tx.innerHTML=h}
- const tb=T.tour.table,rows=tb?tb.rows():[];const k=JSON.stringify(rows);if(k!==TOUR._rows){TOUR._rows=k;$("tourData").innerHTML=(rows.length?`<table class="ttab"><thead><tr>${tb.cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="tempty">Pomiary pojawią się tutaj.</p>`)+tourPlot()}
+ const tb=T.tour.table,rows=tb?tb.rows():[];const k=JSON.stringify(rows)+(typeof tb.cols==="function"?tb.cols().join():"");if(k!==TOUR._rows){TOUR._rows=k;$("tourData").innerHTML=(rows.length?`<table class="ttab"><thead><tr>${(typeof tb.cols==="function"?tb.cols():tb.cols).map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="tempty">Pomiary pojawią się tutaj.</p>`)+tourPlot()}
  const pb=$("tourBar");if(pb)pb.style.width=(TOUR.doneAt!=null?100:Math.min(96,100*TOUR.t/Math.max(s.min??3,1)))+"%"}
 function tourRender(){if(!TOUR)return;const S=T.tour.steps,s=S[TOUR.i],n=S.length,last=TOUR.i===n-1;
  $("tour").innerHTML=`<div class="th"><b>Pokaz rozwiązania</b><button class="tx" id="tourX" aria-label="Zakończ pokaz">✕</button></div>
