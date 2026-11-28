@@ -261,7 +261,7 @@ function flyStep(dt){if(!keys.size)return;VW=SW;VH=SH;camBasis(cam);const sp=Mat
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.33";
+const VERSION="0.34";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -412,18 +412,28 @@ function edycja(t){const k=t.kicker||"";if(grupaOf(t)==="lo"){const m=k.match(/(
 function card(t){const p=progressOf(t.id),g=grupaOf(t);
  return`<li class="kc" data-g="${g}" data-dz="${(t.dzial||[]).join(" ")}"><button class="kcb" data-id="${t.id}"><span class="kimg"><img src="img/zadania/${t.id}.jpg?v=${VERSION}" alt="" loading="lazy" width="960" height="600"></span>
   <span class="kbody"><span class="kgr ${g}">${GRUPY[g].n}</span><span class="ktit">${esc(t.title)}</span><span class="kmeta">${esc(edycja(t))}</span><span class="kdesc">${esc(t.desc)}</span>
-  <span class="kfoot">${(t.dzial||[]).map(d=>`<i>${d}</i>`).join("")}${p?`<i class="prog">rozpoczęte</i>`:""}</span></span></button></li>`}
+  <span class="kfoot">${t.przewodnik?PRZ:""}${(t.dzial||[]).map(d=>`<i>${d}</i>`).join("")}${p?`<i class="prog">rozpoczęte</i>`:""}</span></span></button></li>`}
+const odm=n=>{const d=n%10,dd=n%100;return n===1?"doświadczenie":d>=2&&d<=4&&!(dd>=12&&dd<=14)?"doświadczenia":"doświadczeń"};
+const PRZ='<i class="prz" title="To doświadczenie ma pokaz rozwiązania krok po kroku"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z"/></svg>Przewodnik 3D</i>';
+// karty „Wkrótce”: daty i tematy do aktualizowania tutaj (to zapowiedź dla odwiedzających — trzymaj się terminów albo je przesuń)
+const WKROTCE=[{d:"7 grudnia 2026",t:"Soczewka i pryzmat",o:"Ogniskowa soczewki skupiającej i rozszczepienie światła w pryzmacie.",g:"lo"},
+ {d:"14 grudnia 2026",t:"Obwody RLC",o:"Rezonans w obwodzie szeregowym: amplituda i faza prądu w funkcji częstotliwości.",g:"lo"},
+ {d:"21 grudnia 2026",t:"Tarcie papieru o papier",o:"LXII OF: siła tarcia statycznego a nacisk — kartki jako odważniki.",g:"of"},
+ {d:"28 grudnia 2026",t:"Magnesy neodymowe",o:"LXIII OF: stosunek momentów magnetycznych z odpychania magnesów.",g:"of"}];
+const soonCard=w=>`<li class="kc soon" data-g="${w.g}" aria-disabled="true"><div class="kcb"><span class="kimg"><span class="sdate">${w.d}</span></span><span class="kbody"><span class="kgr ${w.g}">${GRUPY[w.g].n}</span><span class="ktit">${esc(w.t)}</span><span class="kdesc">${esc(w.o)}</span><span class="kfoot"><i class="lock">Wkrótce</i></span></span></div></li>`;
+const soonRow=w=>`<li class="kr soon" data-g="${w.g}" aria-disabled="true"><div class="krb"><span class="rimg sdate">${w.d.replace(/ 2026$/,"")}</span><span class="rmain"><span class="ktit">${esc(w.t)}</span><span class="kmeta">${esc(w.o)}</span></span><span class="rdz"><i class="lock">Wkrótce</i></span><span></span></div></li>`;
+const NEWSLETTER_URL="";   // adres usługi zapisu (np. formularz Brevo/MailerLite) — puste: formularz informuje, że zapisy ruszą wkrótce, i niczego nie wysyła
 const POLECANE=["lo-wahadlo","of56-2-led-cd","of72-2-brewster"];
 const norm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ł/g,"l");
 function row(t){const p=progressOf(t.id),g=grupaOf(t);
  return`<li class="kr" data-g="${g}" data-dz="${(t.dzial||[]).join(" ")}"><button class="krb" data-id="${t.id}"><span class="rimg"><img src="img/zadania/${t.id}.jpg?v=${VERSION}" alt="" loading="lazy" width="960" height="600"></span>
   <span class="rmain"><span class="ktit">${esc(t.title)}</span><span class="kmeta"><span class="kgr ${g}">${GRUPY[g].n}</span>${esc(edycja(t))}</span></span>
-  <span class="rdz">${(t.dzial||[]).map(d=>`<i>${d}</i>`).join("")}${p?`<i class="prog">rozpoczęte</i>`:""}</span><span class="rgo">Otwórz</span></button></li>`}
+  <span class="rdz">${t.przewodnik?PRZ:""}${(t.dzial||[]).map(d=>`<i>${d}</i>`).join("")}${p?`<i class="prog">rozpoczęte</i>`:""}</span><span class="rgo">Otwórz</span></button></li>`}
 const STRONY=[["home","Strona główna",""],["zadania","Doświadczenia","#zadania"],["szkoly","Dla szkół","#szkoly"],["o-projekcie","O projekcie","#o-projekcie"],["kontakt","Kontakt","#kontakt"]];
 const href=k=>(STRONY.find(x=>x[0]===k)||[,,""])[2]||"#";
 function navHTML(cur,page){return`<header class="nav"><div class="wrap navin"><a class="brand" href="#" data-p="home"><img src="icons/icon-192.png" alt="" width="32" height="32"><span>Wirtualne Laboratorium</span></a>
   <nav class="navl" id="navl" aria-label="Menu">${STRONY.map(([k,n])=>`<a href="${href(k)}" data-p="${k}"${page===k?' aria-current="page"':""}>${n}</a>`).join("")}</nav>
-  ${cur?'<button class="b b2 navcta" id="catX">Wróć do doświadczenia</button>':page==="zadania"?"":`<a class="b navcta" href="#zadania" data-p="zadania">Otwórz doświadczenia</a>`}
+  ${page==="szkoly"?`<a class="b navcta" href="#kontakt" data-p="kontakt">Umów pokaz</a>`:page==="home"?`<a class="b navcta" href="#zadania" data-p="zadania">Otwórz doświadczenia</a>`:`<a class="b navcta" href="#szkoly" data-p="szkoly">Dla szkół — pilotaż</a>`}
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="navl"><span></span><span></span><span></span></button></div></header>`}
 const footHTML=()=>`<footer class="foot"><div class="wrap footgrid"><div class="fcol1"><b>Wirtualne Laboratorium</b><p>Doświadczenia z fizyki w 3D: zadania z Olimpiady Fizycznej i doświadczenia z podstawy programowej. Mierzysz sam, jak w pracowni.</p></div>
  <div><h4>Serwis</h4>${STRONY.map(([k,n])=>`<a href="${href(k)}" data-p="${k}">${n}</a>`).join("")}</div>
@@ -498,8 +508,8 @@ function kontaktHTML(tasks,cur){return`<div class="site">${navHTML(cur,"kontakt"
  ${footHTML()}</div>`}
 let VIEW="kafelki";try{VIEW=localStorage.getItem("lab-widok")||"kafelki"}catch(e){}
 function zadHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;
- return`<div class="site">${navHTML(cur,"zad")}
- <section class="zhead"><div class="wrap"><h1>Doświadczenia</h1><p>Zadania doświadczalne II etapu Olimpiady Fizycznej, odtworzone według rozwiązań Komitetu Głównego, oraz doświadczenia wymagane w podstawie programowej z fizyki dla zakresu rozszerzonego.</p>
+ return`<div class="site">${navHTML(cur,"zadania")}
+ <section class="zhead"><div class="wrap">${cur?`<button class="back" id="catX">← Wróć do otwartego doświadczenia</button>`:""}<h1>Doświadczenia</h1><p>Zadania doświadczalne II etapu Olimpiady Fizycznej, odtworzone według rozwiązań Komitetu Głównego, oraz doświadczenia wymagane w podstawie programowej z fizyki dla zakresu rozszerzonego.</p>
   <div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Szukaj po nazwie, przyrządzie lub zjawisku" aria-label="Szukaj doświadczeń" autocomplete="off"></div></div></section>
  <section class="sec alt zlist"><div class="wrap">
   <div class="tools"><div class="seg" role="group" aria-label="Grupa"><button aria-pressed="true" data-g="">Wszystkie <span>${tasks.length}</span></button><button aria-pressed="false" data-g="of">Olimpiada Fizyczna <span>${nOf}</span></button><button aria-pressed="false" data-g="lo">Matura rozszerzona <span>${nLo}</span></button></div>
@@ -507,7 +517,12 @@ function zadHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,
    <div class="vt" role="group" aria-label="Widok"><button data-v="kafelki" aria-pressed="${VIEW==="kafelki"}" title="Kafelki"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Kafelki</span></button><button data-v="lista" aria-pressed="${VIEW==="lista"}" title="Lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg><span>Lista</span></button></div></div></div>
   <div class="dz" role="group" aria-label="Dział fizyki"><span>Dział</span>${["",...DZIALY].map(d=>`<button aria-pressed="${d?"false":"true"}" data-d="${d}">${d?d:"każdy"}</button>`).join("")}</div>
   <p class="zcnt" aria-live="polite"></p><ul class="grid" id="zg"></ul><ul class="list" id="zl"></ul>
-  <div class="empty" hidden><p>Nie ma doświadczeń pasujących do wyszukiwania.</p><button class="b b2" id="clr">Wyczyść filtry</button></div></div></section>
+  <div class="empty" hidden><p>Nie ma doświadczeń pasujących do wyszukiwania.</p><button class="b b2" id="clr">Wyczyść filtry</button></div>
+  <div class="soonh" id="soonh"><h2>Wkrótce</h2><p>Nowe doświadczenia dodajemy co tydzień.</p></div><ul class="grid soong" id="sg"></ul><ul class="list" id="sl"></ul>
+  <form class="nlb" id="nlf" novalidate><div class="nlt"><h2>Powiadomimy Cię o nowych doświadczeniach</h2><p>Chcesz dostać wiadomość, gdy w grudniu dodamy kolejne doświadczenia? Wysyłamy tylko informacje o nowościach.</p></div>
+   <div class="nlf"><div class="nlrow"><label class="vh" for="nle">Adres e-mail</label><input id="nle" name="email" type="email" autocomplete="email" placeholder="twoj@adres.pl" required><button class="b" type="submit">Powiadom mnie</button></div>
+   <label class="nlc"><input type="checkbox" id="nlz" required><span>Zgadzam się na otrzymywanie wiadomości e-mail o nowych doświadczeniach w Wirtualnym Laboratorium. Zgodę mogę wycofać w każdej chwili.</span></label>
+   <p class="nlm" id="nlm" role="status" aria-live="polite"></p></div></form></div></section>
  ${footHTML()}</div>`}
 let TASKHASH="";
 const rokOf=t=>{const m=(t.kicker||"").match(/(\d{4})(?:\/\d{2})?\s*$/)||(t.kicker||"").match(/(\d{4})/);return m?+m[1]:(grupaOf(t)==="lo"?2024:0)};
@@ -528,8 +543,15 @@ function renderCatalog(tasks){const c=$("catalog");const cur=route&&tasks.some(t
  const apply=()=>{const ws=norm(q).split(/\s+/).filter(Boolean).map(w=>w.length>=5?w.slice(0,w.length-2):w);/* rdzeń słowa: „dioda” znajdzie też „diody” */let L=idx.filter(o=>(!fg||grupaOf(o.t)===fg)&&(!fd||(o.t.dzial||[]).includes(fd))&&ws.every(w=>o.k.includes(w)));
   if(so==="az")L=[...L].sort((a,b)=>a.t.title.localeCompare(b.t.title,"pl"));else if(so==="rok")L=[...L].sort((a,b)=>rokOf(b.t)-rokOf(a.t));
   zg.innerHTML=VIEW==="kafelki"?L.map(o=>card(o.t)).join(""):"";zl.innerHTML=VIEW==="lista"?L.map(o=>row(o.t)).join(""):"";zg.hidden=VIEW!=="kafelki";zl.hidden=VIEW!=="lista";
-  c.querySelector(".zcnt").textContent=L.length===tasks.length?`${L.length} doświadczeń`:`${L.length} z ${tasks.length} doświadczeń`;c.querySelector(".empty").hidden=L.length>0;
+  c.querySelector(".zcnt").textContent=L.length===tasks.length?`${L.length} ${odm(L.length)} dostępnych`:`${L.length} z ${tasks.length} dostępnych doświadczeń`;
+  const W=WKROTCE.filter(w=>!fg||w.g===fg),sh=!q&&!fd&&W.length>0;$("soonh").hidden=!sh;$("sg").innerHTML=sh&&VIEW==="kafelki"?W.map(soonCard).join(""):"";$("sl").innerHTML=sh&&VIEW==="lista"?W.map(soonRow).join(""):"";$("sg").hidden=!(sh&&VIEW==="kafelki");$("sl").hidden=!(sh&&VIEW==="lista");c.querySelector(".empty").hidden=L.length>0;
   c.querySelectorAll(".kcb,.krb").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(cur===id){c.classList.remove("on");return}location.hash="#"+id})};
+ const nl=$("nlf");nl.onsubmit=e=>{e.preventDefault();const em=$("nle").value.trim(),m=$("nlm");m.className="nlm";
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.textContent="Podaj poprawny adres e-mail.";m.classList.add("err");$("nle").focus();return}
+  if(!$("nlz").checked){m.textContent="Zaznacz zgodę, żebyśmy mogli wysłać Ci powiadomienie.";m.classList.add("err");return}
+  if(!NEWSLETTER_URL){m.textContent="Zapisy na powiadomienia uruchamiamy w grudniu. Adres nie został jeszcze zapisany — wróć tu za kilka dni.";m.classList.add("info");return}
+  const b=nl.querySelector("button");b.disabled=true;fetch(NEWSLETTER_URL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({email:em,zgoda:true,zrodlo:"katalog"})})
+   .then(r=>{if(!r.ok)throw 0;m.textContent="Zapisano. Napiszemy, gdy pojawią się nowe doświadczenia.";m.classList.add("ok");nl.reset()}).catch(()=>{m.textContent="Nie udało się zapisać adresu. Spróbuj ponownie za chwilę.";m.classList.add("err")}).finally(()=>b.disabled=false)};
  $("q").oninput=e=>{q=e.target.value;apply()};$("sort").onchange=e=>{so=e.target.value;apply()};
  c.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{fg=b.dataset.g;c.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));apply()});
  c.querySelectorAll(".dz button").forEach(b=>b.onclick=()=>{fd=b.dataset.d;c.querySelectorAll(".dz button").forEach(x=>x.setAttribute("aria-pressed",x===b));apply()});
