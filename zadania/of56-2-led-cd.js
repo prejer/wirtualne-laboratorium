@@ -8,6 +8,10 @@ const DIODY=[{n:"czerwona",kol:"#e3261c",lp:"lpR",sg:9,ug:"dugR",rs:22},{n:"ziel
 const st={x:0.04,H:0.26,dioda:0,U:0,woltomierz:1,zak:3,odczyt:"",linX:0.006};let tD=0;
 // linijka pionowa nie może przejść przez ramię łapy statywu (x = 0, promień 4 mm): stoi po prawej (x ≥ 6 mm) albo po lewej stronie ramienia
 const LIN_P=0.006,LIN_L=-0.036;function linOK(v,ds){v=Math.max(-0.3,Math.min(0.3,v));if(v>LIN_L&&v<LIN_P)v=ds<0?LIN_L:LIN_P;return v}
+// papier milimetrowy wzdłuż drogi płyty: zero (podpisane ołówkiem) w x = −15 cm, krawędź przy płycie w y = −6,2 cm
+const PX0=-0.16,PX1=0.27,PY0=-0.112,PY1=-0.062,PCM=40;
+// opornik na stole i miejsca krokodylków na jego nóżkach (a — od zasilacza, b — do diody)
+const RA=V(-0.195,0.155,0),RB=V(-0.145,0.155,0),CL={a1:V(-0.19,0.155,0.004),a2:V(-0.181,0.155,0.004),b1:V(-0.15,0.155,0.004),b2:V(-0.159,0.155,0.004)};
 const LED=()=>V(0,0,st.H);const cdC=()=>V(st.x+0.04,0,0);const marker=()=>V(st.x,0,0.0013);
 // --- elektryka: U = I·(R + R_s) + U_j(I),  U_j = U_g + nV_T·ln(I/3 mA) (prawie stałe powyżej 3 mA) ---
 // krótkofalowa granica widma: tam, gdzie natężenie spada do 10 % szczytu; napięcie złącza zgodne z eU_g = hc/λ_g (z małym odchyleniem diody)
@@ -43,43 +47,48 @@ function draw(D){const e=diode(),d=DIODY[st.dioda],L=LED(),c=cdC();
    const Pp=V(c.x+rm*Math.cos(am),c.y+rm*Math.sin(am),0.0013);const gl=glow(Pp,E,e.I,2*Math.PI/NA);if(!gl)continue;const q=(r,a)=>V(c.x+r*Math.cos(a),c.y+r*Math.sin(a),0.0013);D.quadNow([q(r0,a0),q(r1,a0),q(r1,a1),q(r0,a1)],gl.c,4)}}}
  // taśma ze znacznikiem (kreska radialna)
  const m=marker();S.tasma({c:V(m.x-0.012,0,0.0012),n:Z,u:V(1,0,0),dl:0.02,szer:0.01});D.stripNow(V(m.x-0.02,0,0.0013),V(m.x,0,0.0013),0.0006,"#1d2a44",5);
- // linijka wzdłuż ruchu płyty i linijka pionowa (do H)
- S.linijka({o:V(-0.15,-0.075,0),L:0.30});S.linijka({o:V(st.linX,0.07,0),d:Z,w:V(1,0,0),L:0.30,przezroczysta:true});
+ // papier milimetrowy przyklejony wzdłuż drogi płyty (uczeń podpisał ołówkiem co 1 cm) i jedyna linijka — postawiona pionowo do pomiaru H
+ S.papierMm({x0:PX0,x1:PX1,y0:PY0,y1:PY1});S.tasma({c:V(PX0+0.012,(PY0+PY1)/2,0),u:V(0,1,0),dl:0.04,szer:0.02});S.tasma({c:V(PX1-0.012,(PY0+PY1)/2,0),u:V(0,1,0),dl:0.04,szer:0.02});
+ for(let k=0;k<=PCM;k++){const x=-0.15+k*0.01,w=k>9?0.0042:0.0024,y=PY1-0.0075;S.napis([V(x-w/2,y+0.004,0.0004),V(x+w/2,y+0.004,0.0004),V(x+w/2,y,0.0004),V(x-w/2,y,0.0004)],String(k),"#5d5f63")}
+ S.linijka({o:V(st.linX,0.07,0),d:Z,w:V(1,0,0),L:0.30,przezroczysta:true});
  // elektryka: zasilacz, płytka z opornikiem 460 Ω, multimetr
- const zc=V(-0.36,0.18,0),pc=V(-0.17,0.2,0),mc=V(0.3,0.16,0);S.zasilacz({c:zc,U:st.U.toFixed(2),I:"",kU:st.U/12*5-2.5});S.plytkaStykowa({c:pc});const h=(k,r)=>S.dziura(pc,k,r);
- S.opornik({a:h(4,2),b:h(12,2),paski:["#f2d21b","#3a7d44","#7a4a1f","#c9a64a"]});const zz=S.zaciskiZasilacza(zc);
- S.przewod({a:zz.plus,kA:V(0,-1,0),b:h(4,4),wtykB:"pin",kolor:"#c0271d"});S.przewod({a:zz.minus,kA:V(0,-1,0),b:h(20,4),wtykB:"pin",kolor:"#1b1d21",bok:-0.4});
- S.przewod({a:h(12,0),b:V(-0.006,0.0,st.H+0.025),kB:V(0,0,1),wtykA:"pin",wtykB:"pin",kolor:"#d4a017",luz:0.15,bok:0.2});S.przewod({a:h(20,0),b:V(0.006,0.0,st.H+0.025),kB:V(0,0,1),wtykA:"pin",wtykB:"pin",kolor:"#2c3e50",luz:0.15,bok:-0.2});
+ // elektryka (jak w zestawie: przewody i zaciski, bez płytki stykowej): zasilacz, opornik 460 Ω leżący na stole, przewody z krokodylkami, multimetr jako woltomierz
+ const zc=V(-0.36,0.18,0),mc=V(0.3,0.16,0);S.zasilacz({c:zc,U:st.U.toFixed(2),I:"",kU:st.U/12*5-2.5});const zz=S.zaciskiZasilacza(zc);
+ S.opornik({a:RA,b:RB,paski:["#f2d21b","#3a7d44","#7a4a1f","#c9a64a"]});const kF=nrm(V(0,-1,0.5)),kT=nrm(V(0,1,0.5)),kL=nrm(V(0.25,-0.3,1)),kR=nrm(V(-0.25,-0.3,1));
+ S.przewod({a:zz.plus,kA:V(0,-1,0),b:CL.a1,kB:kF,wtykB:"krokodyl",kolor:"#c0271d"});
+ S.przewod({a:CL.b1,kA:kF,b:V(-0.006,0.0,st.H+0.022),kB:kR,wtykA:"krokodyl",wtykB:"krokodyl",kolor:"#d4a017",luz:0.15,bok:0.2});
+ S.przewod({a:zz.minus,kA:V(0,-1,0),b:V(0.006,0.0,st.H+0.022),kB:kL,wtykB:"krokodyl",kolor:"#1b1d21",luz:0.15,bok:-0.4});
  S.multimetr({c:mc,odczyt:st.odczyt,pokretlo:(st.zak-2)*0.6});const gn=S.gniazdaMultimetru(mc);
- if(st.woltomierz){const pa=st.woltomierz===1?h(12,1):h(4,1),pb=st.woltomierz===1?h(20,1):h(12,3);S.przewod({a:gn.v,b:pa,wtykB:"pin",kolor:"#c0271d",luz:0.3,bok:0.3});S.przewod({a:gn.com,b:pb,wtykB:"pin",kolor:"#1b1d21",luz:0.3,bok:-0.3})}}
+ if(st.woltomierz===1){S.przewod({a:gn.v,b:CL.b2,kB:kT,wtykB:"krokodyl",kolor:"#c0271d",luz:0.3,bok:0.3});S.przewod({a:gn.com,b:add(zz.minus,V(0,0,0.006)),kB:Z,wtykB:"krokodyl",kolor:"#1b1d21",luz:0.3,bok:-0.3})}
+ else if(st.woltomierz===2){S.przewod({a:gn.v,b:CL.a2,kB:kT,wtykB:"krokodyl",kolor:"#c0271d",luz:0.3,bok:0.3});S.przewod({a:gn.com,b:CL.b2,kB:kT,wtykB:"krokodyl",kolor:"#1b1d21",luz:0.3,bok:-0.3})}}
 // ---------- pokaz rozwiązania ----------
 const F=(v,d)=>LAB.fmt(v,d),FM=(v,d)=>F(v,d).replace(",","{,}");let simT=0;   // FM: liczba do wzoru LaTeX (przecinek dziesiętny bez odstępu)
 const TR={ph:"wstep",pts:[],res:[],seq:null,slide:null,follow:false};   // pts: (I, U_D) bieżącej diody; res: wyniki dla diod
 function setI(I){let lo=0,hi=12;for(let k=0;k<50;k++){st.U=(lo+hi)/2;diode().I>I?hi=st.U:lo=st.U}st.U=(lo+hi)/2}
 const xEdge=()=>{const l=lamG(st.dioda)*1e-9,sa=l/DTR;return st.H*sa/Math.sqrt(1-sa*sa)};
 const camOko=()=>({t:marker(),yaw:0,pitch:1.563,dist:0.19});
-const camLin=()=>({t:V(st.x*0.5-0.01,-0.05,0.01),yaw:0,pitch:0.82,dist:0.36});
+const camLin=()=>({t:V(st.x*0.5-0.01,-0.06,0.01),yaw:0,pitch:0.82,dist:0.36});
 const camH=()=>({t:V(st.linX*0.5,0.035,st.H*0.5+0.015),yaw:0.22,pitch:0.1,dist:Math.max(0.42,st.H*2.3)});
 const camEl=()=>({t:V(-0.03,0.12,0.04),yaw:0,pitch:0.8,dist:0.95});
 function slideTo(x,dur){TR.slide={x0:st.x,x1:x,t0:simT,d:dur}}
 function slideStep(){const S=TR.slide;if(!S)return true;const u=Math.min(1,(simT-S.t0)/S.d);st.x=S.x0+(S.x1-S.x0)*u;if(TR.follow&&simT-S.t0>0.3&&LAB.camSet)LAB.camSet(camOko());if(u>=1){TR.slide=null;return true}return false}
 function measUD(I){if(I!=null)setI(I);const e=diode();if(e.I<1e-4)return false;const UR=e.UR+gauss()*0.002,UD=e.UD+gauss()*0.003;TR.pts.push({I:UR/RS,UD,UR});return true}
 const fit=P2=>{const n=P2.length;if(n<2)return null;const mx=P2.reduce((s,p)=>s+p[0],0)/n,my=P2.reduce((s,p)=>s+p[1],0)/n;let a=0,b=0;for(const[x,y]of P2){a+=(x-mx)*(y-my);b+=(x-mx)**2}const k=a/b;return{a:k,b:my-k*mx}};
-// odczyty jak u ucznia: linijka co 1 mm (wartości zaokrąglone do 0,1 cm), a dalsze rachunki tylko z tych zaokrąglonych liczb — wtedy każde równanie w opisie się zgadza
+// odczyty jak u ucznia: papier milimetrowy co 1 mm (wartości zaokrąglone do 0,1 cm), a dalsze rachunki tylko z tych zaokrąglonych liczb — wtedy każde równanie w opisie się zgadza
 const r1=v=>Math.round(v*10)/10;
 function recLam(){const a=r1(rd(0)),b=r1(rd(st.x)),xc=r1(b-a),Hc=r1(st.H*100),x=xc/100,H=Hc/100,lam=DTR*x/Math.hypot(x,H)*1e9;
  TR.res[st.dioda]=Object.assign(TR.res[st.dioda]||{},{n:DIODY[st.dioda].n,a,b,xc,Hc,x,H,lam})}
 function recUg(){const f=fit(TR.pts.map(p=>[p.I,p.UD]));if(!f||!TR.res[st.dioda])return false;TR.res[st.dioda].Ug=f.b;TR.res[st.dioda].Rs=f.a;return true}
 const IS=[0.003,0.005,0.007,0.0095];
 const hFit=()=>{const R=TR.res.filter(r=>r&&r.Ug!=null);if(R.length<2)return null;return fit(R.map(r=>[1e9/r.lam,r.Ug]))};
-// linijka leży wzdłuż osi x z zerem w x = −15 cm; znacznik jest w y = 0, krawędź podziałki w y ≈ −6 cm
-const rd=x=>(x+0.15)*100;const RY=-0.06;
+// odczyt z papieru milimetrowego (zero w x = −15 cm); znacznik jest w y = 0, krawędź papieru w y = −6,2 cm
+const rd=x=>(x+0.15)*100;const RY=-0.062;
 function showZero(D,c,viz){viz.line(c,D,LED(),V(0,0,0.0013),"#c8372d",true);viz.ring(c,D,V(0,0,0.0013),"punkt pod diodą","#c8372d",9);
  viz.line(c,D,V(0,0,0.0015),V(0,RY,0.0025),"#1f3d63",true);viz.ring(c,D,V(0,RY,0.0025),"odczyt: "+F(rd(0),1)+" cm","#1f3d63",9)}
 function showX(D,c,viz){const m=marker();showZero(D,c,viz);viz.line(c,D,V(m.x,0,0.0015),V(m.x,RY,0.0025),"#1f3d63",true);viz.ring(c,D,V(m.x,RY,0.0025),"odczyt: "+F(r1(rd(m.x)),1)+" cm","#1f3d63",9);
  viz.ring(c,D,m,"znacznik","#c8372d",8);viz.dim(c,D,V(0,-0.03,0.002),V(m.x,-0.03,0.002),"x = "+F(r1(r1(rd(m.x))-r1(rd(0))),1)+" cm","#c8372d")}
 function showH(D,c,viz){viz.dim(c,D,V(-0.012,0,0.0013),V(-0.012,0,st.H),"H = "+F(st.H*100,1)+" cm","#c8372d");viz.ring(c,D,LED(),"czubek diody","#1f3d63",9);viz.ring(c,D,V(0,0,0.0013),"powierzchnia płyty","#1f3d63",9)}
-function showMeters(D,c,viz){viz.ring(c,D,V(0.3,0.207,0.035),"woltomierz: "+(st.woltomierz===1?"U_D":st.woltomierz===2?"U_R":"odłączony"),"#1f3d63",18);viz.ring(c,D,V(-0.41,0.05,0.11),"U zasilacza","#1f3d63",18);viz.ring(c,D,V(-0.17,0.2,0.012),"opornik 460 Ω","#1f3d63",14)}
+function showMeters(D,c,viz){viz.ring(c,D,V(0.3,0.207,0.035),"woltomierz: "+(st.woltomierz===1?"U_D":st.woltomierz===2?"U_R":"odłączony"),"#1f3d63",18);viz.ring(c,D,V(-0.41,0.05,0.11),"U zasilacza","#1f3d63",18);viz.ring(c,D,V(-0.17,0.155,0.006),"opornik 460 Ω","#1f3d63",14)}
 const TOURDEF={exit(){TR.slide=null;TR.follow=false},
  snap:()=>({st:{...st},TR:{ph:TR.ph,pts:TR.pts,res:TR.res,follow:TR.follow}}),restore(o){Object.assign(st,o.st);Object.assign(TR,o.TR);TR.slide=null;TR.res=TR.res.map(r=>r||undefined)},
  table:{cols:()=>TR.ph==="el"?["$I$ [mA]","$U_R$ [V]","$U_D$ [V]"]:["dioda","$x$ [cm]","$\\lambda_g$ [nm]","$U_g$ [V]"],
@@ -88,18 +97,18 @@ const TOURDEF={exit(){TR.slide=null;TR.follow=false},
   const R=TR.res.filter(r=>r&&r.Ug!=null);const P2=R.map(r=>[1e9/r.lam*1e-6,r.Ug]);return{pts:P2,fit:fit(P2),xl:"1/λ_g [1/µm]",yl:"napięcie progowe U_g [V]"}},
  steps:[
  {title:"Układ pomiarowy",cam:()=>({t:V(-0.05,0.08,0.1),yaw:0.55,pitch:0.42,dist:0.95}),enter(){TR.ph="wstep";TR.pts=[];TR.res=[];st.dioda=0;st.x=0.06;st.H=0.26;st.woltomierz=2;setI(0.005)},
-  pokaz(D,c,viz){viz.ring(c,D,LED(),"dioda","#1f3d63",12);viz.ring(c,D,cdC(),"płyta CD","#1f3d63",20);viz.ring(c,D,V(-0.17,0.2,0.01),"opornik 460 Ω","#1f3d63",14)},
+  pokaz(D,c,viz){viz.ring(c,D,LED(),"dioda","#1f3d63",12);viz.ring(c,D,cdC(),"płyta CD","#1f3d63",20);viz.ring(c,D,V(-0.17,0.155,0.006),"opornik 460 Ω","#1f3d63",14)},
   text:`<p>Dioda LED jest przyklejona do statywu i świeci pionowo w dół na płytę CD. Ścieżki płyty są oddalone o $d=1{,}55\\ \\mu\\mathrm{m}$ — płyta działa jak odbiciowa siatka dyfrakcyjna.</p><p>Diodę zasila zasilacz przez opornik 460 Ω. Woltomierz przekładamy między opornikiem (z niego liczymy prąd) a diodą.</p>`},
  {title:"Punkt pod diodą",cam:camLin,pokaz:showZero,enter(){TR.follow=false},
   ruch:{label:"Przesuń znacznik pod diodę",start(){slideTo(0,1.5)},tick:slideStep},
   reka:"Złap płytę i przesuń ją tak, żeby w widoku Oko w znaczniku było widać zwykłe odbicie diody. Znacznik jest wtedy dokładnie pod diodą.",
-  text:()=>`<p>Gdy znacznik jest dokładnie pod diodą, widać w nim zwykłe lustrzane odbicie diody (rząd zerowy). W tym położeniu odczytujemy, gdzie na linijce jest znacznik:</p><span class="tres">pod diodą: ${F(rd(0),1)} cm na linijce</span><p>Od tego miejsca będziemy liczyć przesunięcie $x$.</p>`},
+  text:()=>`<p>Gdy znacznik jest dokładnie pod diodą, widać w nim zwykłe lustrzane odbicie diody (rząd zerowy). W tym położeniu odczytujemy na papierze milimetrowym, gdzie jest znacznik:</p><span class="tres">pod diodą: ${F(rd(0),1)} cm na papierze</span><p>Od tego miejsca będziemy liczyć przesunięcie $x$.</p>`},
  {title:"Wysokość diody H",cam:()=>({t:V(0.0,0.03,0.13),yaw:0.35,pitch:0.08,dist:0.55}),pokaz:showH,enter(){st.x=0},
-  text:()=>`<p>Pionową linijką mierzymy wysokość czubka diody nad powierzchnią płyty:</p><span class="tres">$H = ${FM(st.H*100,1)}\\ \\mathrm{cm}$</span><p>Im wyżej dioda, tym dalej trzeba przesunąć płytę — ale wynik λ się nie zmienia.</p>`},
+  text:()=>`<p>Linijką postawioną pionowo mierzymy wysokość czubka diody nad powierzchnią płyty:</p><span class="tres">$H = ${FM(st.H*100,1)}\\ \\mathrm{cm}$</span><p>Im wyżej dioda, tym dalej trzeba przesunąć płytę — ale wynik λ się nie zmienia.</p>`},
  {title:"Szukamy granicy widma",cam:camOko,enter(){st.x=0;TR.follow=true},
   ruch:{label:"Przesuń płytę",start(){st.x=0;slideTo(xEdge(),6)},tick:slideStep},
   reka:"Patrząc w widoku Oko, przesuwaj płytę powoli od diody, aż w znaczniku pojawi się pierwsza barwa.",
-  text:()=>{const x=st.x;return`<p>Przesuwamy płytę wzdłuż linijki. Do oka trafia światło ugięte pod kątem α, dla którego $d\\sin\\alpha=\\lambda$. Im dalej odsuniemy znacznik, tym dłuższa fala do nas dociera.</p><span class="tres">$x = ${FM(r1(x*100),1)}\\ \\mathrm{cm}\\qquad \\lambda = ${FM(DTR*r1(x*100)/100/Math.hypot(r1(x*100)/100,r1(st.H*100)/100)*1e9,0)}\\ \\mathrm{nm}$</span><p>Najkrótsze fale, które dioda w ogóle wysyła, pojawią się w znaczniku jako pierwsze — to szukana granica $\\lambda_g$.</p>`}},
+  text:()=>{const x=st.x;return`<p>Przesuwamy płytę wzdłuż papieru milimetrowego. Do oka trafia światło ugięte pod kątem α, dla którego $d\\sin\\alpha=\\lambda$. Im dalej odsuniemy znacznik, tym dłuższa fala do nas dociera.</p><span class="tres">$x = ${FM(r1(x*100),1)}\\ \\mathrm{cm}\\qquad \\lambda = ${FM(DTR*r1(x*100)/100/Math.hypot(r1(x*100)/100,r1(st.H*100)/100)*1e9,0)}\\ \\mathrm{nm}$</span><p>Najkrótsze fale, które dioda w ogóle wysyła, pojawią się w znaczniku jako pierwsze — to szukana granica $\\lambda_g$.</p>`}},
  {title:"Odczyt $\\lambda_g$",cam:camLin,pokaz:showX,enter(){TR.follow=false;if(st.x<0.01)st.x=xEdge();recLam()},
   reka:"Jeśli ustawiłeś płytę sam, zapisz jej położenie.",zapis:[{label:"Zapisz $\\lambda_g$ z obecnego położenia",run(){recLam()}}],
   text:()=>{const r=TR.res[st.dioda];return`<p>Barwa pojawiła się w znaczniku. Odczytujemy położenie znacznika na linijce i odejmujemy położenie pod diodą:</p><span class="tres">$x = ${FM(r.b,1)}\\ \\mathrm{cm} - ${FM(r.a,1)}\\ \\mathrm{cm} = ${FM(r.xc,1)}\\ \\mathrm{cm}$</span><span class="tres">$H = ${FM(r.Hc,1)}\\ \\mathrm{cm}$</span><p>$$\\lambda_g=\\frac{d\\,x}{\\sqrt{x^2+H^2}}$$</p><span class="tres">$\\lambda_g = ${FM(r.lam,0)}\\ \\mathrm{nm}$</span>`}},
@@ -129,22 +138,22 @@ const TOURDEF={exit(){TR.slide=null;TR.follow=false},
 ]};
 LAB.defineTask({id:"of56-2-led-cd",hasTimeScale:false,tour:TOURDEF,
  meta:{kicker:"LVI OF · II etap · 2006/07",title:"Diody LED, płyta CD i stała Plancka",desc:"Trzy diody, płyta CD jako siatka dyfrakcyjna, zasilacz, opornik 460 Ω, woltomierz. Wyznacz granice widm diod i stałą Plancka."},
- task:{"wstep": "Największa energia kwantu wysyłanego przez diodę odpowiada krótkofalowej granicy widma $\\lambda_g$: w foton zamienia się cała energia, jaką elektron pobrał ze źródła.", "wzor": "eU_g = \\frac{hc}{\\lambda_g}", "sprzet": ["trzy diody LED: czerwona, zielona, niebieska", "płyta CD — odstęp ścieżek $d = 1{,}55 \\pm 0{,}05\\ \\mu\\mathrm{m}$", "zasilacz o regulowanym napięciu", "woltomierz", "opornik $460\\ \\Omega$", "linijki, statyw, taśma"], "zadania": [["A)", "Wyznacz $\\lambda_g$ każdej diody dla kilku prądów z zakresu $3\\text{–}10\\ \\mathrm{mA}$."], ["B)", "Wyznacz stałą Plancka $h$."]], "dane": ["$c = 2{,}998\\cdot10^{8}\\ \\mathrm{m/s}$, $\\ e = 1{,}602\\cdot10^{-19}\\ \\mathrm{C}$", "Powyżej $3\\ \\mathrm{mA}$ napięcie na złączu jest stałe; wzrost napięcia na diodzie wynika ze stałego oporu doprowadzeń."], "uwagi": ["Prąd powyżej $10\\ \\mathrm{mA}$ może uszkodzić diodę."], "sym": "Patrz z góry na znacznik (widok „Oko”) i przesuwaj płytę wzdłuż znacznika."},
+ task:{"wstep": "Największa energia kwantu wysyłanego przez diodę odpowiada krótkofalowej granicy widma $\\lambda_g$: w foton zamienia się cała energia, jaką elektron pobrał ze źródła.", "wzor": "eU_g = \\frac{hc}{\\lambda_g}", "sprzet": ["trzy diody LED: czerwona, zielona, niebieska", "płyta CD — odstęp ścieżek $d = 1{,}55 \\pm 0{,}05\\ \\mu\\mathrm{m}$", "zasilacz o regulowanym napięciu", "woltomierz", "opornik $460\\ \\Omega$", "przewody z zaciskami (krokodylkami)", "linijka", "statyw", "papierowa taśma klejąca", "papier milimetrowy"], "zadania": [["A)", "Wyznacz $\\lambda_g$ każdej diody dla kilku prądów z zakresu $3\\text{–}10\\ \\mathrm{mA}$."], ["B)", "Wyznacz stałą Plancka $h$."]], "dane": ["$c = 2{,}998\\cdot10^{8}\\ \\mathrm{m/s}$, $\\ e = 1{,}602\\cdot10^{-19}\\ \\mathrm{C}$", "Powyżej $3\\ \\mathrm{mA}$ napięcie na złączu jest stałe; wzrost napięcia na diodzie wynika ze stałego oporu doprowadzeń."], "uwagi": ["Prąd powyżej $10\\ \\mathrm{mA}$ może uszkodzić diodę."], "sym": "Patrz z góry na znacznik (widok „Oko”) i przesuwaj płytę wzdłuż znacznika."},
  hints:["Gdy znacznik jest pod diodą, widzisz jej lustrzane odbicie (rząd zerowy). Przesuwaj płytę — w odległości $x$ pojawi się barwny obraz pierwszego rzędu.", "Warunek siatki dla światła biegnącego pionowo do oka: $d\\sin\\alpha = \\lambda$, gdzie $\\sin\\alpha = \\dfrac{x}{\\sqrt{x^2+H^2}}$.", "Prąd: $I = U_R / 460\\ \\Omega$. Napięcie $U_g$ wyznacz z ekstrapolacji $U_D(I)$ do $I = 0$, potem wykreśl $U_g$ od $1/\\lambda_g$ — nachylenie prostej to $hc/e$."],
  params:{lpR:{min:628,max:640},lpG:{min:562,max:572},lpB:{min:462,max:474},dugR:{min:0.0,max:0.07},dugG:{min:0.0,max:0.07},dugB:{min:0.0,max:0.07},rsf:{min:0.85,max:1.15}},
  scene:{table:TB,draw,light:V(0.3,-0.5,1)},
  views:[   // skróty: cały układ + kluczowe miejsca pomiaru; widoki z track podążają za płytą
-  {label:"Cały układ",tip:"Cały układ: statyw z diodą, płyta CD, linijki, zasilacz i multimetr",cam:()=>({t:V(0.07,0.05,0.07),yaw:0.3,pitch:0.55,dist:1.15})},
+  {label:"Cały układ",tip:"Cały układ: statyw z diodą, płyta CD, papier milimetrowy, linijka, zasilacz i multimetr",cam:()=>({t:V(0.07,0.05,0.07),yaw:0.3,pitch:0.55,dist:1.15})},
   {label:"Oko",tip:"Patrzysz z góry na znacznik — tak jak w zadaniu",cam:camOko},
-  {label:"Odczyt x",tip:"Linijka pozioma przy znaczniku — odczyt położenia płyty. Widok podąża za płytą.",track:true,cam:camLin},
+  {label:"Odczyt x",tip:"Papier milimetrowy przy znaczniku — odczyt położenia płyty. Widok podąża za płytą.",track:true,cam:camLin},
   {label:"Wysokość H",tip:"Linijka pionowa przy diodzie — odczyt wysokości H nad płytą",track:true,cam:camH},
   {label:"Multimetr",tip:"Wyświetlacz multimetru (napięcie na oporniku albo na diodzie)",cam:()=>({t:V(0.3,0.17,0.02),yaw:0,pitch:0.95,dist:0.3})},
-  {label:"Zasilacz",tip:"Zasilacz z pokrętłem napięcia i opornik 460 Ω na płytce",cam:()=>({t:V(-0.27,0.13,0.03),yaw:-0.15,pitch:0.62,dist:0.5})}],
+  {label:"Zasilacz",tip:"Zasilacz z pokrętłem napięcia i opornik 460 Ω",cam:()=>({t:V(-0.27,0.13,0.03),yaw:-0.15,pitch:0.62,dist:0.5})}],
  movables:[
   {id:"cd",label:"Płyta CD",hint:"przesuwaj wzdłuż znacznika",grab:()=>({p:add(cdC(),V(0.035,0.02,0.002)),r:0.02,axis:V(1,0,0),onMove:ds=>{st.x=Math.max(-0.3,Math.min(0.3,st.x+ds))}})},
   {id:"led",label:"Wysokość diody",hint:"przesuń łapę statywu",grab:()=>({p:V(0,0.17,st.H+0.03),r:0.015,axis:Z,onMove:ds=>{st.H=Math.max(0.12,Math.min(0.40,st.H+ds))}})},
   {id:"kU",label:"Pokrętło U",hint:"w prawo — więcej woltów",grab:()=>({p:S.pokretlaZasilacza(V(-0.36,0.18,0)).U,r:0.014,axis:V(1,0,0),onMove:ds=>{st.U=Math.max(0,Math.min(12,st.U+ds*20))}})},
-  {id:"ruler",label:"Linijka pionowa",hint:"do pomiaru H",dock:false,grab:()=>({p:V(st.linX+0.015,0.07,0.15),r:0.015,axis:V(1,0,0),onMove:ds=>{st.linX=linOK(st.linX+ds,ds)}})}],
+  {id:"ruler",label:"Linijka",hint:"postawiona pionowo — do pomiaru H",dock:false,grab:()=>({p:V(st.linX+0.015,0.07,0.15),r:0.015,axis:V(1,0,0),onMove:ds=>{st.linX=linOK(st.linX+ds,ds)}})}],
  actions:[
   {icon:"pencil",label:()=>"Dioda: "+DIODY[st.dioda].n,tip:"Wymień diodę w łapie statywu",run:()=>{st.dioda=(st.dioda+1)%3}},
   {icon:"thread",label:()=>"Woltomierz: "+["odłączony","na diodzie","na oporniku"][st.woltomierz],tip:"Przełóż przewody woltomierza",run:()=>{st.woltomierz=(st.woltomierz+1)%3;st.odczyt=reading()}},
