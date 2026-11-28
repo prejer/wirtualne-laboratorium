@@ -261,7 +261,7 @@ function flyStep(dt){if(!keys.size)return;VW=SW;VH=SH;camBasis(cam);const sp=Mat
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.29";
+const VERSION="0.30";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -747,6 +747,10 @@ Object.assign(sprzet,{
 //   reka — opis, jak zrobić to samemu; zapis:[{label,run()}] — przyciski zapisu własnego pomiaru,
 //   pokaz(D,c,viz) — wymiary i znaczniki w scenie: co i gdzie się mierzy}
 let TOUR=null;
+// wzory LaTeX (KaTeX z własnego serwera, ładowany dopiero przy pierwszym pokazie): $…$ w tekście, $$…$$ jako osobny wiersz
+let KTX=null;function loadKatex(){if(KTX)return KTX;KTX=new Promise(res=>{const l=document.createElement("link");l.rel="stylesheet";l.href="vendor/katex/katex.min.css";document.head.appendChild(l);
+ const a=document.createElement("script");a.src="vendor/katex/katex.min.js";a.onload=()=>{const b=document.createElement("script");b.src="vendor/katex/auto-render.min.js";b.onload=()=>res(true);b.onerror=()=>res(false);document.head.appendChild(b)};a.onerror=()=>res(false);document.head.appendChild(a)});return KTX}
+function setMath(el,html){if(!el||el._src===html)return;el._src=html;el.innerHTML=html;if(!/\$/.test(html))return;loadKatex().then(ok=>{if(ok&&el._src===html&&window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})})}
 function tourOpen(){if(!T.tour)return;TOUR={i:-1,k:1,run:false,done:false,snaps:[]};$("stage").classList.add("touring");$("tour").classList.add("on");$("bTour").classList.add("on");tourGo(0,true)}
 function tourClose(){if(!TOUR)return;TOUR=null;$("tour").classList.remove("on");$("stage").classList.remove("touring");$("bTour").classList.remove("on");setMode("pomiar");T.tour.exit&&T.tour.exit();forceRedraw()}
 const tsnap=()=>T.tour.snap?JSON.parse(JSON.stringify(T.tour.snap())):null;
@@ -770,17 +774,18 @@ function tourPlot(){const p=T.tour.plot&&T.tour.plot();if(!p||p.pts.length<2)ret
  for(const[x,y]of p.pts)g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="3.6" class="pt"/>`;
  return g+`<text x="${(W+m.l)/2}" y="${H-3}" text-anchor="middle" class="ax">${p.xl}</text><text x="11" y="${(H-m.b)/2}" text-anchor="middle" class="ax" transform="rotate(-90 11 ${(H-m.b)/2})">${p.yl}</text></svg>`}
 const tv=v=>typeof v==="function"?v():v;
-function tourLive(){if(!TOUR)return;const s=T.tour.steps[TOUR.i];const tx=$("tourTxt");if(tx){const h=tv(s.text);if(tx.innerHTML!==h)tx.innerHTML=h}
+function tourLive(){if(!TOUR)return;const s=T.tour.steps[TOUR.i];setMath($("tourTxt"),tv(s.text))
  const tb=T.tour.table,rows=tb?tb.rows():[],cols=tb?tv(tb.cols):[];const k=JSON.stringify(rows)+cols.join();if(k!==TOUR._rows){TOUR._rows=k;
-  $("tourData").innerHTML=(rows.length?`<table class="ttab"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="tempty">Pomiary pojawią się tutaj.</p>`)+tourPlot()}}
+  $("tourData")._src=null;$("tourData").innerHTML=(rows.length?`<table class="ttab"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="tempty">Pomiary pojawią się tutaj.</p>`)+tourPlot();const td=$("tourData");if(/\$/.test(td.innerHTML)){const h=td.innerHTML;td._src=null;setMath(td,h)}}}
 function tourRender(){if(!TOUR)return;const S=T.tour.steps,s=S[TOUR.i],n=S.length,last=TOUR.i===n-1;const zap=s.zapis||[];
  const act=s.ruch?`<div class="tact"><button class="btn p" id="tAct"${TOUR.run?" disabled":""}>${TOUR.run?"Wykonuje się…":TOUR.done?"↻ Powtórz ruch":"▶ "+(s.ruch.label||"Wykonaj ruch")}</button>${TOUR.done?`<span class="tok">Zrobione</span>`:""}</div>`:"";
- const own=s.reka?`<details class="town"><summary>Zrób to sam</summary><p>${tv(s.reka)}</p>${zap.length?`<div class="tzap">${zap.map((z,j)=>`<button class="btn" data-z="${j}">${z.label}</button>`).join("")}</div>`:""}</details>`:"";
+ const own=s.reka?`<details class="town"><summary>Zrób to sam</summary><p></p>${zap.length?`<div class="tzap">${zap.map((z,j)=>`<button class="btn" data-z="${j}">${z.label}</button>`).join("")}</div>`:""}</details>`:"";
  $("tour").innerHTML=`<div class="th"><b>Pokaz rozwiązania</b><button class="tx" id="tourX" aria-label="Zakończ pokaz">✕</button></div>
   <div class="tsteps" aria-hidden="true">${S.map((_,j)=>`<i class="${j<TOUR.i?"d":j===TOUR.i?"c":""}"></i>`).join("")}</div>
-  <div class="tn">Krok ${TOUR.i+1} z ${n}${TOUR.run&&TOUR.k>1?` · symulacja przyspieszona ×${TOUR.k}`:""}</div><h3>${s.title}</h3><div class="ttxt" id="tourTxt">${tv(s.text)}</div>
+  <div class="tn">Krok ${TOUR.i+1} z ${n}${TOUR.run&&TOUR.k>1?` · symulacja przyspieszona ×${TOUR.k}`:""}</div><h3 id="tourH"></h3><div class="ttxt" id="tourTxt"></div>
   ${act}${own}<div class="tctl"><button class="btn" id="tPrev"${TOUR.i?"":" disabled"}>Wstecz</button><button class="btn${s.ruch&&!TOUR.done?"":" p"}" id="tNext">${last?"Zakończ":"Dalej"}</button></div>
   <div id="tourData"></div>`;TOUR._rows=null;tourLive();const o=$("tour").querySelector(".town");if(o&&TOUR.ownOpen)o.open=true;if(o)o.ontoggle=()=>TOUR.ownOpen=o.open;
+ setMath($("tourH"),s.title);setMath($("tourTxt"),tv(s.text));const rk=$("tour").querySelector(".town p");if(rk)setMath(rk,tv(s.reka));
  $("tourX").onclick=tourClose;$("tPrev").onclick=()=>tourGo(TOUR.i-1,false);$("tNext").onclick=()=>last?tourClose():tourGo(TOUR.i+1,true);const a=$("tAct");if(a)a.onclick=tourAct;
  $("tour").querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{zap[+b.dataset.z].run();forceRedraw();tourLive()})}
 

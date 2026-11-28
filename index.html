@@ -314,7 +314,7 @@ table.cmpt{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}.
 .tsteps{display:flex;gap:4px;margin-bottom:10px}.tsteps i{flex:1;height:4px;border-radius:2px;background:#dfe4e8}.tsteps i.d{background:#7c95b4}.tsteps i.c{background:#1f3d63}
 #tour .tn{font-size:12.5px;color:#6b7684}
 #tour h3{font-size:19px;margin:2px 0 8px;line-height:1.25}
-.ttxt{line-height:1.55;color:#2c3744}.ttxt p{margin:0 0 8px}.ttxt .fx{font-family:"STIX Two Text",Cambria,serif;font-style:italic;font-size:1.12em;white-space:nowrap}
+.ttxt{line-height:1.55;color:#2c3744}.ttxt p{margin:0 0 8px}.ttxt .katex-display{margin:6px 0 10px}.ttxt .katex{font-size:1.08em}.tres .katex{font-size:1.05em}#tour h3 .katex{font-size:1em}.ttxt .fx{font-family:"STIX Two Text",Cambria,serif;font-style:italic;font-size:1.12em;white-space:nowrap}
 .ttxt .tres{display:block;margin:8px 0;padding:8px 10px;background:#eef3f9;border-left:3px solid #1f3d63;border-radius:4px}
 .tact{display:flex;align-items:center;gap:12px;margin:14px 0 4px}.tact .btn{flex:1;min-height:44px;font-weight:600}.tact .btn[disabled]{opacity:.6;cursor:default}
 .tok{color:#22663a;font-weight:600;font-size:13.5px}
@@ -362,7 +362,7 @@ table.cmpt{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}.
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.29";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.29";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.30";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.30";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");
