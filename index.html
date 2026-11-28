@@ -420,9 +420,12 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 #stage .top .pill.tourb{background:#1f3d63;color:#fff;border-color:#1f3d63;font-weight:600}#stage .top .pill.tourb:hover{background:#28507f}
 #stage .top .pill.tourb.on{background:#fff;color:#1f3d63;border-color:#1f3d63}
 #stage .top .pill.ico{padding:0 9px}
-#views,#modes{display:inline-flex;align-items:center;gap:2px;padding:3px;background:rgba(255,255,255,.96);border:1px solid #d5dbe1;border-radius:9px;box-shadow:0 1px 3px rgba(23,33,44,.1);margin:0}
-#views .pill,#modes .pill{border:0!important;box-shadow:none!important;min-height:30px!important;border-radius:6px!important;background:transparent!important;color:#4a5664!important}
-#views .pill:hover,#modes .pill:hover{background:#eef1f4!important;color:#17212c!important}
+#views,#modes,#docs{display:inline-flex;align-items:center;gap:2px;padding:3px;background:rgba(255,255,255,.96);border:1px solid #d5dbe1;border-radius:9px;box-shadow:0 1px 3px rgba(23,33,44,.1);margin:0}
+#views .pill,#modes .pill,#docs .pill{border:0!important;box-shadow:none!important;min-height:30px!important;border-radius:6px!important;background:transparent!important;color:#4a5664!important}
+#views .pill:hover,#modes .pill:hover,#docs .pill:hover{background:#eef1f4!important;color:#17212c!important}
+#docs .pill{color:#17212c!important}#docs #bHints{position:relative;margin-left:5px}#docs #bHints::before{content:"";position:absolute;left:-4px;top:7px;bottom:7px;width:1px;background:#d5dbe1}
+/* podczas przewodnika kamerą i układem steruje przewodnik — chowamy skróty widoków, losowanie, tempo i wskazówki */
+#stage.touring #views,#stage.touring #bNew,#stage.touring #bSpeed,#stage.touring #bHints{display:none!important}
 #modes .pill.on,#views .pill.on{background:#1f3d63!important;color:#fff!important;font-weight:600}
 #views .pill.main{font-weight:600}#views .pill.main:not(:only-child){margin-right:5px;position:relative}#views .pill.main:not(:only-child)::after{content:"";position:absolute;right:-4px;top:7px;bottom:7px;width:1px;background:#d5dbe1}
 #views:empty{display:none}
@@ -461,7 +464,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.51";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.51";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.52";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.52";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");
