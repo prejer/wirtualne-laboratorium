@@ -2,7 +2,7 @@
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.52";
+const VERSION="0.53";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -106,6 +106,7 @@ function defineTask(cfg){
   grabbables:()=>movables.map(m=>{const g=m.grab();return g?{...g,id:m.id,label:m.label,hint:g.hint||m.hint}:null}).filter(Boolean)};
  run()}
 
+let NOSAVE=false;
 function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — Wirtualne Laboratorium";
  shellDOM();hintEl=$("hint");
  const SKEY="lab-"+T.id+"-"+seed+"-state";let saved=null;try{saved=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
@@ -113,8 +114,8 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
  T.init({seed,rng,gauss,P,params});if(saved&&T.setState){try{T.setState(saved)}catch(e){}}
  // ekran startowy i treść zadania
  const ov=$("startOv");ov.querySelector(".box").innerHTML=`<div class="kick">${T.meta.kicker}</div><h2>${T.meta.title}</h2><p>${T.meta.desc}</p>
-  <div class="row srow">${T.tour?`<button class="btn sp" id="goTour">▶ Przewodnik 3D</button>`:""}<button class="btn ${T.tour?"so":"sp"}" id="goStart">${saved?"Wróć do układu":"Przejdź do symulatora"}</button><button class="btn so" id="goTask">Treść zadania</button></div>
-  <p class="smeta">Zestaw nr <b>${seed}</b>${saved?" · Stan układu zachowany":""} · <a href="#" id="newS">nowy zestaw</a></p>`;
+  <div class="row srow">${T.tour?`<button class="btn sp" id="goTour">▶ Przewodnik 3D</button>`:""}<button class="btn ${T.tour?"so":"sp"}" id="goStart">Przejdź do symulatora</button><button class="btn so" id="goTask">Treść zadania</button></div>
+  <div class="smeta"><span>Zestaw nr <b>${seed}</b> · <button class="lnk" id="cpS">Kopiuj link do zestawu</button></span>${saved?`<span>Układ zapisany · <button class="lnk" id="rstS">Zacznij od nowa</button></span>`:""}</div>`;
  // okno „Treść zadania”: sekcje (wprowadzenie z wzorem, wyposażenie, zadanie, uwagi), wskazówki zwinięte; wzory w LaTeX ($…$) składa KaTeX
  const Z=T.task,ul=(L,c)=>`<ul class="${c}">${L.map(x=>`<li>${x}</li>`).join("")}</ul>`;
  const hintsH=(T.hints||[]).map((h,i)=>typeof h==="string"?{title:"Wskazówka "+(i+1),html:h}:h).map(h=>`<details><summary>${h.title}</summary><div>${h.html}</div></details>`).join("");
@@ -126,13 +127,19 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
    (Z.pomiar&&Z.pomiar.length?`<aside class="tzu"><b>Wskazówka pomiarowa</b>${ul(Z.pomiar,"")}</aside>`:"")+
    (Z.sym?`<p class="tzsym"><b>W symulatorze:</b> ${Z.sym}</p>`:"")
   :`<div class="tzold">${T.taskHtml||""}</div>`)+
-  `<div class="tzf"><button class="btn sp" id="taskX">Przejdź do układu</button></div>`);
+  `<div class="tzf"><span class="tzset">Zestaw nr <b>${seed}</b> · <button class="lnk" id="cpT">Kopiuj link do zestawu</button></span><button class="btn sp" id="taskX">Przejdź do układu</button></div>`);
  let pendToast=null;try{pendToast=sessionStorage.getItem("lab-toast");sessionStorage.removeItem("lab-toast")}catch(e){}   // komunikat po losowaniu pokazujemy, gdy uczeń wejdzie do układu
  const enter=(tour,quiet)=>{ov.classList.remove("on");if(pendToast){const m=pendToast;pendToast=null;setTimeout(()=>toast(m,2500),250)}if(!tour&&!quiet)try{if(!localStorage.getItem("lab-help-seen"))$("help").classList.add("on")}catch(e){}T.start&&T.start(!!saved);if(tour)tourOpen()};
  $("goStart").onclick=()=>enter(false);if($("goTour"))$("goTour").onclick=()=>enter(true);$("goTask").onclick=()=>taskOpen();
  // nowa próba: nowe ziarno losowania = nowe parametry i czysty stan (pomiary poprzedniej próby zostają przy jej ziarnie)
  const newSet=t=>{let ns;do ns=1000+Math.floor(Math.random()*899000);while(ns===seed);try{localStorage.removeItem("lab-"+T.id+"-"+ns+"-state");if(t)sessionStorage.setItem("lab-toast","Wylosowano nowy zestaw parametrów")}catch(e){}location.hash="#"+T.id+"/"+ns};
- $("newS").onclick=e=>{e.preventDefault();newSet(true)};
+ // link do tego samego zestawu (te same ukryte parametry) — do wysłania komuś; stan układu nie jest w linku
+ const setLink=()=>location.origin+location.pathname+"#"+T.id+"/"+seed;
+ const copyLink=()=>{const u=setLink(),ok=()=>toast("Skopiowano link do zestawu nr "+seed),fb=()=>{const t=document.createElement("textarea");t.value=u;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();let r=false;try{r=document.execCommand("copy")}catch(e){}t.remove();r?ok():toast("Skopiuj adres z paska przeglądarki: "+u,5000)};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(ok,fb);else fb()};
+ $("cpS").onclick=copyLink;$("cpT").onclick=copyLink;
+ // zacznij od nowa: ten sam zestaw, układ w stanie początkowym (zapis usunięty, bez ponownego zapisu przed przeładowaniem)
+ if($("rstS"))$("rstS").onclick=()=>askConfirm({title:"Zacząć od nowa?",text:"Układ wróci do stanu początkowego. Zestaw parametrów zostaje ten sam, więc Twoje dotychczasowe pomiary z kartki nadal do niego pasują.",ok:"Zacznij od nowa"}).then(y=>{if(!y)return;NOSAVE=true;try{localStorage.removeItem(SKEY);sessionStorage.setItem("lab-toast","Układ ustawiony od nowa — zestaw nr "+seed)}catch(e){}location.reload()});
  $("bNew").onclick=()=>askConfirm({title:"Wylosować nowy zestaw parametrów?",text:"Ukryte parametry układu (np. stałe fizyczne lub tarcie) zostaną wylosowane na nowo, układ wróci do stanu początkowego, a dotychczasowe pomiary z bieżącej próby zostaną wyczyszczone.",ok:"Losuj nowy zestaw"}).then(y=>{if(y)newSet(true)});
  if(pendToast)setTimeout(()=>enter(false,true),0);   // po losowaniu wracamy prosto do układu (bez okna powitalnego) i pokazujemy komunikat
 
@@ -165,7 +172,7 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
  if(T.tour){$("bTour").hidden=false;$("bTour").onclick=()=>TOUR?tourClose():tourOpen()}
  $("bZad").onclick=()=>{renderCatalog(window.LAB_TASKS||[]);$("catalog").classList.add("on")};
  // zapis stanu (z parametrami ukrytymi)
- const persist=()=>{if(T.getState)try{localStorage.setItem(SKEY,JSON.stringify({...T.getState(),__params:P}))}catch(e){}};setInterval(persist,2000);document.addEventListener("visibilitychange",persist);window.addEventListener("pagehide",persist);
+ const persist=()=>{if(T.getState&&!NOSAVE)try{localStorage.setItem(SKEY,JSON.stringify({...T.getState(),__params:P}))}catch(e){}};setInterval(persist,2000);document.addEventListener("visibilitychange",persist);window.addEventListener("pagehide",persist);
  buildDock();resize();Object.assign(cam,T.views[0].cam());cam.dist*=2;cam.yaw-=0.6;
  let tPrev=performance.now();function loop(now){let dt=Math.min(0.05,(now-tPrev)/1000);tPrev=now;
   flyStep(dt);T.update(dt*speed*(TOUR?TOUR.k:1));tourTick(dt);
