@@ -261,7 +261,7 @@ function flyStep(dt){if(!keys.size)return;VW=SW;VH=SH;camBasis(cam);const sp=Mat
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.34";
+const VERSION="0.35";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -423,6 +423,16 @@ const WKROTCE=[{d:"7 grudnia 2026",t:"Soczewka i pryzmat",o:"Ogniskowa soczewki 
 const soonCard=w=>`<li class="kc soon" data-g="${w.g}" aria-disabled="true"><div class="kcb"><span class="kimg"><span class="sdate">${w.d}</span></span><span class="kbody"><span class="kgr ${w.g}">${GRUPY[w.g].n}</span><span class="ktit">${esc(w.t)}</span><span class="kdesc">${esc(w.o)}</span><span class="kfoot"><i class="lock">Wkrótce</i></span></span></div></li>`;
 const soonRow=w=>`<li class="kr soon" data-g="${w.g}" aria-disabled="true"><div class="krb"><span class="rimg sdate">${w.d.replace(/ 2026$/,"")}</span><span class="rmain"><span class="ktit">${esc(w.t)}</span><span class="kmeta">${esc(w.o)}</span></span><span class="rdz"><i class="lock">Wkrótce</i></span><span></span></div></li>`;
 const NEWSLETTER_URL="";   // adres usługi zapisu (np. formularz Brevo/MailerLite) — puste: formularz informuje, że zapisy ruszą wkrótce, i niczego nie wysyła
+const nlHTML=(h,p,src)=>`<form class="nlb" data-src="${src}" novalidate><div class="nlt"><h2>${h}</h2><p>${p}</p></div>
+   <div class="nlf"><div class="nlrow"><label class="vh" for="nle-${src}">Adres e-mail</label><input id="nle-${src}" class="nle" name="email" type="email" autocomplete="email" placeholder="twoj@adres.pl" required><button class="b" type="submit">Powiadom mnie</button></div>
+   <label class="nlc"><input type="checkbox" class="nlz" required><span>Zgadzam się na otrzymywanie wiadomości e-mail o nowych doświadczeniach w Wirtualnym Laboratorium. Zgodę mogę wycofać w każdej chwili.</span></label>
+   <p class="nlm" role="status" aria-live="polite"></p></div></form>`;
+function bindNL(c){c.querySelectorAll("form.nlb").forEach(nl=>nl.onsubmit=e=>{e.preventDefault();const E=nl.querySelector(".nle"),em=E.value.trim(),m=nl.querySelector(".nlm");m.className="nlm";
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.textContent="Podaj poprawny adres e-mail.";m.classList.add("err");E.focus();return}
+  if(!nl.querySelector(".nlz").checked){m.textContent="Zaznacz zgodę, żebyśmy mogli wysłać Ci powiadomienie.";m.classList.add("err");return}
+  if(!NEWSLETTER_URL){m.textContent="Zapisy na powiadomienia uruchamiamy w grudniu. Adres nie został jeszcze zapisany — wróć tu za kilka dni.";m.classList.add("info");return}
+  const b=nl.querySelector("button");b.disabled=true;fetch(NEWSLETTER_URL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({email:em,zgoda:true,zrodlo:nl.dataset.src})})
+   .then(r=>{if(!r.ok)throw 0;m.textContent="Zapisano. Napiszemy, gdy pojawią się nowe doświadczenia.";m.classList.add("ok");nl.reset()}).catch(()=>{m.textContent="Nie udało się zapisać adresu. Spróbuj ponownie za chwilę.";m.classList.add("err")}).finally(()=>b.disabled=false)})}
 const POLECANE=["lo-wahadlo","of56-2-led-cd","of72-2-brewster"];
 const norm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ł/g,"l");
 function row(t){const p=progressOf(t.id),g=grupaOf(t);
@@ -433,7 +443,7 @@ const STRONY=[["home","Strona główna",""],["zadania","Doświadczenia","#zadani
 const href=k=>(STRONY.find(x=>x[0]===k)||[,,""])[2]||"#";
 function navHTML(cur,page){return`<header class="nav"><div class="wrap navin"><a class="brand" href="#" data-p="home"><img src="icons/icon-192.png" alt="" width="32" height="32"><span>Wirtualne Laboratorium</span></a>
   <nav class="navl" id="navl" aria-label="Menu">${STRONY.map(([k,n])=>`<a href="${href(k)}" data-p="${k}"${page===k?' aria-current="page"':""}>${n}</a>`).join("")}</nav>
-  ${page==="szkoly"?`<a class="b navcta" href="#kontakt" data-p="kontakt">Umów pokaz</a>`:page==="home"?`<a class="b navcta" href="#zadania" data-p="zadania">Otwórz doświadczenia</a>`:`<a class="b navcta" href="#szkoly" data-p="szkoly">Dla szkół — pilotaż</a>`}
+  ${page==="szkoly"?`<a class="b navcta" href="#kontakt" data-p="kontakt">Umów pokaz</a>`:page==="home"?`<a class="b navcta" href="#zadania" data-p="zadania">Otwórz laboratorium</a>`:`<a class="b navcta" href="#szkoly" data-p="szkoly">Dla szkół — pilotaż</a>`}
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="navl"><span></span><span></span><span></span></button></div></header>`}
 const footHTML=()=>`<footer class="foot"><div class="wrap footgrid"><div class="fcol1"><b>Wirtualne Laboratorium</b><p>Doświadczenia z fizyki w 3D: zadania z Olimpiady Fizycznej i doświadczenia z podstawy programowej. Mierzysz sam, jak w pracowni.</p></div>
  <div><h4>Serwis</h4>${STRONY.map(([k,n])=>`<a href="${href(k)}" data-p="${k}">${n}</a>`).join("")}</div>
@@ -443,17 +453,18 @@ function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length
  return`<div class="site">${navHTML(cur,"home")}
  <section class="hero"><div class="wrap heroin"><div class="htx">
   <h1>Fizyka doświadczalna, w której mierzysz sam</h1>
-  <p class="lead">Wirtualna pracownia fizyczna w przeglądarce. Odtworzone w 3D zadania z Olimpiady Fizycznej i doświadczenia z matury rozszerzonej — z prawdziwymi przyrządami, prawdziwą fizyką i prawdziwą niepewnością pomiaru.</p>
-  <div class="hb"><button class="b" data-go="lo-wahadlo">Otwórz wahadło matematyczne</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div>
-  <p class="hnote">${tasks.length} doświadczeń: ${nOf} z Olimpiady Fizycznej, ${nLo} z podstawy programowej. Działa na komputerze, bez instalacji.</p></div>
+  <p class="lead">Wirtualna pracownia fizyczna w przeglądarce. Odtworzone w 3D zadania z Olimpiady Fizycznej i doświadczenia z matury rozszerzonej — z przewodnikiem 3D krok po kroku, prawdziwymi przyrządami i prawdziwą niepewnością pomiaru.</p>
+  <div class="hb"><button class="b" data-go="of73-2-olowek">Uruchom demo 3D (73. OF)</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div>
+  <p class="hnote">${tasks.length} ${odm(tasks.length)}: ${nOf} z Olimpiady Fizycznej i ${nLo} z matury rozszerzonej. Nowe co tydzień w grudniu. Działa na komputerze, bez instalacji.</p></div>
   <figure class="hfig"><img src="img/hero.jpg?v=${VERSION}" alt="Pomiar charakterystyki żarówki: zasilacz, amperomierz, płytka stykowa ze świecącą żarówką i woltomierz" width="1600" height="1075">
    <figcaption><span class="fx">R = U / I</span><span>Żarówka 6 V: opór włókna rośnie z 4 Ω do 38 Ω razem z jego temperaturą. Dla opornika wykres I(U) jest prostą — dla żarówki nie.</span></figcaption></figure></div></section>
  <section class="sec" id="jak"><div class="wrap"><h2>Jak to działa</h2>
-  <ol class="steps"><li><h3>Wybierz doświadczenie</h3><p>Na stole leży ten sam sprzęt co w treści zadania: linijki, statyw, multimetr, papier milimetrowy. Każdy zestaw ma lekko inne parametry, jak prawdziwe przyrządy.</p></li>
-  <li><h3>Zmierz</h3><p>Przesuwasz, odchylasz, przekładasz przewody i odczytujesz skale. Aplikacja nie liczy za Ciebie — wynik i jego niepewność zależą od Twojego pomiaru.</p></li>
-  <li><h3>Sprawdź w trybie Nauka</h3><p>Jednym przełącznikiem zobaczysz siły, promienie i energię, a także ukryte wartości zestawu. Porównasz je ze swoim wynikiem.</p></li></ol></div></section>
+  <ol class="steps"><li><h3>Przejdź przewodnik krok po kroku</h3><p>Kamera prowadzi przez całe doświadczenie: pokazuje, gdzie przyłożyć linijkę i co odczytać, a każdy ruch wykonasz przyciskiem i powtórzysz, ile razy chcesz. Pomiary, tabela i wykres zbierają się na bieżąco.</p><p class="stag">${PRZ} w doświadczeniach z tą plakietką</p></li>
+  <li><h3>Zmierz samodzielnie</h3><p>Przesuwasz, odchylasz, przekładasz przewody i odczytujesz skale. Przyrządy mają rozdzielczość i szum prawdziwych, więc wynik i jego niepewność zależą od Twojego pomiaru.</p></li>
+  <li><h3>Przeanalizuj i sprawdź</h3><p>Dopasuj prostą, policz niepewność i porównaj wynik z trybem Nauka, który pokazuje siły, promienie, energię i ukryte wartości zestawu.</p></li></ol></div></section>
  <section class="sec alt"><div class="wrap"><div class="sech2"><h2>Na początek</h2><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia (${tasks.length})</a></div>
   <ul class="grid">${pol.map(card).join("")}</ul></div></section>
+ <section class="sec nlsec"><div class="wrap">${nlHTML("Nowe doświadczenia dodajemy co tydzień w grudniu","Zostaw e-mail, a damy znać, gdy pojawi się aktualizacja. Wysyłamy tylko informacje o nowościach.","home")}</div></section>
  <section class="sec"><div class="wrap"><div class="band"><div><h2>Dla szkół i korepetytorów</h2><p>Pracownia fizyczna bez zakupu sprzętu i bez instalacji — na lekcje, kółka olimpijskie i zajęcia online.</p></div><a class="b" href="#szkoly" data-p="szkoly">Zobacz ofertę</a></div></div></section>
  ${footHTML()}</div>`}
 function szkolyHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;
@@ -519,10 +530,7 @@ function zadHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,
   <p class="zcnt" aria-live="polite"></p><ul class="grid" id="zg"></ul><ul class="list" id="zl"></ul>
   <div class="empty" hidden><p>Nie ma doświadczeń pasujących do wyszukiwania.</p><button class="b b2" id="clr">Wyczyść filtry</button></div>
   <div class="soonh" id="soonh"><h2>Wkrótce</h2><p>Nowe doświadczenia dodajemy co tydzień.</p></div><ul class="grid soong" id="sg"></ul><ul class="list" id="sl"></ul>
-  <form class="nlb" id="nlf" novalidate><div class="nlt"><h2>Powiadomimy Cię o nowych doświadczeniach</h2><p>Chcesz dostać wiadomość, gdy w grudniu dodamy kolejne doświadczenia? Wysyłamy tylko informacje o nowościach.</p></div>
-   <div class="nlf"><div class="nlrow"><label class="vh" for="nle">Adres e-mail</label><input id="nle" name="email" type="email" autocomplete="email" placeholder="twoj@adres.pl" required><button class="b" type="submit">Powiadom mnie</button></div>
-   <label class="nlc"><input type="checkbox" id="nlz" required><span>Zgadzam się na otrzymywanie wiadomości e-mail o nowych doświadczeniach w Wirtualnym Laboratorium. Zgodę mogę wycofać w każdej chwili.</span></label>
-   <p class="nlm" id="nlm" role="status" aria-live="polite"></p></div></form></div></section>
+  ${nlHTML("Powiadomimy Cię o nowych doświadczeniach","Chcesz dostać wiadomość, gdy w grudniu dodamy kolejne doświadczenia? Wysyłamy tylko informacje o nowościach.","katalog")}</div></section>
  ${footHTML()}</div>`}
 let TASKHASH="";
 const rokOf=t=>{const m=(t.kicker||"").match(/(\d{4})(?:\/\d{2})?\s*$/)||(t.kicker||"").match(/(\d{4})/);return m?+m[1]:(grupaOf(t)==="lo"?2024:0)};
@@ -537,7 +545,7 @@ function renderCatalog(tasks){const c=$("catalog");const cur=route&&tasks.some(t
  const kf=$("kform");if(kf)kf.onsubmit=e=>{e.preventDefault();const f=new FormData(kf),er=$("ferr");const bad=!f.get("imie").trim()?"Podaj imię i nazwisko.":!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.get("email"))?"Podaj poprawny adres e-mail.":!f.get("msg").trim()?"Napisz treść wiadomości.":"";
   er.hidden=!bad;er.textContent=bad;if(bad)return;if(!KONTAKT){er.hidden=false;er.textContent="Formularz nie jest jeszcze aktywny.";return}
   const body=`${f.get("msg")}\n\n— ${f.get("imie")} (${f.get("kto")}${f.get("org")?", "+f.get("org"):""})\n${f.get("email")}`;location.href=`mailto:${KONTAKT}?subject=${encodeURIComponent("Wirtualne Laboratorium — "+f.get("kto"))}&body=${encodeURIComponent(body)}`};
- const x=$("catX");if(x)x.onclick=()=>{if(TASKHASH&&location.hash!==TASKHASH)history.replaceState(null,"",TASKHASH);c.classList.remove("on")};
+ bindNL(c);const x=$("catX");if(x)x.onclick=()=>{if(TASKHASH&&location.hash!==TASKHASH)history.replaceState(null,"",TASKHASH);c.classList.remove("on")};
  if(page!=="zadania")return;
  let fg="",fd="",q="",so="";const zg=$("zg"),zl=$("zl"),idx=tasks.map((t,i)=>({t,i,k:norm([t.title,t.desc,t.kicker,(t.tags||[]).join(" "),(t.dzial||[]).join(" "),GRUPY[grupaOf(t)].n].join(" "))}));
  const apply=()=>{const ws=norm(q).split(/\s+/).filter(Boolean).map(w=>w.length>=5?w.slice(0,w.length-2):w);/* rdzeń słowa: „dioda” znajdzie też „diody” */let L=idx.filter(o=>(!fg||grupaOf(o.t)===fg)&&(!fd||(o.t.dzial||[]).includes(fd))&&ws.every(w=>o.k.includes(w)));
@@ -546,12 +554,6 @@ function renderCatalog(tasks){const c=$("catalog");const cur=route&&tasks.some(t
   c.querySelector(".zcnt").textContent=L.length===tasks.length?`${L.length} ${odm(L.length)} dostępnych`:`${L.length} z ${tasks.length} dostępnych doświadczeń`;
   const W=WKROTCE.filter(w=>!fg||w.g===fg),sh=!q&&!fd&&W.length>0;$("soonh").hidden=!sh;$("sg").innerHTML=sh&&VIEW==="kafelki"?W.map(soonCard).join(""):"";$("sl").innerHTML=sh&&VIEW==="lista"?W.map(soonRow).join(""):"";$("sg").hidden=!(sh&&VIEW==="kafelki");$("sl").hidden=!(sh&&VIEW==="lista");c.querySelector(".empty").hidden=L.length>0;
   c.querySelectorAll(".kcb,.krb").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(cur===id){c.classList.remove("on");return}location.hash="#"+id})};
- const nl=$("nlf");nl.onsubmit=e=>{e.preventDefault();const em=$("nle").value.trim(),m=$("nlm");m.className="nlm";
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.textContent="Podaj poprawny adres e-mail.";m.classList.add("err");$("nle").focus();return}
-  if(!$("nlz").checked){m.textContent="Zaznacz zgodę, żebyśmy mogli wysłać Ci powiadomienie.";m.classList.add("err");return}
-  if(!NEWSLETTER_URL){m.textContent="Zapisy na powiadomienia uruchamiamy w grudniu. Adres nie został jeszcze zapisany — wróć tu za kilka dni.";m.classList.add("info");return}
-  const b=nl.querySelector("button");b.disabled=true;fetch(NEWSLETTER_URL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({email:em,zgoda:true,zrodlo:"katalog"})})
-   .then(r=>{if(!r.ok)throw 0;m.textContent="Zapisano. Napiszemy, gdy pojawią się nowe doświadczenia.";m.classList.add("ok");nl.reset()}).catch(()=>{m.textContent="Nie udało się zapisać adresu. Spróbuj ponownie za chwilę.";m.classList.add("err")}).finally(()=>b.disabled=false)};
  $("q").oninput=e=>{q=e.target.value;apply()};$("sort").onchange=e=>{so=e.target.value;apply()};
  c.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{fg=b.dataset.g;c.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));apply()});
  c.querySelectorAll(".dz button").forEach(b=>b.onclick=()=>{fd=b.dataset.d;c.querySelectorAll(".dz button").forEach(x=>x.setAttribute("aria-pressed",x===b));apply()});
