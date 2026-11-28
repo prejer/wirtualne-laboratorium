@@ -90,19 +90,21 @@ function band(path,w,width,col,o){o=Object.assign({two:true},o||{});for(let i=0;
 // ---------- taśma / linijka z podziałką (tekstura w kafelkach po 5 cm, ostra przy dużym przybliżeniu) ----------
 // o: początek (0 cm), d: kierunek wzdłuż, w: w poprzek (od krawędzi z podziałką w głąb), L, W: długość i szerokość [m]
 const TILE=0.05,TPX=LQ?256:512,texCache=new Map();const pow2=n=>2**Math.ceil(Math.log2(n));
-function tapeTile(W,i,o,mir){const key=W+"|"+i+"|"+(o.labelUp||"edge")+"|"+mir;let t=texCache.get(key);if(t)return t;
+function tapeTile(W,i,o,mir){const Lmm=o.Lmm??1e9,key=W+"|"+i+"|"+(o.labelUp||"edge")+"|"+mir+"|"+Lmm+"|"+(o.no0?1:0);let t=texCache.get(key);if(t)return t;
  const h=pow2(Math.max(64,Math.round(TPX*W/TILE))),c=document.createElement("canvas");c.width=TPX;c.height=h;const g=c.getContext("2d");const pm=TPX/(TILE*1000),pv=h/(W*1000); // px na mm wzdłuż i w poprzek (tekstury 2^n — wymóg WebGL1)
  g.clearRect(0,0,TPX,h);g.strokeStyle="#1d1d1d";g.fillStyle="#1d1d1d";const mm0=Math.round(i*TILE*1000);
- for(let mm=mm0-12;mm<=mm0+62;mm++){if(mm<0)continue;const x=(mm-mm0)*pm;const Lt=(mm%10===0?6.5:mm%5===0?4.5:3)*pv;g.lineWidth=mm%10===0?0.3*pm:0.17*pm;g.beginPath();g.moveTo(x,0);g.lineTo(x,Lt);g.stroke();
-  if(mm%10===0){g.font=`700 ${4*pm}px system-ui,sans-serif`;g.textAlign="center";g.textBaseline="middle";const yl=Math.min(10.5*pv,h-2.2*pv);
+ for(let mm=mm0-12;mm<=mm0+62;mm++){if(mm<0||mm>Lmm)continue;const x=(mm-mm0)*pm;const Lt=(mm%10===0?6.5:mm%5===0?4.5:3)*pv;g.lineWidth=mm%10===0?0.3*pm:0.17*pm;g.beginPath();g.moveTo(x,0);g.lineTo(x,Lt);g.stroke();
+  if(mm%10===0&&!(mm===0&&o.no0)){g.font=`700 ${4*pm}px system-ui,sans-serif`;g.textAlign="center";g.textBaseline="middle";const yl=Math.min(10.5*pv,h-2.2*pv);
    g.save();g.translate(x,yl);g.scale(1,pv/pm);if(mir)g.scale(1,-1);if(o.labelUp==="d")g.rotate(mir?-Math.PI/2:Math.PI/2);g.fillText(String(mm/10),0,0);g.restore()}}
  const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  const af=gl.getExtension("EXT_texture_filter_anisotropic");if(af)gl.texParameterf(gl.TEXTURE_2D,af.TEXTURE_MAX_ANISOTROPY_EXT,8);texCache.set(key,tx);return tx}
+// m0/m1: margines przed zerem i za końcem skali (m) — podziałka kończy się na L, ale napisy 0 i L mieszczą się w całości; no0: bez napisu „0” (zero na samym końcu linijki)
 function tapeNow(o,d,w,L,W,opts){opts=opts||{};const mir=cross(w,d).z<-0.5?1:0;const o2=o;   // taśma leży DOKŁADNIE na powierzchni; nad nią wynosi ją warstwa (polygonOffset), nie odległość — bez migotania
- quadNow([o2,add(o2,mul(d,L)),add(add(o2,mul(d,L)),mul(w,W)),add(o2,mul(w,W))],opts.color||"#f6e36a",opts.layer||2);
- const n=Math.ceil(L/TILE-1e-9);for(let i=0;i<n;i++){const a=i*TILE,b=Math.min(L,a+TILE),ub=(b-a)/TILE;const p0=add(o2,mul(d,a)),p1=add(o2,mul(d,b));
-  TX.push({tex:tapeTile(W,i,opts,mir),pts:[p0,p1,add(p1,mul(w,W)),add(p0,mul(w,W))],uv:[0,0,ub,0,ub,1,0,1]})}}
+ const m0=opts.m0||0,m1=opts.m1||0,s0=-m0,s1=L+m1,to={...opts,Lmm:opts.m1!=null?Math.round(L*1000):undefined};
+ quadNow([add(o2,mul(d,s0)),add(o2,mul(d,s1)),add(add(o2,mul(d,s1)),mul(w,W)),add(add(o2,mul(d,s0)),mul(w,W))],opts.color||"#f6e36a",opts.layer||2);
+ for(let i=Math.floor(s0/TILE+1e-9);i*TILE<s1-1e-9;i++){const a=Math.max(s0,i*TILE),b=Math.min(s1,(i+1)*TILE),u0=(a-i*TILE)/TILE,u1=(b-i*TILE)/TILE;const p0=add(o2,mul(d,a)),p1=add(o2,mul(d,b));
+  TX.push({tex:tapeTile(W,i,to,mir),pts:[p0,p1,add(p1,mul(w,W)),add(p0,mul(w,W))],uv:[u0,0,u1,0,u1,1,u0,1]})}}
 
 // tekstura powtarzalna (np. siatka papieru milimetrowego): rysowana raz na płótnie 2^n×2^n, potem kafelkowana
 const dynKeys=[];   // tekstury zmienne (wyświetlacze): trzymamy tylko ostatnie
@@ -263,7 +265,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.46";
+const VERSION="0.47";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -643,10 +645,11 @@ const SX=V(1,0,0),SY=V(0,1,0);
 const sprzet={
  // Linijka z podziałką mm. o: punkt „0 cm” na krawędzi z podziałką (na powierzchni, na której leży), d: wzdłuż, w: w głąb linijki.
  // n=cross(w,d) to strona z podziałką. przezroczysta: plastik do oglądania przez nią (np. pionowa przy ołówku).
- linijka({o,d=SX,w=V(0,-1,0),L=0.3,W=0.03,h=0.002,przezroczysta=false,kolor}={}){const n=nrm(cross(w,d)),start=-0.006,end=L+0.006;
+ // Linijka ma margines 6 mm za końcem skali, więc napisy 0 i L są całe. Ustawiona pionowo (d ≈ Z) stoi na końcu: zero jest przy samym końcu (bez napisu „0”) i nic nie wchodzi w stół.
+ linijka({o,d=SX,w=V(0,-1,0),L=0.3,W=0.03,h=0.002,przezroczysta=false,kolor}={}){const n=nrm(cross(w,d)),pion=Math.abs(d.z)>0.9,start=pion?0:-0.006,end=L+0.006,tm={m0:-start,m1:end-L,no0:pion};
   const c=add(o,add(mul(d,(start+end)/2),add(mul(w,W/2),mul(n,h/2))));const col=kolor||(przezroczysta?"rgba(235,240,236,.42)":"#e9e7df");
-  if(przezroczysta){tapeNow(add(o,mul(n,h)),d,w,L,W,{color:"rgba(250,250,244,.72)",labelUp:Math.abs(d.z)>0.9?"d":undefined})}
-  else{box(c,mul(d,(end-start)/2),mul(w,W/2),mul(n,h/2),col,{amb:0.55});tapeNow(add(o,mul(n,h)),d,w,L,W,{color:"#f7f6f0"})}},
+  if(przezroczysta){tapeNow(add(o,mul(n,h)),d,w,L,W,{color:"rgba(250,250,244,.72)",labelUp:pion?"d":undefined,...tm})}
+  else{box(c,mul(d,(end-start)/2),mul(w,W/2),mul(n,h/2),col,{amb:0.55});tapeNow(add(o,mul(n,h)),d,w,L,W,{color:"#f7f6f0",...tm})}},
  // Taśma miernicza / krawiecka (miękka, cienka). Parametry jak w linijce.
  miarka({o,d=SX,w=SY,L=1.5,W=0.016}={}){tapeNow(o,d,w,L,W)},
  // Tekturowy karton. c: środek podstawy (na stole), hx/hy/hz: połowy wymiarów; taśma pakowa na górze i zjazdy na ściany.

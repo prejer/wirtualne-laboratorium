@@ -5,7 +5,9 @@
 (()=>{const{V,add,sub,mul,dot,len,nrm,Z}=LAB;const S=LAB.sprzet;let P={},gauss=()=>0;
 const TB={x0:-0.55,x1:0.55,y0:-0.38,y1:0.38},DTR=1.55e-6,RCD=0.06,RS=460;
 const DIODY=[{n:"czerwona",kol:"#e3261c",lp:"lpR",sg:9,ug:"dugR",rs:22},{n:"zielona",kol:"#2fbf4a",lp:"lpG",sg:13,ug:"dugG",rs:30},{n:"niebieska",kol:"#2d6bff",lp:"lpB",sg:11,ug:"dugB",rs:38}];
-const st={x:0.04,H:0.26,dioda:0,U:0,woltomierz:1,zak:3,odczyt:"",linX:0.0};let tD=0;
+const st={x:0.04,H:0.26,dioda:0,U:0,woltomierz:1,zak:3,odczyt:"",linX:0.006};let tD=0;
+// linijka pionowa nie może przejść przez ramię łapy statywu (x = 0, promień 4 mm): stoi po prawej (x ≥ 6 mm) albo po lewej stronie ramienia
+const LIN_P=0.006,LIN_L=-0.036;function linOK(v,ds){v=Math.max(-0.3,Math.min(0.3,v));if(v>LIN_L&&v<LIN_P)v=ds<0?LIN_L:LIN_P;return v}
 const LED=()=>V(0,0,st.H);const cdC=()=>V(st.x+0.04,0,0);const marker=()=>V(st.x,0,0.0013);
 // --- elektryka: U = I·(R + R_s) + U_j(I),  U_j = U_g + nV_T·ln(I/3 mA) (prawie stałe powyżej 3 mA) ---
 // krótkofalowa granica widma: tam, gdzie natężenie spada do 10 % szczytu; napięcie złącza zgodne z eU_g = hc/λ_g (z małym odchyleniem diody)
@@ -142,7 +144,7 @@ LAB.defineTask({id:"of56-2-led-cd",hasTimeScale:false,tour:TOURDEF,
   {id:"cd",label:"Płyta CD",hint:"przesuwaj wzdłuż znacznika",grab:()=>({p:add(cdC(),V(0.035,0.02,0.002)),r:0.02,axis:V(1,0,0),onMove:ds=>{st.x=Math.max(-0.3,Math.min(0.3,st.x+ds))}})},
   {id:"led",label:"Wysokość diody",hint:"przesuń łapę statywu",grab:()=>({p:V(0,0.17,st.H+0.03),r:0.015,axis:Z,onMove:ds=>{st.H=Math.max(0.12,Math.min(0.40,st.H+ds))}})},
   {id:"kU",label:"Pokrętło U",hint:"w prawo — więcej woltów",grab:()=>({p:S.pokretlaZasilacza(V(-0.36,0.18,0)).U,r:0.014,axis:V(1,0,0),onMove:ds=>{st.U=Math.max(0,Math.min(12,st.U+ds*20))}})},
-  {id:"ruler",label:"Linijka pionowa",hint:"do pomiaru H",dock:false,grab:()=>({p:V(st.linX+0.015,0.07,0.15),r:0.015,axis:V(1,0,0),onMove:ds=>{st.linX=Math.max(-0.3,Math.min(0.3,st.linX+ds))}})}],
+  {id:"ruler",label:"Linijka pionowa",hint:"do pomiaru H",dock:false,grab:()=>({p:V(st.linX+0.015,0.07,0.15),r:0.015,axis:V(1,0,0),onMove:ds=>{st.linX=linOK(st.linX+ds,ds)}})}],
  actions:[
   {icon:"pencil",label:()=>"Dioda: "+DIODY[st.dioda].n,tip:"Wymień diodę w łapie statywu",run:()=>{st.dioda=(st.dioda+1)%3}},
   {icon:"thread",label:()=>"Woltomierz: "+["odłączony","na diodzie","na oporniku"][st.woltomierz],tip:"Przełóż przewody woltomierza",run:()=>{st.woltomierz=(st.woltomierz+1)%3;st.odczyt=reading()}},
@@ -155,5 +157,5 @@ LAB.defineTask({id:"of56-2-led-cd",hasTimeScale:false,tour:TOURDEF,
  init(env){P=env.P;gauss=env.gauss||gauss;window.OF56_TEST={st,P:()=>P,diode,glow,LED,marker,DTR,TR:()=>TR,recLam,xEdge}},
  update(dt){simT+=dt;const e=diode();if(e.I>0.03){st.U=Math.min(st.U,4);LAB.flash&&LAB.flash("Za duży prąd — dioda by się przepaliła! Zmniejsz napięcie.")}tD+=dt;if(tD>0.4){tD=0;st.odczyt=reading()}},
  status(){const e=diode();return e.I>0.0105?"prąd powyżej 10 mA — uważaj na diodę":""},
- getState:()=>({...st}),setState(o){Object.assign(st,o)}});
+ getState:()=>({...st}),setState(o){Object.assign(st,o);st.linX=linOK(st.linX,0)}});
 })();
