@@ -2,7 +2,7 @@
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.50";
+const VERSION="0.51";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -27,7 +27,7 @@ function shellDOM(){const st=$("stage");st.insertAdjacentHTML("beforeend",`
   <span id="modes" class="seg" title="Pomiar: jak w laboratorium · Nauka: siły, kąty i odległości na żywo"><button class="pill on" data-m="pomiar">Pomiar</button><button class="pill" data-m="nauka">Nauka</button></span>
   ${T.hasTimeScale!==false?'<button class="pill" id="bSpeed" title="Tempo symulacji: ×1 → ×½ → ×¼ (zwolnione tempo ułatwia obserwację)">×1</button>':""}
   <button class="pill ico" id="bNew" title="Wylosuj nowy zestaw parametrów (nowa próba pomiarowa)" aria-label="Wylosuj nowy zestaw parametrów (nowa próba pomiarowa)">${'<svg viewBox="0 0 24 24">'+ICONS.dice+'</svg>'}</button>
-  <button class="pill tourb" id="bTour" title="Przewodnik 3D: kamera przeprowadzi przez doświadczenie krok po kroku" hidden>▶ Przewodnik 3D</button><button class="pill" id="bHelp" title="Pomoc: sterowanie i przyciski">?</button><button class="pill" id="bTask">Zadanie</button></div>
+  <button class="pill hintb" id="bHints" title="Wskazówki do zadania — odkrywane po kolei" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Wskazówki</button><button class="pill tourb" id="bTour" title="Przewodnik 3D: kamera przeprowadzi przez doświadczenie krok po kroku" hidden>▶ Przewodnik 3D</button><button class="pill" id="bHelp" title="Pomoc: sterowanie i przyciski">?</button><button class="pill" id="bTask">Zadanie</button></div>
  <div id="help" role="dialog" aria-label="Sterowanie i skróty"><div class="hh"><b>Sterowanie</b><button class="hx" id="helpX" aria-label="Zamknij">×</button></div>
   <h4>Kamera</h4><dl>
    <dt>Obrót widoku</dt><dd><kbd>LPM</kbd>+ przeciągnij <i>lub</i> <kbd>Strzałki</kbd></dd>
@@ -42,6 +42,7 @@ function shellDOM(){const st=$("stage");st.insertAdjacentHTML("beforeend",`
   <h4>Narzędzia</h4><dl>
    <dt>Nowa próba, nowe parametry</dt><dd><span class="hk" aria-label="kostka"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS.dice}</svg></span></dd>
    ${T.hasTimeScale!==false?'<dt>Tempo symulacji</dt><dd><span class="hk">×1</span><i>→</i><span class="hk">×½</span><i>→</i><span class="hk">×¼</span></dd>':""}
+   ${(T.hints||[]).length?'<dt>Wskazówki do zadania</dt><dd><span class="hk">Wskazówki</span></dd>':""}
    ${T.tour?'<dt>Instruktaż krok po kroku</dt><dd><span class="hk">▶ Przewodnik 3D</span></dd>':""}</dl>
   <div class="hq"><span>Jakość 3D</span><span class="seg2" role="group" aria-label="Jakość 3D"><button data-q="full">Wysoka</button><button data-q="low">Wydajna</button></span></div></div>
  <div id="toast" role="status" aria-live="polite"></div>
@@ -124,7 +125,6 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
    (Z.pomiar&&Z.pomiar.length?`<aside class="tzu"><b>Wskazówka pomiarowa</b>${ul(Z.pomiar,"")}</aside>`:"")+
    (Z.sym?`<p class="tzsym"><b>W symulatorze:</b> ${Z.sym}</p>`:"")
   :`<div class="tzold">${T.taskHtml||""}</div>`)+
-  (hintsH?`<section class="tzh2"><h3>Wskazówki</h3><p class="tzhn">Odkrywaj po kolei, dopiero gdy utkniesz.</p>${hintsH}</section>`:"")+
   `<div class="tzf"><button class="btn sp" id="taskX">Przejdź do układu</button></div>`);
  let pendToast=null;try{pendToast=sessionStorage.getItem("lab-toast");sessionStorage.removeItem("lab-toast")}catch(e){}   // komunikat po losowaniu pokazujemy, gdy uczeń wejdzie do układu
  const enter=(tour,quiet)=>{ov.classList.remove("on");if(pendToast){const m=pendToast;pendToast=null;setTimeout(()=>toast(m,2500),250)}if(!tour&&!quiet)try{if(!localStorage.getItem("lab-help-seen"))$("help").classList.add("on")}catch(e){}T.start&&T.start(!!saved);if(tour)tourOpen()};
@@ -135,6 +135,12 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
  $("bNew").onclick=()=>askConfirm({title:"Wylosować nowy zestaw parametrów?",text:"Ukryte parametry układu (np. stałe fizyczne lub tarcie) zostaną wylosowane na nowo, układ wróci do stanu początkowego, a dotychczasowe pomiary z bieżącej próby zostaną wyczyszczone.",ok:"Losuj nowy zestaw"}).then(y=>{if(y)newSet(true)});
  if(pendToast)setTimeout(()=>enter(false,true),0);   // po losowaniu wracamy prosto do układu (bez okna powitalnego) i pokazujemy komunikat
 
+ // osobne okno wskazówek (przycisk na górnym pasku) — nie miesza się z treścią zadania; wskazówki zwinięte, odkrywane po kolei
+ if(hintsH){document.body.insertAdjacentHTML("beforeend",'<div class="ov" id="hintOv" role="dialog" aria-modal="true" aria-label="Wskazówki"><div class="box" id="hintBox"></div></div>');
+  setMath($("hintBox"),`<div class="tzh"><div><div class="kick">${T.meta.title}</div><h2>Wskazówki</h2></div><button class="tzx" id="hintXx" aria-label="Zamknij">×</button></div><section class="tzh2"><p class="tzhn">Najpierw spróbuj sam. Odkrywaj wskazówki po kolei, dopiero gdy utkniesz.</p>${hintsH}</section><div class="tzf"><button class="btn sp" id="hintX">Wracam do pomiarów</button></div>`);
+  const hOpen=()=>{$("hintBox").querySelectorAll("details[open]").forEach(d=>d.open=false);$("hintOv").classList.add("on");$("hintBox").scrollTop=0},hClose=()=>$("hintOv").classList.remove("on");
+  $("bHints").hidden=false;$("bHints").onclick=hOpen;$("hintX").onclick=hClose;$("hintXx").onclick=hClose;$("hintOv").addEventListener("click",e=>{if(e.target===$("hintOv"))hClose()});
+  addEventListener("keydown",e=>{if(e.key==="Escape"&&$("hintOv").classList.contains("on")){hClose();e.stopImmediatePropagation()}},true)}
  const taskOpen=()=>{$("taskBox").querySelectorAll("details[open]").forEach(d=>d.open=false);$("taskOv").classList.add("on");$("taskBox").scrollTop=0},taskClose=()=>$("taskOv").classList.remove("on");
  $("bTask").onclick=taskOpen;$("taskX").onclick=taskClose;$("taskXx").onclick=taskClose;addEventListener("keydown",e=>{if(e.key==="Escape"&&$("taskOv").classList.contains("on")){taskClose();e.stopImmediatePropagation()}},true);$("taskOv").addEventListener("click",e=>{if(e.target===$("taskOv"))$("taskOv").classList.remove("on")});
  // górny pasek
