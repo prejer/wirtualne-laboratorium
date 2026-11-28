@@ -56,7 +56,7 @@ LAB.defineTask({id:"of71-2-rc",hasTimeScale:true,
   {icon:"slow",label:()=>st.run?"Stoper: stop":"Stoper: start",tip:"Start / stop stopera",run:()=>{st.run=!st.run}},
   {icon:"wipe",label:"Stoper: zeruj",tip:"Wyzeruj stoper",run:()=>{st.t=0}}],
  learn(D,c,viz){viz.panel(c,[["U na C₁",LAB.fmt(st.U1,4)+" V"],["U na C₂",LAB.fmt(st.U2,4)+" V"],["miernik pokazuje",meterV()==null?"—":LAB.fmt(meterV()*1000,1)+" mV"],
-  ["τ₁ = (R+R_w)C₁",LAB.fmt((P.R+RW)*P.C1,1)+" s"],["τ₂ = (R+R_w)C₂",LAB.fmt((P.R+RW)*P.C2,1)+" s"],["R, C₁, C₂ (ukryte)",LAB.fmt(P.R/1e6,2)+" MΩ, "+LAB.fmt(P.C1*1e6,2)+", "+LAB.fmt(P.C2*1e6,2)+" µF"]]);
+  ["τ₁ = (R+R<sub>w</sub>)C₁",LAB.fmt((P.R+RW)*P.C1,1)+" s"],["τ₂ = (R+R<sub>w</sub>)C₂",LAB.fmt((P.R+RW)*P.C2,1)+" s"],["R, C₁, C₂ (ukryte)",LAB.fmt(P.R/1e6,2)+" MΩ, "+LAB.fmt(P.C1*1e6,2)+", "+LAB.fmt(P.C2*1e6,2)+" µF"]]);
   // schemat wnętrza nad skrzynką
   const o=add(BOX,V(0,0.0,0.07)),pts={1:add(o,V(-0.05,0,0)),X:add(o,V(0,0,0)),3:add(o,V(0.05,0,0)),2:add(o,V(0,0,-0.03))};
   viz.line(c,D,pts[1],pts.X,"#8e44ad");viz.line(c,D,pts.X,pts[3],"#8e44ad");viz.line(c,D,pts.X,pts[2],"#2471a3");

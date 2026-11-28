@@ -112,8 +112,8 @@ LAB.defineTask({id:"of75-2-tarcie",hasTimeScale:true,
   if(Math.abs(np.x)>0.003)viz.dim(c,D,V(0,np.y+0.03,np.z),V(np.x,np.y+0.03,np.z),"x","#333");
   const lim=rib.muNow*N;
   viz.panel(c,[["y (odchylenie przez rurkę)",fmt(Math.abs(np.y-A.y)*100,1)+" cm"],["x (wychylenie wzdłuż rurki)",fmt(np.x*100,1)+" cm"],["kąt owinięcia α",fmt(g.alpha*180/Math.PI,1)+"°"],
-   ["nacisk N",fmt(N*1000,0)+" mN"],["siła zwrotna wzdłuż rurki",fmt(Math.abs(Q)*1000,1)+" mN","#dc2626"],["max tarcie statyczne f_s·N",fmt(lim*1000,1)+" mN"],
-   ["f_s, f_k (w tym miejscu)",fmt(MUS*muFactor(rib.s),3)+", "+fmt(MUK*muFactor(rib.s),3)],["stan",rib.held?"trzymasz":rib.stuck?"spoczynek":"ruch"]])},
+   ["nacisk N",fmt(N*1000,0)+" mN"],["siła zwrotna wzdłuż rurki",fmt(Math.abs(Q)*1000,1)+" mN","#dc2626"],["max tarcie statyczne f<sub>s</sub>·N",fmt(lim*1000,1)+" mN"],
+   ["f<sub>s</sub>, f<sub>k</sub> (w tym miejscu)",fmt(MUS*muFactor(rib.s),3)+", "+fmt(MUK*muFactor(rib.s),3)],["stan",rib.held?"trzymasz":rib.stuck?"spoczynek":"ruch"]])},
 });
 window.OF75_TEST={st,get rib(){return rib},geom,seq,step,muFactor,autoLen,get MUS(){return MUS},get MUK(){return MUK},setDirty:v=>{dirty=v},release};
 })();

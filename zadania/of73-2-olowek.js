@@ -112,8 +112,8 @@ LAB.defineTask({id:"of73-2-olowek",hasTimeScale:true,
   viz.arc(c,D,P,Z,V(-1,0,0),k.beta,0.035,"β","#7c3aed");
   viz.dim(c,D,V(0,0,P.z+0.012),V(P.x,0,P.z+0.012),"x_P","#333");viz.dim(c,D,V(P.x,0,0),V(P.x,0,P.z),"y_P","#333");
   const fs=fsAt(st.Xt);
-  viz.panel(c,[["α (ołówek–kartka)",fmt(k.alpha*180/Math.PI,1)+"°"],["β (nić–pion)",fmt(k.beta*180/Math.PI,1)+"°"],["x_P, y_P",fmt(P.x*100,1)+" cm, "+fmt(P.z*100,1)+" cm"],
-   ["N, R, T  (× mg)",fmt(k.N,2)+", "+fmt(R,2)+", "+fmt(Math.abs(T),3)],["T/R potrzebne",fmt(Math.abs(k.ratio),3),"#dc2626"],["f_s w tym miejscu kartki",fmt(fs,3)],["stan",slide?"poślizg (f_k = "+fmt(FK*fs,3)+")":st.held?"trzymany ręką":"spoczynek"]])},
+  viz.panel(c,[["α (ołówek–kartka)",fmt(k.alpha*180/Math.PI,1)+"°"],["β (nić–pion)",fmt(k.beta*180/Math.PI,1)+"°"],["x<sub>P</sub>, y<sub>P</sub>",fmt(P.x*100,1)+" cm, "+fmt(P.z*100,1)+" cm"],
+   ["N, R, T  (× mg)",fmt(k.N,2)+", "+fmt(R,2)+", "+fmt(Math.abs(T),3)],["T/R potrzebne",fmt(Math.abs(k.ratio),3),"#dc2626"],["f<sub>s</sub> w tym miejscu kartki",fmt(fs,3)],["stan",slide?"poślizg (f_k = "+fmt(FK*fs,3)+")":st.held?"trzymany ręką":"spoczynek"]])},
  init(env){gauss=env.gauss;PR=env.P;syncParams();newTrial()},
  getState:()=>({...st,trail,dots}),
  setState(o){if(Array.isArray(o.trail))trail=o.trail;if(Array.isArray(o.dots))dots=o.dots;const{trail:_t,dots:_d,__params:_p,...rest}=o;Object.assign(st,rest);st.laid=false;slide=null;syncParams();if(!cfg(st.Xt))newTrial()},

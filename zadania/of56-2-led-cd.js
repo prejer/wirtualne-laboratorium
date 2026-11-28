@@ -159,8 +159,8 @@ LAB.defineTask({id:"of56-2-led-cd",hasTimeScale:false,tour:TOURDEF,
   {icon:"thread",label:()=>"Woltomierz: "+["odłączony","na diodzie","na oporniku"][st.woltomierz],tip:"Przełóż przewody woltomierza",run:()=>{st.woltomierz=(st.woltomierz+1)%3;st.odczyt=reading()}},
   {icon:"slide",label:()=>"Zakres: "+["OFF","200 mV","2 V","20 V"][st.zak],tip:"Pokrętło multimetru",run:()=>{st.zak=(st.zak+1)%4;st.odczyt=reading()}}],
  learn(D,c,viz){const e=diode(),L=LED(),m=marker(),x=Math.abs(m.x),sa=x/Math.hypot(x,st.H),d=DIODY[st.dioda];
-  viz.panel(c,[["I diody",LAB.fmt(e.I*1000,2)+" mA"],["U diody",LAB.fmt(e.UD,3)+" V"],["x, H",LAB.fmt(x*100,1)+" cm, "+LAB.fmt(st.H*100,1)+" cm"],["λ = d·sinα w znaczniku",LAB.fmt(DTR*sa*1e9,0)+" nm"],
-   ["szczyt widma (ukryte)",LAB.fmt(P[d.lp],0)+" nm"],["U_g złącza (ukryte)",LAB.fmt(ugOf(st.dioda),2)+" V"]]);
+  viz.panel(c,[["I diody",LAB.fmt(e.I*1000,2)+" mA"],["U diody",LAB.fmt(e.UD,3)+" V"],["x, H",LAB.fmt(x*100,1)+" cm, "+LAB.fmt(st.H*100,1)+" cm"],["d·sinα (w znaczniku)",LAB.fmt(DTR*sa*1e9,0)+" nm"],
+   ["szczyt widma (ukryte)",LAB.fmt(P[d.lp],0)+" nm"],["U<sub>g</sub> złącza (ukryte)",LAB.fmt(ugOf(st.dioda),2)+" V"]]);
   viz.line(c,D,L,m,"rgba(230,160,40,.9)");const E=D.camPos;viz.line(c,D,m,add(m,mul(nrm(sub(E,m)),0.08)),"rgba(30,90,168,.9)");
   viz.dim(c,D,V(0,-0.03,0),V(m.x,-0.03,0),"x = "+LAB.fmt(x*100,1)+" cm","#555");viz.dim(c,D,V(-0.03,0,0),V(-0.03,0,st.H),"H","#555")},
  init(env){P=env.P;gauss=env.gauss||gauss;window.OF56_TEST={st,P:()=>P,diode,glow,LED,marker,DTR,TR:()=>TR,recLam,xEdge}},

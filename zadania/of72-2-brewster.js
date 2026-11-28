@@ -61,7 +61,7 @@ LAB.defineTask({id:"of72-2-brewster",hasTimeScale:false,
   {icon:"slide",label:"Polaryzator poziomo",tip:"Ustaw dłuższą krawędź poziomo",run:()=>{st.psi=0}}],
  learn(D,c,viz){const g=glint(D.camPos),L=LEDp(),d=DIODY[st.dioda],nB=P[d.nk],aB=Math.atan(nB);
   viz.panel(c,[["tg α = x/y",LAB.fmt(st.x/st.y,3)],["α",LAB.fmt(Math.atan2(st.x,st.y)*180/Math.PI,1)+"°"],["kąt Brewstera (ukryte)",LAB.fmt(aB*180/Math.PI,1)+"°  (n = "+LAB.fmt(nB,2)+")"],
-   ["R_s, R_p",g?LAB.fmt(g.F.Rs,3)+", "+LAB.fmt(g.F.Rp,4):"—"],["oś polaryzatora od krawędzi (ukryte)",LAB.fmt(P.beta,1)+"°"],["odblask widoczny",g?(g.through?"przez polaryzator":"bez polaryzatora"):"nie"]]);
+   ["R<sub>s</sub>, R<sub>p</sub>",g?LAB.fmt(g.F.Rs,3)+", "+LAB.fmt(g.F.Rp,4):"—"],["oś polaryzatora od krawędzi (ukryte)",LAB.fmt(P.beta,1)+"°"],["odblask widoczny",g?(g.through?"przez polaryzator":"bez polaryzatora"):"nie"]]);
   const R=add(C0,mul(eyeDir(),0.11));viz.line(c,D,L,C0,"rgba(230,120,40,.9)");viz.line(c,D,C0,R,"rgba(230,120,40,.9)");viz.line(c,D,C0,add(C0,V(0,-0.06,0)),"#777",true);
   if(g){const s=0.012*Math.sqrt(g.F.Rs),p=0.012*Math.sqrt(g.F.Rp)*4,m=add(C0,mul(eyeDir(),0.06)),h=nrm(cross(Z,eyeDir()));viz.arrow(c,D,m,V(0,0,s),"#8e44ad","E_s");viz.arrow(c,D,m,mul(h,p),"#16a085","E_p ×4")}
   viz.dim(c,D,V(-st.x,-0.002,0),V(0,-0.002,0),"x","#555");viz.dim(c,D,V(-st.x,-st.y,0),V(-st.x,0,0),"y","#555")},

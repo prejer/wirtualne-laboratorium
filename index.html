@@ -426,7 +426,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 #views .pill.main{font-weight:600}#views .pill.main:not(:only-child){margin-right:5px;position:relative}#views .pill.main:not(:only-child)::after{content:"";position:absolute;right:-4px;top:7px;bottom:7px;width:1px;background:#d5dbe1}
 #views:empty{display:none}
 @media (max-width:760px){#tour{top:auto;height:52%}#stage.touring{margin-right:0}}
-#learn .lh{font:700 11px system-ui;letter-spacing:.04em;text-transform:uppercase;color:#7c3aed;margin:2px 0 6px}
+#learn .lh{font:600 11px "Archivo",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#1f3d63;margin:2px 0 6px}#learn .lr sub{font-size:.75em;line-height:0}
 #learn .lr{display:flex;justify-content:space-between;gap:14px;padding:2.5px 0;border-top:1px solid rgba(0,0,0,.05)}#learn .lr span{color:#555}#learn .lr b{font-variant-numeric:tabular-nums}
 .pill.ico{padding:0 9px;display:inline-flex;align-items:center}.pill.ico svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7}
 #ver{position:absolute;right:10px;bottom:6px;font:11px system-ui;color:rgba(27,33,48,.38);z-index:4;cursor:pointer;padding:4px}
@@ -460,7 +460,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.49";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.49";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.50";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.50";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");
