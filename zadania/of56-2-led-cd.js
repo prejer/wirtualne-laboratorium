@@ -153,7 +153,7 @@ LAB.defineTask({id:"of56-2-led-cd",hasTimeScale:false,tour:TOURDEF,
   {id:"cd",label:"Płyta CD",hint:"przesuwaj wzdłuż znacznika",grab:()=>({p:add(cdC(),V(0.035,0.02,0.002)),r:0.02,axis:V(1,0,0),onMove:ds=>{st.x=Math.max(-0.3,Math.min(0.3,st.x+ds))}})},
   {id:"led",label:"Wysokość diody",hint:"przesuń łapę statywu",grab:()=>({p:V(0,0.17,st.H+0.03),r:0.015,axis:Z,onMove:ds=>{st.H=Math.max(0.12,Math.min(0.40,st.H+ds))}})},
   {id:"kU",label:"Pokrętło U",hint:"w prawo — więcej woltów",grab:()=>({p:S.pokretlaZasilacza(V(-0.36,0.18,0)).U,r:0.014,axis:V(1,0,0),onMove:ds=>{st.U=Math.max(0,Math.min(12,st.U+ds*20))}})},
-  {id:"ruler",label:"Linijka",hint:"postawiona pionowo — do pomiaru H",dock:false,grab:()=>({p:V(st.linX+0.015,0.07,0.15),r:0.015,axis:V(1,0,0),onMove:ds=>{st.linX=linOK(st.linX+ds,ds)}})}],
+  {id:"ruler",label:"Linijka",hint:"postawiona pionowo — do pomiaru H",grab:()=>({p:V(st.linX+0.015,0.07,0.15),r:0.015,axis:V(1,0,0),onMove:ds=>{st.linX=linOK(st.linX+ds,ds)}})}],
  actions:[
   {icon:"pencil",label:()=>"Dioda: "+DIODY[st.dioda].n,tip:"Wymień diodę w łapie statywu",run:()=>{st.dioda=(st.dioda+1)%3}},
   {icon:"thread",label:()=>"Woltomierz: "+["odłączony","na diodzie","na oporniku"][st.woltomierz],tip:"Przełóż przewody woltomierza",run:()=>{st.woltomierz=(st.woltomierz+1)%3;st.odczyt=reading()}},
