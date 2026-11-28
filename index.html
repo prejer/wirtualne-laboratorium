@@ -305,12 +305,13 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 #dock{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;display:flex;align-items:stretch;z-index:3;padding:6px;border-radius:20px;background:rgba(255,253,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 34px rgba(20,25,40,.22),0 0 0 1px rgba(0,0,0,.06);max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
 #dock::-webkit-scrollbar{display:none}
 .dsec{display:flex;gap:2px;flex:0 0 auto}#dock{justify-content:flex-start}.dsplit{flex:0 0 1px;margin:8px 10px;background:rgba(0,0,0,.16)}
-#dockMove{padding:0 2px;border-radius:15px;background:rgba(30,90,168,.06)}
-.tool{flex:0 0 auto;width:84px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:9px 4px 8px;border:1.5px solid transparent;border-radius:14px;background:transparent;color:#1b2130;font:600 11.5px/1.18 system-ui,sans-serif;text-align:center;cursor:pointer;transition:background .15s,transform .1s,border-color .15s}
-.tool svg{width:26px;height:26px;stroke:#1b2130;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
-.tool:hover{background:rgba(30,90,168,.09)}.tool:hover svg{transform:translateY(-2px)}.tool:active{transform:scale(.94)}
-.tool.mv svg{stroke:#1e5aa8}
-.tool.mv.active{background:#1e5aa8;color:#fff;border-color:#0f3d7a;box-shadow:0 0 0 3px rgba(30,90,168,.22)}.tool.mv.active svg{stroke:#fff}
+#dockMove{padding:0 2px;border-radius:13px;background:rgba(31,61,99,.05)}
+.tool{flex:0 0 auto;width:84px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:10px 4px 8px;border:1px solid transparent;border-radius:12px;background:transparent;color:#1b2130;font:600 11.5px/1.18 system-ui,sans-serif;text-align:center;cursor:pointer;transition:background .15s,transform .1s,border-color .15s}
+.tool svg{flex:none;width:18px;height:18px;stroke:#1b2130;fill:none;stroke-width:1.75px;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.tool:hover{background:rgba(31,61,99,.08)}.tool:active{transform:scale(.94)}
+.tool.mv svg{stroke:#1f3d63}
+.tool.mv.active{background:#1f3d63;color:#fff;border-color:#1f3d63;box-shadow:0 0 0 3px rgba(31,61,99,.18)}.tool.mv.active svg{stroke:#fff}
+.tool:focus-visible{outline:2px solid #1e5aa8;outline-offset:1px}
 .tool.pulse{animation:pulse .5s}@keyframes pulse{0%{background:rgba(30,90,168,.25)}100%{background:transparent}}
 /* --- panel Nauki (tylko w trybie Nauka) --- */
 #learn{position:absolute;left:12px;top:58px;z-index:3;min-width:250px;max-width:min(340px,calc(100% - 24px));background:rgba(255,255,255,.95);border-radius:12px;box-shadow:0 8px 28px rgba(20,25,40,.16),0 0 0 1px rgba(0,0,0,.06);padding:8px 12px 10px;font-size:13px;opacity:0;transform:translateX(-14px);pointer-events:none;transition:opacity .28s,transform .28s;visibility:hidden}
@@ -411,7 +412,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.39";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.39";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.40";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.40";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");
