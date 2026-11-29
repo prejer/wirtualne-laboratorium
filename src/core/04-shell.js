@@ -2,7 +2,7 @@
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.87";
+const VERSION="0.88";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -152,7 +152,7 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
   $("bHints").hidden=false;$("bHints").onclick=hOpen;$("hintX").onclick=hClose;$("hintXx").onclick=hClose;$("hintOv").addEventListener("click",e=>{if(e.target===$("hintOv"))hClose()});
   addEventListener("keydown",e=>{if(e.key==="Escape"&&$("hintOv").classList.contains("on")){hClose();e.stopImmediatePropagation()}},true)}
  const taskOpen=()=>{$("taskBox").querySelectorAll("details[open]").forEach(d=>d.open=false);$("taskOv").classList.add("on");$("taskBox").scrollTop=0},taskClose=()=>$("taskOv").classList.remove("on");
- $("bTask").onclick=taskOpen;$("taskX").onclick=()=>{taskClose();if($("startOv").classList.contains("on"))enter(false)};   // „Przejdź do układu” otwarte z okna powitalnego: wchodzimy od razu do symulatora$("taskXx").onclick=taskClose;addEventListener("keydown",e=>{if(e.key==="Escape"&&$("taskOv").classList.contains("on")){taskClose();e.stopImmediatePropagation()}},true);$("taskOv").addEventListener("click",e=>{if(e.target===$("taskOv"))$("taskOv").classList.remove("on")});
+ $("bTask").onclick=taskOpen;$("taskX").onclick=()=>{taskClose();if($("startOv").classList.contains("on"))enter(false)};/* „Przejdź do układu” z okna powitalnego: od razu do symulatora */$("taskXx").onclick=taskClose;addEventListener("keydown",e=>{if(e.key==="Escape"&&$("taskOv").classList.contains("on")){taskClose();e.stopImmediatePropagation()}},true);$("taskOv").addEventListener("click",e=>{if(e.target===$("taskOv"))$("taskOv").classList.remove("on")});
  // górny pasek
  // skróty widoków: pierwszy to zawsze cały układ, kolejne to kluczowe miejsca pomiaru (tip — opis w dymku)
  const vb=$("views");vb.innerHTML=T.views.map((v,i)=>`<button class="pill${i===0?" main":""}" data-v="${i}"${v.tip?` title="${esc(v.tip)}"`:""}>${v.label}</button>`).join("");

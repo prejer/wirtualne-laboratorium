@@ -29,13 +29,10 @@ function ballPos(){return B?(B.ph==="ramp"?ballOnBoard(B.s):B.p):ballOnBoard(st.
 function draw(D){const G=geo();
  S.karton({c:V((BX0+BX1)/2,0,0),hx:(BX1-BX0)/2,hy:BY,hz:HB/2});
  // podkładka z plasteliny pod górnym końcem deski
- const sp=V(-SUP,0,HB);D.cyl(sp,add(sp,V(0,0,Math.max(0.002,st.dz-0.0005))),0.014,"#3f8f4f",{n:16,r1:0.011,amb:0.5,spec:0.15});
+ const sp=V(-SUP,0,HB);D.cyl(sp,add(sp,V(0,0,Math.max(0.002,st.dz+0.0015))),0.014,"#3f8f4f",{n:16,r1:0.011,amb:0.5,spec:0.15});
  // deska z gumą
  const c0=add(G.endB,mul(G.u,LB/2)),c=add(c0,mul(G.n,TH/2));D.box(c,mul(G.u,LB/2),V(0,BW/2,0),mul(G.n,TH/2),"#c9a06a",{amb:0.55,cols:["#b58c58","#b58c58","#c9a06a","#c9a06a","#c9a06a","#a8834f"]});
  const rc=add(c0,mul(G.n,TH+RUB/2));D.box(rc,mul(G.u,LB/2),V(0,BW/2-0.003,0),mul(G.n,RUB/2),"#2b2d31",{amb:0.45,spec:0.1});
- // pasek papieru milimetrowego przyklejony wzdłuż boku deski (od jej końca)
- const t0=add(G.topEnd,V(0,-BW/2+0.0005,0)),a=add(t0,mul(G.n,-0.0001)),pts=[add(a,V(0,0,0)),add(a,mul(G.u,0.42)),add(add(a,mul(G.u,0.42)),mul(G.n,-0.012)),add(a,mul(G.n,-0.012))];
- S.papierMmNa(pts.map(p=>add(p,V(0,-0.0002,0))),0.42,0.012,2);
  // papier milimetrowy z kalką na stole
  const px=st.papX;S.papierMm({x0:px,x1:px+0.21,y0:-0.07,y1:0.07});
  for(const m of st.marks)if(!st.kalka)D.stripNow(V(m.x-0.0007,m.y,0),V(m.x+0.0007,m.y,0),0.0016,"rgba(25,25,60,.85)",3);
@@ -77,7 +74,7 @@ function showHD(D,c,viz){const G=geo(),m=st.marks[st.marks.length-1],e=V(G.topEn
 const TOURDEF={exit(){},
  snap:()=>({st:{...st,marks:st.marks.slice()},TR:{ph:TR.ph,rows:TR.rows.slice(),cur:TR.cur,rr:TR.rr}}),restore(o){Object.assign(st,o.st);Object.assign(TR,o.TR);B=null;TR.seq=null},
  table:{cols:()=>["$\\operatorname{tg}\\alpha$","$d$ [mm]","$v^2$ [m²/s²]","$y$"],rows:()=>TR.rows.map(q=>[F(q.tg,4),F(q.d,1),F(q.v2,3),F(q.y,4)])},
- plot:()=>{const P2=TR.rows.map(q=>[q.tg,q.y]);return{pts:P2,fit:fit(P2),xl:"tg α",yl:"y = v²/(2gl cos α)"}},
+ plot:()=>{const P2=TR.rows.map(q=>[q.tg,q.y]);return{pts:P2,fit:fit(P2),xl:"tg α",yl:"y"}},
  steps:[
  {title:"Układ pomiarowy",cam:camAll,enter(){TR.ph="wstep";TR.rows=[];TR.cur=null;TR.rr=null;B=null;st.ball="rest";st.s=0.33;st.dz=0.024;st.marks=[];st.kalka=true;st.papX=Math.max(0,(landX()||0.1)-0.1)},
   pokaz(D,c,viz){const G=geo();viz.ring(c,D,add(G.piv,mul(G.u,0.2)),"deska z gumą","#1f3d63",14);viz.ring(c,D,V(-SUP,0,HB+st.dz/2),"plastelina","#1f3d63",10);viz.ring(c,D,V(-0.2,-BY,HB/2),"pudło","#1f3d63",14);viz.ring(c,D,V(st.papX+0.1,0,0),"papier z kalką","#1f3d63",14)},
