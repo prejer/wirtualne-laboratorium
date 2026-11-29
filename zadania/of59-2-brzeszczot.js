@@ -44,13 +44,13 @@ function draw(D){const M=mech(),hh=Math.max(P.h/2,0.00035),top=2*hh;
  D.cyl(V(BX-0.004,yc+0.012,cz),V(BX+0.004,yc+0.012,cz),0.0004,w,o);D.cyl(V(BX-0.004,yc-0.014,cz),V(BX-0.0025,yc-0.009,cz),0.0004,w,o);D.cyl(V(BX+0.004,yc-0.014,cz),V(BX+0.0025,yc-0.009,cz),0.0004,w,o);
  // pudło na podłodze z szablonem z papieru milimetrowego (płaszczyzna x = −0.035, za brzeszczotem)
  S.karton({c:V(-0.14,0.2,FLOOR),hx:0.105,hy:0.13,hz:(-0.09-FLOOR)/2});
- // kartka ma grubość (nieprzezroczysty arkusz) — nic nie prześwituje, gdy patrzy się na nią od tyłu
- const xs=-0.0345;D.box(V(xs-0.0004,0.2,-0.03),V(0.0004,0,0),V(0,0.12,0),V(0,0,0.075),"#fdfcf6",{amb:0.75,spec:0.05});S.papierMmNa([V(xs,0.08,0.045),V(xs,0.32,0.045),V(xs,0.32,-0.105),V(xs,0.08,-0.105)],0.24,0.15,2);
- {const X=V(1,0,0),Y=V(0,1,0);S.podpisyCm({o:V(xs,0.08-0.0012,-0.105+0.0035),d:Y,r:Y,u:Z,n:X,do:23,sh:0});S.podpisyCm({o:V(xs,0.08+0.0045,-0.105-0.0012),d:Z,r:Y,u:Z,n:X,do:14,sh:0})}
- S.tasma({c:V(xs+0.0003,0.11,-0.09),n:V(1,0,0),u:Z,dl:0.04,szer:0.02});S.tasma({c:V(xs+0.0003,0.29,-0.09),n:V(1,0,0),u:Z,dl:0.04,szer:0.02});
- // linijka na stole (do L)
-if(!st.ruler)S.linijka({o:V(0.062,-0.31,0),d:V(0,1,0),w:V(1,0,0),L:0.30});   // obok klocka, nie pod nim
- if(st.ruler)S.linijka({o:V(BX+BW/2+0.0015,YC,top+0.0004),d:V(0,1,0),w:V(1,0,0),L:0.30,W:0.03})}   // w pokazie: linijka przyłożona do brzeszczotu, zero przy krawędzi klocka
+ // szablon z papieru milimetrowego zgięty w L: stoi na pudle (stopka 1,5 cm leży na wierzchu pudła) — bez taśmy, której nie ma w zestawie
+ const xs=-0.0345,zb=-0.09,zt=0.045,pk={amb:0.75,spec:0.05};D.box(V(xs-0.0004,0.2,(zb+zt)/2),V(0.0004,0,0),V(0,0.12,0),V(0,0,(zt-zb)/2),"#fdfcf6",pk);D.box(V(xs-0.0075,0.2,zb+0.0004),V(0.0075,0,0),V(0,0.12,0),V(0,0,0.0004),"#fdfcf6",pk);
+ S.papierMmNa([V(xs,0.08,zt),V(xs,0.32,zt),V(xs,0.32,zb),V(xs,0.08,zb)],0.24,zt-zb,2);
+ {const X=V(1,0,0),Y=V(0,1,0);S.podpisyCm({o:V(xs,0.08-0.0012,zb+0.0035),d:Y,r:Y,u:Z,n:X,do:23,sh:0});S.podpisyCm({o:V(xs,0.08+0.0045,zb-0.0012),d:Z,r:Y,u:Z,n:X,do:13,sh:0})}
+ // pomiar L: pasek papieru milimetrowego przyłożony do brzeszczotu, zero przy krawędzi klocka (linijki nie ma w zestawie)
+ if(st.ruler){const o=V(BX+BW/2+0.0012,YC,top+0.0004),X=V(1,0,0),Y=V(0,1,0);S.papierMmNa([o,add(o,V(0,0.3,0)),add(o,V(0.014,0.3,0)),add(o,V(0.014,0,0))],0.3,0.014,2);
+  S.podpisyCm({o:add(o,V(0.0095,-0.0012,0)),d:Y,r:Y,u:mul(X,-1),n:Z,do:29,sh:0})}}
 // ---------- pokaz rozwiązania ----------
 const TR={rows:[],seq:null,t0:0};const F=(v,d)=>LAB.fmt(v,d);
 function pluck(){held=false;q=-0.04;qd=0;clip.air=false;tRel=simT;tAir=-1;lastDet=0}
@@ -64,7 +64,7 @@ const DL=[0.24,0.21,0.18,0.15,0.12];
 // znaczniki w scenie
 const topZ=()=>Math.max(P.h,0.0007);
 function showL(D,c,viz){const M=mech(),xo=BX+BW/2+0.004;viz.dim(c,D,V(xo,YC,topZ()+0.002),V(xo,YC+st.L,-M.sag(st.L)+topZ()+0.002),"L = "+F(st.L*100,1)+" cm","#c8372d");
- viz.ring(c,D,V(BX,YC,topZ()),"krawędź klocka — zero linijki","#1f3d63",10)}
+ viz.ring(c,D,V(BX,YC,topZ()),"krawędź klocka — zero paska","#1f3d63",10)}
 const clipP=()=>V(BX,YC+st.L-st.clipD,clip.z+topZ()+0.001);   // spinacz tam, gdzie naprawdę leży (z ugięciem i drganiem)
 // amplituda na papierze: pasmo „rozmycia” przy spinaczu ma szerokość 2a — zaznaczamy obie krawędzie
 function showA(D,c,viz){const M=mech(),x=st.L-st.clipD,y=YC+x,z0=-M.sag(x)+topZ(),A=aEnv*M.ph,xs=-0.033;
@@ -80,9 +80,9 @@ const TOURDEF={exit(){q=0;qd=0},
   pokaz(D,c,viz){viz.ring(c,D,V(0.012,-0.06,0.04),"klocek i ścisk","#1f3d63",16);viz.ring(c,D,clipP(),"spinacz","#1f3d63",10);viz.ring(c,D,V(-0.035,0.2,-0.03),"papier milimetrowy","#1f3d63",18)},
   text:`<p>Stalowy brzeszczot jest dociśnięty do krawędzi stołu drewnianym klockiem i ściskiem. Wystaje poza stół na długość <span class="fx">L</span> — ta część drga.</p><p>Na wolnym końcu leży spinacz biurowy. Za końcem stoi pudło z przyklejonym papierem milimetrowym: na jego tle odczytamy amplitudę drgań.</p>`},
  {title:"Długość części drgającej",cam:()=>({t:V(BX+0.02,YC+st.L*0.5,0.0),yaw:0.35,pitch:0.95,dist:0.5}),enter(){q=0;qd=0;st.ruler=false},pokaz(D,c,viz){if(st.ruler)showL(D,c,viz)},
-  ruch:{label:"Przyłóż linijkę",start(){st.ruler=true},tick:()=>true},
-  reka:"Długość zmieniasz, łapiąc brzeszczot przy ścisku i wsuwając go albo wysuwając. Linijkę przykładasz przełącznikiem „Linijka: przyłóż” — zerem do krawędzi klocka.",
-  text:()=>`<p>Przykładamy linijkę zerem do krawędzi klocka i odczytujemy, gdzie kończy się brzeszczot.</p>${st.ruler?`<span class="tres">L = ${F(st.L*100,1)} cm</span>`:""}<p>Hipoteza z zadania: <span class="fx">f = A·L<sup>γ</sup></span>. Żeby ją sprawdzić, potrzebujemy częstości dla kilku długości.</p>`},
+  ruch:{label:"Przyłóż pasek papieru",start(){st.ruler=true},tick:()=>true},
+  reka:"Długość zmieniasz, łapiąc brzeszczot przy ścisku i wsuwając go albo wysuwając. Pasek papieru milimetrowego przykładasz przełącznikiem „Pasek papieru: przyłóż” — zerem do krawędzi klocka.",
+  text:()=>`<p>W zestawie nie ma linijki — długość też mierzymy papierem milimetrowym. Pasek przykładamy zerem do krawędzi klocka i odczytujemy, gdzie kończy się brzeszczot.</p>${st.ruler?`<span class="tres">L = ${F(st.L*100,1)} cm</span>`:""}<p>Hipoteza z zadania: <span class="fx">f = A·L<sup>γ</sup></span>. Żeby ją sprawdzić, potrzebujemy częstości dla kilku długości.</p>`},
  {title:"Wzbudzamy drgania",cam:()=>camSide(0.45),nauka:true,enter(){st.ruler=false;q=0;qd=0},
   ruch:{label:"Odegnij i puść",start(){pluck()},tick:()=>simT-tRel>1.5},reka:"Złap koniec brzeszczotu, pociągnij go w dół o kilka centymetrów i puść.",
   pokaz(D,c,viz){viz.ring(c,D,clipP(),"spinacz","#1f3d63",10)},
@@ -107,7 +107,7 @@ const TOURDEF={exit(){q=0;qd=0},
 ]};
 LAB.defineTask({id:"of59-2-brzeszczot",hasTimeScale:true,tour:TOURDEF,
  meta:{kicker:"LIX OF · II etap · 2009/10",title:"Drgania brzeszczotu",desc:"Brzeszczot w ścisku przy krawędzi stołu, spinacz na końcu, papier milimetrowy. Sprawdź hipotezę f = A·L^γ."},
- task:{"sprzet": ["stalowy brzeszczot", "ścisk stolarski z klockiem", "papier milimetrowy (szablon za końcem brzeszczotu)", "spinacz biurowy", "linijka"], "zadania": [["", "Sprawdź hipotezę, że częstość drgań brzeszczotu zamocowanego jednym końcem zależy od długości $L$ jego drgającej części jak $f = A\\,L^{\\gamma}$, i wyznacz wykładnik $\\gamma$."]]},
+ task:{"sprzet": ["stalowy brzeszczot", "ścisk stolarski z klockiem", "papier milimetrowy", "spinacz biurowy"], "zadania": [["", "Sprawdź hipotezę, że częstość drgań brzeszczotu zamocowanego jednym końcem zależy od długości $L$ jego drgającej części jak $f = A\\,L^{\\gamma}$, i wyznacz wykładnik $\\gamma$."]]},
  hints:["Leżący spinacz odrywa się, gdy przyspieszenie brzeszczotu w dół przekracza $g$.", "Dla drgań harmonicznych $a_{\\max} = (2\\pi f)^2 a$, więc w chwili, gdy spinacz przestaje podskakiwać: $f = \\dfrac{1}{2\\pi}\\sqrt{g/a}$.", "Wykreśl $\\ln f$ od $\\ln L$ — jeśli punkty leżą na prostej, jej nachylenie to $\\gamma$."],
  params:{h:{min:0.00043,max:0.00048},delta:{min:0.004,max:0.010},Q:{min:60,max:95},mc:{min:0.00045,max:0.0006}},
  scene:{table:TB,draw,light:V(0.4,-0.3,1)},
@@ -124,7 +124,7 @@ LAB.defineTask({id:"of59-2-brzeszczot",hasTimeScale:true,tour:TOURDEF,
  actions:[
   {icon:"release",label:"Szarpnij koniec",tip:"Odegnij koniec o 2 cm i puść",run:()=>{held=false;q=-0.02;qd=0;clip.air=false;tRel=simT;tAir=-1;lastDet=0}},
   {icon:"stop",label:"Uspokój",tip:"Przytrzymaj brzeszczot palcem",run:()=>{q=0;qd=0}},
-  {icon:"slide",label:()=>st.ruler?"Linijka: odłóż":"Linijka: przyłóż",tip:"Przyłóż linijkę zerem do krawędzi klocka (pomiar L) albo odłóż ją na stół",run:()=>{st.ruler=!st.ruler}},
+  {icon:"slide",label:()=>st.ruler?"Pasek papieru: zdejmij":"Pasek papieru: przyłóż",tip:"Pasek papieru milimetrowego zerem przy krawędzi klocka — pomiar L",run:()=>{st.ruler=!st.ruler}},
   {icon:"slow",label:()=>st.sound?"Dźwięk: wł.":"Dźwięk: wył.",tip:"Stukot spinacza",run:()=>{st.sound=!st.sound}}],
  learn(D,c,viz){const M=mech();viz.panel(c,[["L",LAB.fmt(st.L*100,1)+" cm"],["f (prawdziwa)",LAB.fmt(M.f,2)+" Hz"],["amplituda przy spinaczu",LAB.fmt(aEnv*M.ph*1000,1)+" mm"],
    ["próg oderwania g/(2πf)²",LAB.fmt(g/Math.pow(2*Math.PI*M.f,2)*1000,2)+" mm"],["spinacz",clip.air||tJump>0?"podskakuje":"leży"],["ugięcie statyczne końca",LAB.fmt(M.sag(st.L)*1000,1)+" mm"]]);
