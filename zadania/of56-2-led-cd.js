@@ -7,7 +7,8 @@ const TB={x0:-0.55,x1:0.55,y0:-0.38,y1:0.38},DTR=1.55e-6,RCD=0.06,RS=460;
 const DIODY=[{n:"czerwona",kol:"#e3261c",lp:"lpR",sg:9,ug:"dugR",rs:22},{n:"zielona",kol:"#2fbf4a",lp:"lpG",sg:13,ug:"dugG",rs:30},{n:"niebieska",kol:"#2d6bff",lp:"lpB",sg:11,ug:"dugB",rs:38}];
 const st={x:0.04,H:0.26,dioda:0,U:0,woltomierz:1,zak:3,odczyt:"",linX:0.006};let tD=0;
 // linijka pionowa nie może przejść przez ramię łapy statywu (x = 0, promień 4 mm): stoi po prawej (x ≥ 6 mm) albo po lewej stronie ramienia
-const LIN_P=0.006,LIN_L=-0.036;function linOK(v,ds){v=Math.max(-0.3,Math.min(0.3,v));if(v>LIN_L&&v<LIN_P)v=ds<0?LIN_L:LIN_P;return v}
+const LIN_P=0.006,LIN_L=-0.036,LIN_MIN=-0.24,LIN_MAX=0.3;   // LIN_MIN: dalej w lewo linijka weszłaby w zasilacz
+function linOK(v,ds){v=Math.max(LIN_MIN,Math.min(LIN_MAX,v));if(v>LIN_L&&v<LIN_P)v=ds==null?(v<(LIN_L+LIN_P)/2?LIN_L:LIN_P):ds<0?LIN_L:LIN_P;return v}
 // papier milimetrowy wzdłuż drogi płyty: zero (podpisane ołówkiem) w x = −15 cm, krawędź przy płycie w y = −6,2 cm
 const PX0=-0.16,PX1=0.27,PY0=-0.112,PY1=-0.062,PCM=40;
 // opornik na stole i miejsca krokodylków na jego nóżkach (a — od zasilacza, b — do diody)
@@ -138,8 +139,6 @@ const TOURDEF={exit(){TR.slide=null;TR.follow=false},
  {title:"Stała Plancka",cam:()=>({t:V(-0.05,0.08,0.1),yaw:0.55,pitch:0.42,dist:0.95}),enter(){TR.ph="h";TR.follow=false;const d0=st.dioda,x0=st.x;   // pominięte ruchy: pomiar wykonuje się tu w tle, żeby wynik był pełny
    for(let d=0;d<3;d++){const r=TR.res[d];if(r&&r.Ug!=null)continue;st.dioda=d;if(!r){st.x=xEdge();recLam()}TR.pts=[];for(const I of IS)measUD(I);recUg()}st.dioda=d0;st.x=x0},
   text:()=>{const f=hFit();if(!f)return"<p>Potrzebne są wyniki co najmniej dwóch diod.</p>";const h=f.a*1.602e-19/2.998e8;return`<p>Z warunku</p>$$eU_g=\\dfrac{hc}{\\lambda_g}$$<p>wynika, że $U_g$ jest proporcjonalne do $1/\\lambda_g$, a nachylenie prostej to $hc/e$.</p><span class="tres">$\\dfrac{hc}{e} = ${FM(f.a*1e6,3)}\\ \\mathrm{V\\,\\mu m}$</span><span class="tres">$h = ${FM(h*1e34,2)}\\cdot10^{-34}\\ \\mathrm{J\\,s}$</span><p>Wartość tablicowa: $6{,}63\\cdot10^{-34}\\ \\mathrm{J\\,s}$.</p>`}},
- {title:"Na co uważać",cam:camLin,pokaz:showX,enter(){TR.ph="h"},
-  text:`<p>• Odstęp ścieżek płyty znamy z niepewnością około 3 % — tyle samo wnosi do $\\lambda_g$ i do h.<br>• Moment pojawienia się barwy ocenia oko, więc warto powtórzyć odczyt kilka razy i przy różnych prądach.<br>• Prąd powyżej 10 mA grzeje diodę i może ją uszkodzić.</p><p>Wyznaczona w ten sposób stała Plancka zwykle zgadza się z tablicową z dokładnością do kilku procent.</p>`}
 ]};
 LAB.defineTask({id:"of56-2-led-cd",hasTimeScale:false,tour:TOURDEF,
  meta:{kicker:"LVI OF · II etap · 2006/07",title:"Diody LED, płyta CD i stała Plancka",desc:"Trzy diody, płyta CD jako siatka dyfrakcyjna, zasilacz, opornik 460 Ω, woltomierz. Wyznacz granice widm diod i stałą Plancka."},
@@ -158,7 +157,7 @@ LAB.defineTask({id:"of56-2-led-cd",hasTimeScale:false,tour:TOURDEF,
  sliders:[{label:"Płyta CD",min:-0.05,max:0.3,step:0.0002,get:()=>st.x,set:v=>{st.x=v}},
   {label:"Wysokość diody",min:0.12,max:0.4,step:0.0005,get:()=>st.H,set:v=>{st.H=v}},
   {label:"Pokrętło U",min:0,max:12,step:0.01,get:()=>st.U,set:v=>{st.U=v}},
-  {label:"Linijka",min:-0.3,max:0.3,step:0.0005,get:()=>st.linX,set:v=>{st.linX=linOK(v,v-st.linX)}}],
+  {label:"Linijka",min:-0.24,max:0.3,step:0.0005,get:()=>st.linX,set:v=>{st.linX=linOK(v)}}],
  movables:[
   {id:"cd",label:"Płyta CD",hint:"przesuwaj wzdłuż znacznika",grab:()=>({p:add(cdC(),V(0.035,0.02,0.002)),r:0.02,axis:V(1,0,0),onMove:ds=>{st.x=Math.max(-0.3,Math.min(0.3,st.x+ds))}})},
   {id:"led",label:"Wysokość diody",hint:"przesuń łapę statywu",grab:()=>({p:V(0,0.17,st.H+0.03),r:0.015,axis:Z,onMove:ds=>{st.H=Math.max(0.12,Math.min(0.40,st.H+ds))}})},

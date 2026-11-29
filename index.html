@@ -27,7 +27,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#20262f;display:flex;height:100dvh;-webkit-user-select:none;user-select:none}
 #main{flex:1;display:flex;flex-direction:column;min-width:0}
 
-#stage{flex:1;position:relative;min-height:0;background:linear-gradient(#dfe3e8,#b9bcc0)}
+#stage{flex:1;position:relative;min-height:0;min-width:0;overflow:hidden;background:linear-gradient(#dfe3e8,#b9bcc0)}
 #glc{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;background:transparent}
 .top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;z-index:2}
@@ -476,7 +476,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.71";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.71";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.72";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.72";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");
