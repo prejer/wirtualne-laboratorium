@@ -115,7 +115,7 @@ with sync_playwright() as p:
         elif tid == "of72-2-brewster":
             for r in pg.evaluate(OF72):
                 check(f"OF72 wygaszenie przy tgα = n (dioda {r['d']})", abs(r["tg"] - r["n"]) < 0.02, f"tgα={r['tg']:.3f}, n={r['n']:.3f}")
-                check(f"OF72 polaryzator: wygaszenie tylko przy osi poziomej (dioda {r['d']})", r["Imin"] < 0.01 and r["I0"] > 0.1)
+                check(f"OF72 polaryzator: wygaszenie tylko przy osi poziomej (dioda {r['d']})", r["Imin"] < 0.01 and r["I0"] > 0.05 and r["I0"] > 20 * r["Imin"], f"I(oś pozioma)={r['Imin']:.4f}, I(krawędź pozioma)={r['I0']:.3f}")
             r = pg.evaluate(OF72TXT)
             check("OF72 przewodnik: odczyty co 1 mm, n = x/y i nachylenie prostej z tych samych liczb, β = arctg(b/a)", r["bad"] == 0, f"{r['n']} odczytów, błędnych {r['bad']}")
         elif tid == "of56-2-led-cd":
