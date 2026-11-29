@@ -123,9 +123,10 @@ function drawTapes(M){if(!TX.length)return;gl.useProgram(PT);gl.uniformMatrix4fv
 // cienie na blacie: rzut wzdłuż światła na z=0, przycięty do obszaru blatu; bufor szablonu (stencil) = każdy piksel przyciemniony raz
 function clip2(poly,area){let out=poly;for(let i=0;i<area.length&&out.length;i++){const A=area[i],B=area[(i+1)%area.length];const ins=p=>(B.x-A.x)*(p.y-A.y)-(B.y-A.y)*(p.x-A.x)>=0;const inp=out;out=[];
   for(let j=0;j<inp.length;j++){const P=inp[j],Q=inp[(j+1)%inp.length],ip=ins(P),iq=ins(Q);if(ip)out.push(P);if(ip!==iq){const d1=(B.x-A.x)*(P.y-A.y)-(B.y-A.y)*(P.x-A.x),d2=(B.x-A.x)*(Q.y-A.y)-(B.y-A.y)*(Q.x-A.x);const t=d1/(d1-d2);out.push(V(P.x+(Q.x-P.x)*t,P.y+(Q.y-P.y)*t,0))}}}return out}
-function shadowData(area){if(!area)return[];let A=area;{const s=(A[1].x-A[0].x)*(A[2].y-A[0].y)-(A[1].y-A[0].y)*(A[2].x-A[0].x);if(s<0)A=A.slice().reverse()}
- const out=[],c=[0,0,0,0.26];for(const pts of shadowPolys){if(pts.some(p=>p.z<-0.0005))continue;let q=pts.map(p=>{const s=sub(p,mul(LIGHT,p.z/LIGHT.z));return V(s.x,s.y,0)});
-  const ar=(q[1].x-q[0].x)*(q[2].y-q[0].y)-(q[1].y-q[0].y)*(q[2].x-q[0].x);if(Math.abs(ar)<1e-12&&q.length===3)continue;if(ar<0)q=q.reverse();q=clip2(q,A);if(q.length<3)continue;pushPoly(out,q.map(p=>V(p.x,p.y,0.00035)),c)}return out}
+// z0: wysokość płaszczyzny, na którą pada cień (blat: 0; płaskie wierzchy niskich przedmiotów, np. podstawy statywu: ich wysokość)
+function shadowData(area,z0=0){if(!area)return[];let A=area;{const s=(A[1].x-A[0].x)*(A[2].y-A[0].y)-(A[1].y-A[0].y)*(A[2].x-A[0].x);if(s<0)A=A.slice().reverse()}
+ const out=[],c=[0,0,0,0.26];for(const pts of shadowPolys){if(pts.some(p=>p.z<z0-0.0005)||(z0>0&&pts.every(p=>p.z<=z0+0.0005)))continue;let q=pts.map(p=>{const s=sub(p,mul(LIGHT,(p.z-z0)/LIGHT.z));return V(s.x,s.y,0)});
+  const ar=(q[1].x-q[0].x)*(q[2].y-q[0].y)-(q[1].y-q[0].y)*(q[2].x-q[0].x);if(Math.abs(ar)<1e-12&&q.length===3)continue;if(ar<0)q=q.reverse();q=clip2(q,A);if(q.length<3)continue;pushPoly(out,q.map(p=>V(p.x,p.y,z0+0.00035)),c)}return out}
 
 const D={ // API rysowania dla zadania
  cyl,box,sphere,band,face,solid:fn=>fn(),flush:()=>{},shadowsNow:()=>{},
@@ -173,7 +174,7 @@ function scene(view,pip){VW=view.w;VH=view.h;VX=view.x;VY=view.y;isPip=pip;camBa
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-18);drawTapes(M);gl.disable(gl.POLYGON_OFFSET_FILL);                      // 2) podziałki taśm, linijek, siatki papieru
   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-26);   // 3) cienie — po teksturach, żeby padały też na papier i taśmy leżące na stole
-  gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,0xff);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);if(!LQ)drawColor(shadowData(T.shadowArea),M);gl.disable(gl.STENCIL_TEST);
+  gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,0xff);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);if(!LQ){drawColor(shadowData(T.shadowArea),M);for(const r of T.shadowOn||[])drawColor(shadowData(r.area,r.z),M)}gl.disable(gl.STENCIL_TEST);
   gl.disable(gl.POLYGON_OFFSET_FILL);const tr=[];TR.sort((a,b)=>b.z-a.z).forEach(t=>pushPoly(tr,t.pts,t.c));drawColor(tr,M);   // 4) półprzezroczyste (od najdalszych)
   gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST)}
  const c=ctx;c.save();c.beginPath();c.rect(VX,VY,VW,VH);c.clip();
