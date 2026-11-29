@@ -31,6 +31,14 @@ const sprzet={
  // Kartka (biała), leżąca poziomo: prostokąt [x0,x1]×[y0,y1] na wysokości z.
  kartka({x0,x1,y0,y1,z=0,kolor="#fbfbf7",warstwa=1}={}){quadNow([V(x0,y0,z),V(x1,y0,z),V(x1,y1,z),V(x0,y1,z)],kolor,warstwa);stripNow(V(x0,y0,z),V(x1,y0,z),0.0006,"rgba(0,0,0,.10)",warstwa+1)},
  // Papier milimetrowy: siatka 1 mm / 5 mm / 10 mm, tekstura powtarzana co 1 cm. Leży płasko na wysokości z (warstwa jak kartka).
+ // Podpisy centymetrów dopisane ołówkiem na papierze milimetrowym: o — punkt zera, d — kierunek osi, r/u — prawo/góra tekstu (w płaszczyźnie kartki),
+ // n — normalna kartki (strona, z której się czyta), od..do — numery (co 1 cm), sh — przesunięcie napisu od kreski (wzdłuż u)
+ podpisyCm({o,d,r,u,n,od=1,do:dd,sh=0.0035}={}){for(let k=od;k<=dd;k++){const p=add(add(add(o,mul(d,k*0.01)),mul(u,sh)),mul(n,0.0003)),w=String(k).length*0.0011,h=0.0019;
+  sprzet.napis([add(add(p,mul(r,-w)),mul(u,h)),add(add(p,mul(r,w)),mul(u,h)),add(add(p,mul(r,w)),mul(u,-h)),add(add(p,mul(r,-w)),mul(u,-h))],String(k),"#5d5f63")}},
+ // podpisy wzdłuż dolnej i lewej krawędzi kartki leżącej na stole (czytanej od strony −y)
+ papierMmPodpisy({x0,x1,y0,y1,z=0}={}){const X=V(1,0,0),Y=V(0,1,0),o=V(x0,y0,z);
+  sprzet.podpisyCm({o:add(o,V(-0.0012,0.0035,0)),d:X,r:X,u:Y,n:Z,do:Math.floor((x1-x0)*100-0.3),sh:0});
+  sprzet.podpisyCm({o:add(o,V(0.0045,-0.0012,0)),d:Y,r:X,u:Y,n:Z,do:Math.floor((y1-y0)*100-0.3),sh:0})},
  papierMm({x0,x1,y0,y1,z=0,warstwa=1}={}){sprzet.papierMmNa([V(x0,y0,z),V(x1,y0,z),V(x1,y1,z),V(x0,y1,z)],x1-x0,y1-y0,warstwa)},
  // Papier milimetrowy na dowolnym czworokącie (np. pasek przyklejony do deski): pts w kolejności obwodu, szer/wys w metrach.
  papierMmNa(pts,szer,wys,warstwa=1){quadNow(pts,"#fdfcf6",warstwa);texQuadNow(pts,[0,0,szer/0.01,0,szer/0.01,wys/0.01,0,wys/0.01],"papierMm",512,(g,S)=>{

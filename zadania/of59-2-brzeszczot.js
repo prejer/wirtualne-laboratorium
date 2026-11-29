@@ -46,6 +46,7 @@ function draw(D){const M=mech(),hh=Math.max(P.h/2,0.00035),top=2*hh;
  S.karton({c:V(-0.14,0.2,FLOOR),hx:0.105,hy:0.13,hz:(-0.09-FLOOR)/2});
  // kartka ma grubość (nieprzezroczysty arkusz) — nic nie prześwituje, gdy patrzy się na nią od tyłu
  const xs=-0.0345;D.box(V(xs-0.0004,0.2,-0.03),V(0.0004,0,0),V(0,0.12,0),V(0,0,0.075),"#fdfcf6",{amb:0.75,spec:0.05});S.papierMmNa([V(xs,0.08,0.045),V(xs,0.32,0.045),V(xs,0.32,-0.105),V(xs,0.08,-0.105)],0.24,0.15,2);
+ {const X=V(1,0,0),Y=V(0,1,0);S.podpisyCm({o:V(xs,0.08-0.0012,-0.105+0.0035),d:Y,r:Y,u:Z,n:X,do:23,sh:0});S.podpisyCm({o:V(xs,0.08+0.0045,-0.105-0.0012),d:Z,r:Y,u:Z,n:X,do:14,sh:0})}
  S.tasma({c:V(xs+0.0003,0.11,-0.09),n:V(1,0,0),u:Z,dl:0.04,szer:0.02});S.tasma({c:V(xs+0.0003,0.29,-0.09),n:V(1,0,0),u:Z,dl:0.04,szer:0.02});
  // linijka na stole (do L)
 if(!st.ruler)S.linijka({o:V(0.062,-0.31,0),d:V(0,1,0),w:V(1,0,0),L:0.30});   // obok klocka, nie pod nim

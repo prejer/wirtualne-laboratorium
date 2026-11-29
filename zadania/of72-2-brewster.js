@@ -26,7 +26,7 @@ function glint(E){const L=LEDp(),M=V(L.x,-L.y,L.z),d=sub(E,M);if(Math.abs(d.y)<1
  const I=through?(F.Rs*Math.cos(chi)**2+F.Rp*Math.sin(chi)**2)/2*(1-P.leak)+P.leak*(F.Rs+F.Rp)/2:(F.Rs+F.Rp)/2;   // światło diody niespolaryzowane: po połowie drgań s i p
  return{Pp,I,F,through,ang:Math.acos(ci)}}
 function draw(D){const d=DIODY[st.dioda],L=LEDp(),dir=nrm(sub(C0,L));
- S.papierMm({x0:-0.23,x1:0.23,y0:-0.22,y1:0.0});
+ S.papierMm({x0:-0.23,x1:0.23,y0:-0.22,y1:0.0});S.papierMmPodpisy({x0:-0.23,x1:0.23,y0:-0.22,y1:0.0,z:0.0003});
  // rolka taśmy z płytką krzemową
  D.cyl(V(0,0.032,0),V(0,0.032,0.019),0.032,"#e9e3cf",{n:28,amb:0.6,spec:0.3,capCol:"#ece6d2"});D.cyl(V(0,0.032,0.0192),V(0,0.032,0.0194),0.019,"#b98f5e",{n:24,amb:0.6,shadow:false});
  D.box(V(0,-0.0005,H0),V(WH,0,0),V(0,0.0005,0),V(0,0,WH),"#2a3340",{metal:70,spec:0.95,amb:0.25,cols:["#9aa3ad","#9aa3ad","#9aa3ad","#3b4656","#9aa3ad","#9aa3ad"]});
@@ -63,7 +63,8 @@ function draw(D){const d=DIODY[st.dioda],L=LEDp(),dir=nrm(sub(C0,L));
  const T2=0.00025,FT=0.015,pk={amb:0.75,spec:0.05};
  D.box(add(bb,V(0,0,HH/2)),mul(h,W2),mul(pn,T2),V(0,0,HH/2),"#fdfcf6",pk);D.box(add(bb,add(mul(pn,-FT/2),V(0,0,T2))),mul(h,W2),mul(pn,FT/2+T2),V(0,0,T2),"#fdfcf6",pk);
  S.papierMmNa([add(bb,add(mul(h,-W2),V(0,0,HH))),add(bb,add(mul(h,W2),V(0,0,HH))),add(bb,add(mul(h,W2),V(0,0,0))),add(bb,add(mul(h,-W2),V(0,0,0)))].map(q=>add(q,mul(pn,T2+0.0001))),0.044,0.05,2);
- S.papierMmNa([add(bb,add(mul(h,-W2),V(0,0,2*T2+0.0001))),add(bb,add(mul(h,W2),V(0,0,2*T2+0.0001))),add(add(bb,mul(pn,-FT)),add(mul(h,W2),V(0,0,2*T2+0.0001))),add(add(bb,mul(pn,-FT)),add(mul(h,-W2),V(0,0,2*T2+0.0001)))],0.044,FT,2)}
+ S.papierMmNa([add(bb,add(mul(h,-W2),V(0,0,2*T2+0.0001))),add(bb,add(mul(h,W2),V(0,0,2*T2+0.0001))),add(add(bb,mul(pn,-FT)),add(mul(h,W2),V(0,0,2*T2+0.0001))),add(add(bb,mul(pn,-FT)),add(mul(h,-W2),V(0,0,2*T2+0.0001)))],0.044,FT,2);
+ S.podpisyCm({o:add(add(bb,mul(h,-W2+0.0042)),mul(pn,T2+0.0001)),d:Z,r:h,u:Z,n:pn,do:4,sh:0})}
 // ---------- przewodnik 3D ----------
 const F=(v,d)=>LAB.fmt(v,d),FM=(v,d)=>F(v,d).replace(",","{,}");let simT=0;
 const r1=v=>Math.round(v*10)/10;   // odczyt z papieru milimetrowego co 1 mm (w cm z jednym miejscem po przecinku); dalsze rachunki tylko z tych liczb

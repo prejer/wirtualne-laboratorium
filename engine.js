@@ -286,7 +286,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.39";
+const VERSION="0.99.40";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -715,6 +715,14 @@ const sprzet={
  // Kartka (biała), leżąca poziomo: prostokąt [x0,x1]×[y0,y1] na wysokości z.
  kartka({x0,x1,y0,y1,z=0,kolor="#fbfbf7",warstwa=1}={}){quadNow([V(x0,y0,z),V(x1,y0,z),V(x1,y1,z),V(x0,y1,z)],kolor,warstwa);stripNow(V(x0,y0,z),V(x1,y0,z),0.0006,"rgba(0,0,0,.10)",warstwa+1)},
  // Papier milimetrowy: siatka 1 mm / 5 mm / 10 mm, tekstura powtarzana co 1 cm. Leży płasko na wysokości z (warstwa jak kartka).
+ // Podpisy centymetrów dopisane ołówkiem na papierze milimetrowym: o — punkt zera, d — kierunek osi, r/u — prawo/góra tekstu (w płaszczyźnie kartki),
+ // n — normalna kartki (strona, z której się czyta), od..do — numery (co 1 cm), sh — przesunięcie napisu od kreski (wzdłuż u)
+ podpisyCm({o,d,r,u,n,od=1,do:dd,sh=0.0035}={}){for(let k=od;k<=dd;k++){const p=add(add(add(o,mul(d,k*0.01)),mul(u,sh)),mul(n,0.0003)),w=String(k).length*0.0011,h=0.0019;
+  sprzet.napis([add(add(p,mul(r,-w)),mul(u,h)),add(add(p,mul(r,w)),mul(u,h)),add(add(p,mul(r,w)),mul(u,-h)),add(add(p,mul(r,-w)),mul(u,-h))],String(k),"#5d5f63")}},
+ // podpisy wzdłuż dolnej i lewej krawędzi kartki leżącej na stole (czytanej od strony −y)
+ papierMmPodpisy({x0,x1,y0,y1,z=0}={}){const X=V(1,0,0),Y=V(0,1,0),o=V(x0,y0,z);
+  sprzet.podpisyCm({o:add(o,V(-0.0012,0.0035,0)),d:X,r:X,u:Y,n:Z,do:Math.floor((x1-x0)*100-0.3),sh:0});
+  sprzet.podpisyCm({o:add(o,V(0.0045,-0.0012,0)),d:Y,r:X,u:Y,n:Z,do:Math.floor((y1-y0)*100-0.3),sh:0})},
  papierMm({x0,x1,y0,y1,z=0,warstwa=1}={}){sprzet.papierMmNa([V(x0,y0,z),V(x1,y0,z),V(x1,y1,z),V(x0,y1,z)],x1-x0,y1-y0,warstwa)},
  // Papier milimetrowy na dowolnym czworokącie (np. pasek przyklejony do deski): pts w kolejności obwodu, szer/wys w metrach.
  papierMmNa(pts,szer,wys,warstwa=1){quadNow(pts,"#fdfcf6",warstwa);texQuadNow(pts,[0,0,szer/0.01,0,szer/0.01,wys/0.01,0,wys/0.01],"papierMm",512,(g,S)=>{

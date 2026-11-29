@@ -69,7 +69,7 @@ const S=LAB.sprzet;
 function draw(D){const c=cfg(st.Xt);const P=c?c.P:V(0.03,0,0.02),tip=V(st.Xt,0,0);
  const o=st.off,p0=0.02+o,p1=p0+PAPW;
  S.kartka({x0:p0,x1:p1,y0:-0.105,y1:0.105});                                        // kartka A4 (ciągnięta)
- S.papierMm({x0:0.30,x1:0.51,y0:0.13,y1:0.33});                            // papier milimetrowy z zestawu
+ S.papierMm({x0:0.30,x1:0.51,y0:0.13,y1:0.33});S.papierMmPodpisy({x0:0.30,x1:0.51,y0:0.13,y1:0.33,z:0.0003});                            // papier milimetrowy z zestawu
  for(const x of dots)D.stripNow(V(x+o-0.0005,0,0),V(x+o+0.0005,0,0),0.0009,"rgba(30,30,35,.85)",3);   // ślad grafitu
  for(const[t0,t1]of trail)D.stripNow(V(t0+o,0,0),V(Math.max(t1,t0+0.0004)+o,0,0),0.0005,"rgba(50,50,55,.8)",3);
  if(st.mark!=null){const mx=st.mark+o;D.stripNow(V(mx-0.003,0.014,0),V(mx+0.003,0.020,0),0.0006,"#555",3);D.stripNow(V(mx-0.003,0.020,0),V(mx+0.003,0.014,0),0.0006,"#555",3)}
