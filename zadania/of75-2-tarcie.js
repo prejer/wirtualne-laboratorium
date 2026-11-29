@@ -28,10 +28,10 @@ function geom(s){const F=frame(),A=anchor();const Cs=add(F.C,mul(F.u,s));const n
 const seq=()=>-tubeX; // położenie równowagi: pod zaczepem (x = 0)
 function nutPos(){if(rib.on){const g=geom(rib.s);if(g)return g.nut}const A=anchor();return V(A.x,A.y,A.z-st.Lr)}
 function lean(){const s=seq();if(geom(s)){rib={on:true,s,v:0,stuck:true,held:false,muNow:MUS*muFactor(s)};return true}return false}
-// długość wstążki jest stała: dobrana raz tak, że przy y ≈ 0 nakrętka wisi 5 cm pod rurką
-function autoLen(){st.Lr=st.H-TUBEZ+0.05}
-// przesunięcie węzła: wstążka się nie wydłuża — przy dużym y nakrętka podjeżdża w górę; dalej, niż do 1,2 cm pod rurkę, węzła nie przesuniemy
-function setYa(v){v=Math.max(-0.25,Math.min(0.035,v));const old=st.ya;st.ya=v;const g=geom(seq());if(g&&g.hang<0.012)st.ya=old}
+// długość wstążki jest stała: dobrana raz tak, że przy y ≈ 0 nakrętka wisi 7 cm pod rurką
+function autoLen(){st.Lr=st.H-TUBEZ+0.07}
+// przesunięcie węzła: wstążka się nie wydłuża — przy dużym y nakrętka podjeżdża w górę; dalej, niż do ok. 3,6 cm pod rurkę (nakrętka pod rurką), węzła nie przesuniemy
+function setYa(v){v=Math.max(-0.25,Math.min(0.035,v));const old=st.ya;st.ya=v;const g=geom(seq());if(g&&g.hang<0.036)st.ya=old}   // nakrętka nie może wejść w rurkę
 function U(s){const g=geom(s);return g?MNUT*G*g.nut.z:null}
 function step(dt){if(!rib.on){lean();return}
  if(Math.abs(rib.s)>LT/2-0.003){rib.on=false;return}
@@ -126,9 +126,11 @@ function setY(ycm){setYa(YT-ycm/100);lean();rib.held=false;release()}
 // rurka ustawiona tak, by pod wstążką nie było rys (najmniejsze odchyłki tarcia na odcinku ±6 cm)
 // rurka przesuwana w ściskach: oba końce muszą zostać w szczękach (ściski w x = −0,15 i 0,23 m)
 const TUBE0=-0.01,TUBE1=0.09;
-function setTube(nx){nx=Math.max(TUBE0,Math.min(TUBE1,nx));if(rib.on)rib.s+=tubeX-nx;tubeX=nx}
+// keep: nakrętka zostaje w miejscu (rurkę przesuwamy, gdy wstążka jej nie dotyka); bez keep — rurka ciągnie wstążkę tarciem statycznym,
+// a gdy siła przekroczy f_s·N, wstążka ślizga się po rurce (to samo, co odchylanie nakrętki ręką)
+function setTube(nx,keep){nx=Math.max(TUBE0,Math.min(TUBE1,nx));if(rib.on&&(keep||!rib.stuck))rib.s+=tubeX-nx;tubeX=nx}
 function bestTube(){let best=tubeX,bv=1e9;for(let nx=TUBE0;nx<=TUBE1+1e-9;nx+=0.005){let v=0;for(let x=-0.06;x<=0.06;x+=0.004){const f=1;let m=1;for(const c of scratches){const d=(-nx+x-c.s)/c.w;m*=1+(c.f-1)*Math.exp(-d*d)}v+=Math.abs(m-f)}if(v<bv){bv=v;best=nx}}
- setTube(best);release()}
+ setTube(best,true);release()}
 function pomiarS(ycm){setY(ycm);const kz=barRead(),k0=k0Read(),y=r1(kz-k0);const x0=r1(tabRead());const xp=xMax(1),xm=xMax(-1);rib.s=seq()+xp/100;release();return{y,kz,xp,xm,x:(xp+xm)/2,x0}}
 function pomiarK(ycm){setY(ycm);const kz=barRead(),y=r1(kz-k0Read());const n=swings(TR.A1/100);return{y,kz,n,dA:TR.A1/Math.max(1,n)}}
 const camAll=VIEW0;
@@ -182,9 +184,9 @@ LAB.defineTask({id:"of75-2-tarcie",hasTimeScale:true,tour:TOURDEF,
  scene:{table:{x0:TX0,x1:TX1,y0:TY0,y1:0,th:TTH,floor:FLOOR},draw},
  views:[{label:"Cały układ",cam:camAll},{label:"Nakrętka i miarka",cam:camFront},{label:"Z boku (y)",cam:camSide},{label:"Węzeł",cam:camKnot},{label:"Rurka",cam:camTube}],
  // panel z boku: suwaki (Przemieszczanie) i przełączniki zamiast dolnego paska
- sliders:[{label:"Nakrętka (odchyl i puść)",min:-LT/2+0.02,max:LT/2-0.02,step:0.0005,get:()=>rib.s,onStart:()=>{if(rib.on){rib.held=true;rib.v=0}},set:v=>{if(rib.on){rib.held=true;rib.v=0;rib.s=v}},onEnd:release},
+ sliders:[{label:"Nakrętka (odchyl i puść)",min:-0.2,max:0.2,step:0.0005,get:()=>tubeX+rib.s,onStart:()=>{if(rib.on){rib.held=true;rib.v=0}},set:v=>{if(rib.on){rib.held=true;rib.v=0;rib.s=Math.max(-LT/2+0.02,Math.min(LT/2-0.02,v-tubeX))}},onEnd:release},   // wychylenie względem statywu (nie rurki)
   {label:"Węzeł na poprzeczce",min:-0.25,max:0.035,step:0.0005,get:()=>st.ya,onStart:()=>{knotHeld=true},set:v=>setYa(v),onEnd:()=>{knotHeld=false;release()}},
-  {label:"Rurka w ściskach (omiń rysy)",min:TUBE0,max:TUBE1,step:0.0005,get:()=>tubeX,onStart:()=>{rib.held=true;rib.v=0},set:v=>{rib.held=true;setTube(v)},onEnd:()=>{rib.held=false;release()}}],
+  {label:"Rurka w ściskach",min:TUBE0,max:TUBE1,step:0.0005,get:()=>tubeX,set:v=>setTube(v)}],
  movables:[
   {id:"nut",label:"Nakrętka",hint:"odchyl wzdłuż rurki i puść",grab:()=>rib.on?{p:nutPos(),r:0.019,axis:V(1,0,0),onStart:()=>{rib.held=true;rib.v=0;0},onMove:ds=>{rib.s=Math.max(-LT/2+0.02,Math.min(LT/2-0.02,rib.s+ds))},onEnd:release}:null},
   {id:"knot",label:"Węzeł na poprzeczce",hint:"przesuwaj wzdłuż poprzeczki",grab:()=>({p:anchor(),r:0.02,axis:V(0,1,0),onStart:()=>{knotHeld=true;0},onMove:ds=>setYa(st.ya+ds),onEnd:()=>{knotHeld=false;release()}})}],
@@ -213,5 +215,5 @@ LAB.defineTask({id:"of75-2-tarcie",hasTimeScale:true,tour:TOURDEF,
    ["nacisk N",fmt(N*1000,0)+" mN"],["siła zwrotna wzdłuż rurki",fmt(Math.abs(Q)*1000,1)+" mN","#dc2626"],["max tarcie statyczne f<sub>s</sub>·N",fmt(lim*1000,1)+" mN"],
    ["f<sub>s</sub>, f<sub>k</sub> (w tym miejscu)",fmt(MUS*muFactor(rib.s),3)+", "+fmt(MUK*muFactor(rib.s),3)],["stan",rib.held?"trzymasz":rib.stuck?"spoczynek":"ruch"]])},
 });
-window.OF75_TEST={pomiarS,pomiarK,TR,bestTube,k0Read,barRead,setY,get tubeX(){return tubeX},st,get rib(){return rib},geom,seq,step,muFactor,autoLen,get MUS(){return MUS},get MUK(){return MUK},setDirty:v=>{dirty=v},release};
+window.OF75_TEST={setTube,nutPos,pomiarS,pomiarK,TR,bestTube,k0Read,barRead,setY,get tubeX(){return tubeX},st,get rib(){return rib},geom,seq,step,muFactor,autoLen,get MUS(){return MUS},get MUK(){return MUK},setDirty:v=>{dirty=v},release};
 })();
