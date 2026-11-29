@@ -275,7 +275,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.61";
+const VERSION="0.62";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -781,11 +781,13 @@ Object.assign(sprzet,{
     box(add(p,mul(k,0.03)),mul(k,0.008),mul(s,0.0045),mul(nrm(cross(k,s)),0.0048),kolor,{amb:0.5,spec:0.3});return add(p,mul(k,0.038))}
    cyl(p,add(p,mul(k,0.004)),0.0017,"#b9bec4",{n:8,metal:40,spec:0.6,caps:false});cyl(add(p,mul(k,0.004)),add(p,mul(k,0.026)),0.0042,kolor,{n:12,amb:0.5,spec:0.35,r1:0.0034});return add(p,mul(k,0.026))};
   const A=wt(a,kA,wtykA),B=wt(b,kB,wtykB);
-  // przez: punkty, którymi ma biec przewód (np. za statywem, z dala od miejsca pomiaru) — gładka krzywa Catmulla–Roma przez wszystkie punkty, nigdy pod blatem
-  if(przez&&przez.length){const K=[A,add(A,mul(kA,0.02)),...przez,add(B,mul(kB,0.02)),B],Q=[];
-   for(let i=0;i<K.length-1;i++){const p0=K[Math.max(0,i-1)],p1=K[i],p2=K[i+1],p3=K[Math.min(K.length-1,i+2)],n=Math.max(2,Math.round(len(sub(p2,p1))/0.008));
-    for(let j=(i?1:0);j<=n;j++){const t=j/n,t2=t*t,t3=t2*t,f=(a,b,c,d)=>0.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3),q=V(f(p0.x,p1.x,p2.x,p3.x),f(p0.y,p1.y,p2.y,p3.y),f(p0.z,p1.z,p2.z,p3.z));Q.push(V(q.x,q.y,Math.max(0.0018,q.z)))}}
-   for(let i=0;i<Q.length-1;i++)cyl(Q[i],Q[i+1],0.0016,kolor,{n:8,amb:0.5,spec:0.3,seg:1});return}
+  // przez: punkty, którymi ma biec przewód (np. wzdłuż ramienia i pręta statywu, po stole za statywem). Odcinki proste, narożniki łagodnie zaokrąglone — bez pętli i „lewitowania”; nigdy pod blatem
+  if(przez&&przez.length){const K=[A,add(A,mul(kA,0.012)),...przez,add(B,mul(kB,0.012)),B],Q=[K[0]];
+   const seg=(p,q)=>{const n=Math.max(1,Math.round(len(sub(q,p))/0.01));for(let j=1;j<=n;j++)Q.push(add(p,mul(sub(q,p),j/n)))};
+   let cur=K[0];for(let i=1;i<K.length-1;i++){const P0=K[i-1],P1=K[i],P2=K[i+1],l1=len(sub(P1,P0)),l2=len(sub(P2,P1)),r=Math.min(0.02,0.45*l1,0.45*l2);
+    const a1=add(P1,mul(nrm(sub(P0,P1)),r)),a2=add(P1,mul(nrm(sub(P2,P1)),r));seg(cur,a1);for(let j=1;j<=6;j++){const t=j/6,u=1-t;Q.push(add(add(mul(a1,u*u),mul(P1,2*u*t)),mul(a2,t*t)))}cur=a2}
+   seg(cur,K[K.length-1]);
+   for(let i=0;i<Q.length-1;i++){const p=V(Q[i].x,Q[i].y,Math.max(0.0018,Q[i].z)),q=V(Q[i+1].x,Q[i+1].y,Math.max(0.0018,Q[i+1].z));if(len(sub(q,p))>1e-6)cyl(p,q,0.0016,kolor,{n:8,amb:0.5,spec:0.3,seg:1})}return}
   const d=len(sub(B,A)),reach=Math.max(0.03,d*luz+0.03);
   const C1=add(A,mul(kA,reach)),C2=add(B,mul(kB,reach));const side=mul(nrm(cross(sub(B,A),Z)),d*bok*0.25);
   const pts=[];const N=Math.max(12,Math.round(d/0.01));for(let i=0;i<=N;i++){const t=i/N,u=1-t;let p=add(add(mul(A,u*u*u),mul(C1,3*u*u*t)),add(mul(C2,3*u*t*t),mul(B,t*t*t)));

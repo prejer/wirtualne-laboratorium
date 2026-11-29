@@ -57,13 +57,14 @@ function draw(D){const e=diode(),d=DIODY[st.dioda],L=LED(),c=cdC();
  S.opornik({a:RA,b:RB,paski:["#f2d21b","#3a7d44","#7a4a1f","#c9a64a"]});const kF=nrm(V(0,-1,0.5)),kT=nrm(V(0,1,0.5)),kL=nrm(V(0.25,-0.3,1)),kR=nrm(V(-0.25,-0.3,1));
  S.przewod({a:zz.plus,kA:V(0,-1,0),b:CL.a1,kB:kF,wtykB:"krokodyl",kolor:"#c0271d"});
  // przewody diody biegną wzdłuż ramienia łapy do statywu i dalej po stole ZA statywem — nic nie wisi nad płytą CD ani nie zasłania znacznika
- const arm=(dx)=>[V(dx,0.06,st.H+0.026),V(dx,0.13,st.H+0.02),V(dx*2,0.2,Math.max(0.03,st.H*0.4)),V(dx*3,0.25,0.002)],kUp=nrm(V(0,0.6,1));
- S.przewod({a:CL.b1,kA:kT,b:V(-0.006,0.0,st.H+0.022),kB:kUp,wtykA:"krokodyl",wtykB:"krokodyl",kolor:"#d4a017",przez:[V(-0.12,0.24,0.002),...arm(-0.008).reverse()]});
- S.przewod({a:zz.minus,kA:V(0,-1,0),b:V(0.006,0.0,st.H+0.022),kB:kUp,wtykB:"krokodyl",kolor:"#1b1d21",przez:[V(-0.3,-0.02,0.002),V(-0.27,0.27,0.002),V(-0.05,0.28,0.002),...arm(0.008).reverse()]});
+ // trasa od nóżki diody: pod ramieniem łapy do pręta, w dół wzdłuż pręta (za nim), po podstawie statywu i z jej tylnej krawędzi na stół
+ const arm=dx=>[V(dx,0.04,st.H+0.023),V(dx,0.15,st.H+0.023),V(dx,0.179,st.H+0.012),V(dx,0.179,0.016),V(dx,0.212,0.0115),V(dx*2,0.232,0.002)],kUp=nrm(V(0,0.6,1));
+ S.przewod({a:CL.b1,kA:kT,b:V(-0.006,0.0,st.H+0.022),kB:kUp,wtykA:"krokodyl",wtykB:"krokodyl",kolor:"#d4a017",przez:[V(-0.15,0.2,0.002),V(-0.11,0.245,0.002),...arm(-0.008).reverse()]});
+ S.przewod({a:zz.minus,kA:V(0,-1,0),b:V(0.006,0.0,st.H+0.022),kB:kUp,wtykB:"krokodyl",kolor:"#1b1d21",przez:[V(-0.26,0.0,0.002),V(-0.13,0.05,0.002),V(-0.1,0.25,0.002),V(0.0,0.255,0.002),...arm(0.008).reverse()]});
  S.multimetr({c:mc,odczyt:st.odczyt,pokretlo:(st.zak-2)*0.6});const gn=S.gniazdaMultimetru(mc);
   // przewody woltomierza też biegną za statywem (od multimetru do opornika / zasilacza), z dala od płyty i papieru
  const tyl=(y)=>[V(mc.x-0.05,mc.y-0.09,0.022),V(mc.x-0.075,mc.y-0.05,0.002),V(mc.x-0.08,y,0.002),V(0.06,y+0.04,0.002),V(-0.1,y+0.06,0.002)];   // z gniazd w przód i w lewo, obok multimetru (nie nad nim), potem za statyw
- if(st.woltomierz===1){S.przewod({a:gn.v,b:CL.b2,kB:kT,wtykB:"krokodyl",kolor:"#c0271d",przez:[...tyl(0.27),V(-0.15,0.22,0.002)]});S.przewod({a:gn.com,b:add(zz.minus,V(0,0,0.006)),kB:Z,wtykB:"krokodyl",kolor:"#1b1d21",przez:[...tyl(0.29),V(-0.28,0.3,0.002),V(-0.31,0.02,0.004)]})}
+ if(st.woltomierz===1){S.przewod({a:gn.v,b:CL.b2,kB:kT,wtykB:"krokodyl",kolor:"#c0271d",przez:[...tyl(0.27),V(-0.15,0.22,0.002)]});S.przewod({a:gn.com,b:add(zz.minus,V(0,0,0.006)),kB:nrm(V(0.3,-1,0.2)),wtykB:"krokodyl",kolor:"#1b1d21",przez:[...tyl(0.29),V(-0.2,0.36,0.002),V(-0.235,0.3,0.002),V(-0.235,0.05,0.002),V(-0.27,0.0,0.002)]})}
  else if(st.woltomierz===2){S.przewod({a:gn.v,b:CL.a2,kB:kT,wtykB:"krokodyl",kolor:"#c0271d",przez:[...tyl(0.27),V(-0.18,0.22,0.002)]});S.przewod({a:gn.com,b:CL.b2,kB:kT,wtykB:"krokodyl",kolor:"#1b1d21",przez:[...tyl(0.29),V(-0.155,0.23,0.002)]})}}
 // ---------- pokaz rozwiązania ----------
 const F=(v,d)=>LAB.fmt(v,d),FM=(v,d)=>F(v,d).replace(",","{,}");let simT=0;   // FM: liczba do wzoru LaTeX (przecinek dziesiętny bez odstępu)
