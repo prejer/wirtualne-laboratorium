@@ -21,7 +21,7 @@ function diode(){const d=DIODY[st.dioda],Ug=ugOf(st.dioda),Rs=d.rs*P.rsf,nVt=0.0
  if(st.U<=0)return{I:0,UR:0,UD:0};const f=I=>I*(RS+Rs)+Uj(I)-st.U;let lo=1e-12,hi=st.U/RS;if(f(hi)<0)return{I:hi,UR:hi*RS,UD:st.U-hi*RS};
  for(let i=0;i<80;i++){const m=Math.sqrt(lo*hi);f(m)>0?hi=m:lo=m}const I=lo;return{I,UR:I*RS,UD:st.U-I*RS}}
 function reading(){if(!st.zak||!st.woltomierz)return st.zak?"0.00":"";const e=diode(),v=(st.woltomierz===1?e.UD:e.UR)+gauss()*0.003,Z=[null,0.1999,1.999,19.99][st.zak];
- if(Math.abs(v)>Z)return"1.";return st.zak===1?(v*1000).toFixed(1):st.zak===2?v.toFixed(3):v.toFixed(2)}
+ if(Math.abs(v)>Z)return"1.";return(st.zak===1?(v*1000).toFixed(1):st.zak===2?v.toFixed(3):v.toFixed(2)).replace(/^-(0\.0*)$/,"$1")}   // bez „−0.00”
 // --- widmo diody i kolor fali ---
 const spec=(lam,sgx)=>{const d=DIODY[st.dioda],lp=P[d.lp],s=Math.hypot(d.sg,sgx||0);return d.sg/s*Math.exp(-0.5*Math.pow((lam-lp)/s,2))};
 function rgbOf(l){let r=0,g=0,b=0;if(l>=380&&l<440){r=-(l-440)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=-(l-510)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=-(l-645)/65}else if(l<=750){r=1}
