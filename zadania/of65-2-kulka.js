@@ -46,6 +46,12 @@ function draw(D){const G=geo();
  if(st.cm&&D.camPos.x>xv)for(let k=1;k<HS*100;k++){const z=k*0.01,w=k>9?0.0042:0.0024,y0=yv+0.0095-w;S.napis([V(xv+0.0003,y0,z+0.0045),V(xv+0.0003,y0+w,z+0.0045),V(xv+0.0003,y0+w,z+0.0005),V(xv+0.0003,y0,z+0.0005)],String(k),"#55575c")}
  // numery centymetrów wzdłuż bliższego brzegu kartki (kartka przyłożona do ściany pudła, zero przy ścianie)
  if(st.cm&&!st.kalka)for(let k=1;k<PW*100;k++){const x=X0+k*0.01,w=k>9?0.0042:0.0024,y=-PH/2+0.0015;S.napis([V(x-0.0005-w,y+0.004,0.0004),V(x-0.0005,y+0.004,0.0004),V(x-0.0005,y,0.0004),V(x-0.0005-w,y,0.0004)],String(k),"#55575c")}
+ // na pudle: pasek wzdłuż deski zerem przy krawędzi pudła (rozstaw podparć 400 mm) i krótki pionowy pasek przy plastelinie (wysokość spodu deski nad pudłem)
+ const yb=-0.04;S.papierMm({x0:-0.43,x1:0,y0:yb-0.01,y1:yb+0.01,z:HB,warstwa:2});S.tasma({c:V(-0.42,yb,HB),u:V(0,1,0),dl:0.026,szer:0.02});
+ if(st.cm)for(let k=1;k<=41;k++){const x=-k*0.01,w=k>9?0.0042:0.0024,y=yb-0.0095;S.napis([V(x+0.0005,y+0.004,HB+0.0004),V(x+0.0005+w,y+0.004,HB+0.0004),V(x+0.0005+w,y,HB+0.0004),V(x+0.0005,y,HB+0.0004)],String(k),"#55575c")}
+ const yp=-0.031,zt=HB+0.06;D.box(V(-SUP,yp-0.003,HB+0.004),V(0.012,0,0),V(0,0.003,0),V(0,0,0.004),"#3f8f4f",{amb:0.5,spec:0.15});   // grudka plasteliny trzyma pasek pionowo
+ S.papierMmNa([V(-SUP-0.01,yp,HB),V(-SUP+0.01,yp,HB),V(-SUP+0.01,yp,zt),V(-SUP-0.01,yp,zt)],0.02,0.06,2);
+ if(st.cm&&D.camPos.y<yp)for(let k=1;k<=5;k++){const z=HB+k*0.01,x=-SUP+0.0095-0.0024;S.napis([V(x,yp-0.0003,z+0.0045),V(x+0.0024,yp-0.0003,z+0.0045),V(x+0.0024,yp-0.0003,z+0.0005),V(x,yp-0.0003,z+0.0005)],String(k),"#55575c")}
  // pasek na desce przy jej brzegu, zerem przy dolnym końcu — odczyt l (przykładany przełącznikiem)
  if(st.linD){const o=add(add(G.topEnd,V(0,-BW/2+0.001,0)),mul(G.n,0.0002)),e=mul(G.u,0.42),w=V(0,0.016,0);S.papierMmNa([o,add(o,e),add(add(o,e),w),add(o,w)],0.42,0.016,2);
   if(st.cm)for(let k=1;k<=41;k++){const wd=k>9?0.0042:0.0024,p=add(add(o,mul(G.u,k*0.01-0.0005)),V(0,0.0155,0.0003));S.napis([p,add(p,mul(G.u,-wd)),add(add(p,mul(G.u,-wd)),V(0,-0.004,0)),add(p,V(0,-0.004,0))],String(k),"#55575c")}}
@@ -89,8 +95,8 @@ const TOURDEF={exit(){},
  {title:"Układ pomiarowy",cam:camAll,enter(){st.linD=false;st.cm=false;TR.ph="wstep";TR.rows=[];TR.cur=null;TR.rr=null;B=null;st.ball="rest";st.s=0.33;st.dz=0.024;st.marks=[];st.kalka=true},
   pokaz(D,c,viz){const G=geo();viz.ring(c,D,add(G.piv,mul(G.u,0.2)),"deska z gumą","#1f3d63",14);viz.ring(c,D,V(-SUP,0,HB+st.dz/2),"plastelina","#1f3d63",10);viz.ring(c,D,V(-0.2,-BY,HB/2),"pudło","#1f3d63",14);viz.ring(c,D,V(0.2,0,0),"papier z kalką","#1f3d63",14)},
   text:`<p>Deska pokryta gumą leży na kartonowym pudle. Jednym końcem opiera się o krawędź pudła, drugi podpieramy plasteliną — tak ustawiamy niewielkie nachylenie.</p><p>Kulka stacza się po gumie, spada z końca deski i uderza w stół. Na stole, brzegiem dokładnie pod końcem deski, leży papier milimetrowy przykryty kalką: kulka zostawia na nim ślad.</p>`},
- {title:"Nachylenie deski",cam:camPlast,pokaz:showTg,enter(){B=null;st.ball="rest"},
-  text:()=>`<p>Mierzymy, o ile końce deski różnią się wysokością na odcinku między podparciami:</p><span class="tres">$\\Delta z = ${FM(r05(st.dz*1000),1)}\\ \\mathrm{mm}$ na $400\\ \\mathrm{mm}$</span>$$\\operatorname{tg}\\alpha=\\frac{${FM(r05(st.dz*1000),1)}}{400}=${FM(r05(st.dz*1000)/400,4)}$$<p>Nachylenie zmieniamy, dociskając plastelinę albo ją dokładając.</p>`},
+ {title:"Nachylenie deski",cam:camPlast,pokaz:showTg,enter(){B=null;st.ball="rest";st.cm=true},
+  text:()=>`<p>Na pudle przyklejamy pasek papieru milimetrowego wzdłuż deski, zerem na krawędzi pudła, i stawiamy plastelinę $400\ \mathrm{mm}$ od krawędzi. Przy plastelinie ustawiamy pionowo krótki pasek i odczytujemy, na jakiej wysokości nad pudłem jest spód deski. Na krawędzi pudła spód deski leży na samym pudle, więc ten odczyt to od razu różnica wysokości $\Delta z$:</p><span class="tres">$\\Delta z = ${FM(r05(st.dz*1000),1)}\\ \\mathrm{mm}$ na $400\\ \\mathrm{mm}$</span>$$\\operatorname{tg}\\alpha=\\frac{${FM(r05(st.dz*1000),1)}}{400}=${FM(r05(st.dz*1000)/400,4)}$$<p>Nachylenie zmieniamy, dociskając plastelinę albo ją dokładając.</p>`},
  {title:"Długość drogi l",cam:()=>({t:add(geo().topEnd,add(mul(geo().u,st.s/2),V(-0.09,0,0))),yaw:0.0,pitch:0.85,dist:0.62}),pokaz(D,c,viz){if(st.linD)showL(D,c,viz)},enter(){B=null;st.ball="rest";st.linD=false;st.cm=true},
   ruch:{label:"Przyłóż pasek papieru",start(){st.linD=true},tick:()=>true},
   reka:"Przełącznikiem „Pasek papieru: przyłóż do deski” połóż pasek papieru milimetrowego na desce zerem przy jej dolnym końcu i odczytaj, gdzie leży kulka.",
