@@ -37,12 +37,18 @@ Object.assign(sprzet,{
  zaciskiZasilacza(c){return{plus:V(c.x+0.082,c.y-0.13-0.008,c.z+0.035),minus:V(c.x+0.056,c.y-0.13-0.008,c.z+0.035)}},
  // Przewód z wtykami: a, b — końce wtyków (w gnieździe / na zacisku), kA, kB — kierunek, w którym wtyk wychodzi z gniazda.
  // wtyk: "banan" (mierniki, zasilacz), "krokodyl" (zacisk na blaszce), "pin" (płytka stykowa). Przewód leży na stole i sam się układa.
- przewod({a,b,kA=Z,kB=Z,kolor="#c0271d",wtykA="banan",wtykB="banan",luz=0.25,bok=0.4}={}){
+ przewod({a,b,kA=Z,kB=Z,kolor="#c0271d",wtykA="banan",wtykB="banan",luz=0.25,bok=0.4,przez=null}={}){
   const wt=(p,k,typ)=>{if(typ==="pin"){cyl(p,add(p,mul(k,0.006)),0.00032,"#c9ced4",{n:5,metal:40,caps:false});cyl(add(p,mul(k,0.006)),add(p,mul(k,0.014)),0.0011,"#222",{n:8});return add(p,mul(k,0.014))}
    if(typ==="krokodyl"){const s=nrm(cross(k,Z).x||cross(k,Z).y?cross(k,Z):SX);box(add(p,mul(k,0.012)),mul(k,0.013),mul(s,0.0035),mul(nrm(cross(k,s)),0.004),"#b8bdc3",{metal:40,spec:0.6});
     box(add(p,mul(k,0.03)),mul(k,0.008),mul(s,0.0045),mul(nrm(cross(k,s)),0.0048),kolor,{amb:0.5,spec:0.3});return add(p,mul(k,0.038))}
    cyl(p,add(p,mul(k,0.004)),0.0017,"#b9bec4",{n:8,metal:40,spec:0.6,caps:false});cyl(add(p,mul(k,0.004)),add(p,mul(k,0.026)),0.0042,kolor,{n:12,amb:0.5,spec:0.35,r1:0.0034});return add(p,mul(k,0.026))};
-  const A=wt(a,kA,wtykA),B=wt(b,kB,wtykB),d=len(sub(B,A)),reach=Math.max(0.03,d*luz+0.03);
+  const A=wt(a,kA,wtykA),B=wt(b,kB,wtykB);
+  // przez: punkty, którymi ma biec przewód (np. za statywem, z dala od miejsca pomiaru) — gładka krzywa Catmulla–Roma przez wszystkie punkty, nigdy pod blatem
+  if(przez&&przez.length){const K=[A,add(A,mul(kA,0.02)),...przez,add(B,mul(kB,0.02)),B],Q=[];
+   for(let i=0;i<K.length-1;i++){const p0=K[Math.max(0,i-1)],p1=K[i],p2=K[i+1],p3=K[Math.min(K.length-1,i+2)],n=Math.max(2,Math.round(len(sub(p2,p1))/0.008));
+    for(let j=(i?1:0);j<=n;j++){const t=j/n,t2=t*t,t3=t2*t,f=(a,b,c,d)=>0.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3),q=V(f(p0.x,p1.x,p2.x,p3.x),f(p0.y,p1.y,p2.y,p3.y),f(p0.z,p1.z,p2.z,p3.z));Q.push(V(q.x,q.y,Math.max(0.0018,q.z)))}}
+   for(let i=0;i<Q.length-1;i++)cyl(Q[i],Q[i+1],0.0016,kolor,{n:8,amb:0.5,spec:0.3,seg:1});return}
+  const d=len(sub(B,A)),reach=Math.max(0.03,d*luz+0.03);
   const C1=add(A,mul(kA,reach)),C2=add(B,mul(kB,reach));const side=mul(nrm(cross(sub(B,A),Z)),d*bok*0.25);
   const pts=[];const N=Math.max(12,Math.round(d/0.01));for(let i=0;i<=N;i++){const t=i/N,u=1-t;let p=add(add(mul(A,u*u*u),mul(C1,3*u*u*t)),add(mul(C2,3*u*t*t),mul(B,t*t*t)));
    p=add(p,mul(side,Math.sin(Math.PI*t)));const zf=p.z-(reach*1.2+d*0.6)*Math.sin(Math.PI*t);p=V(p.x,p.y,i===0||i===N?p.z:Math.max(0.0018,Math.min(p.z,zf)));pts.push(p)}
