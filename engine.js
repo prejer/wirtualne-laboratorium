@@ -283,7 +283,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.23";
+const VERSION="0.99.24";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -785,7 +785,7 @@ Object.assign(sprzet,{
   // lampki trybu pracy: CV (stałe napięcie) nad pokrętłem U, CC (ograniczenie prądu) nad pokrętłem I
   if(cc!=null){const kq=sprzet.pokretlaZasilacza(c);for(const[k,on,col,lab]of[[kq.U,!cc,"#3cff6a","CV"],[kq.I,cc,"#ff3b2f","CC"]]){const p=V(k.x+0.024,f,c.z+0.078);
    cyl(p,add(p,V(0,-0.003,0)),0.0032,on?col:"#2a2d31",{n:12,amb:on?1:0.4,spec:0.5,shadow:false});
-   sprzet.napis([V(p.x-0.006,f-0.0004,p.z+0.011),V(p.x+0.006,f-0.0004,p.z+0.011),V(p.x+0.006,f-0.0004,p.z+0.005),V(p.x-0.006,f-0.0004,p.z+0.005)],lab,"#d9dce0")}}
+   sprzet.napis([V(p.x-0.008,f-0.0004,p.z+0.0145),V(p.x+0.008,f-0.0004,p.z+0.0145),V(p.x+0.008,f-0.0004,p.z+0.0045),V(p.x-0.008,f-0.0004,p.z+0.0045)],lab,"#d9dce0")/* kafelek prawie kwadratowy — litery bez spłaszczenia */}}
   const kp=sprzet.pokretlaZasilacza(c);for(const[k,a]of[[kp.U,kU],[kp.I,kI]]){cyl(V(k.x,f,k.z),V(k.x,f-0.016,k.z),0.012,"#1b1d21",{n:20,amb:0.45,spec:0.35});
    const u=V(Math.sin(a),0,Math.cos(a));box(add(V(k.x,f-0.0163,k.z),mul(u,0.0075)),mul(u,0.003),mul(SX.x?V(-u.z,0,u.x):SX,0.0007),mul(SY,0.0003),"#f2f2f2",{amb:0.95,shadow:false})}
   const zc=sprzet.zaciskiZasilacza(c);for(const[n,p]of Object.entries(zc)){const col=n==="plus"?"#c0271d":"#16181b";cyl(V(p.x,f,p.z),V(p.x,f-0.008,p.z),0.0075,col,{n:16,amb:0.55,spec:0.4});
@@ -867,7 +867,7 @@ Object.assign(sprzet,{
   for(const[dx,col]of[[-0.014,"#c0392b"],[0.014,"#3a7d44"]])cyl(P(dx,-0.018,z-0.0005),P(dx,-0.018,z+0.0018),0.0055,col,{n:14,amb:0.5});
   if(biegnie)stripNow(P(0.02,0.0015,z),P(0.023,0.0015,z),0.0016,"#e74c3c",3)},
  // Napis (cyfry, znaczki) na powierzchni: pts jak w wyświetlaczu, tekst jasny/ciemny, tło przezroczyste.
- napis(pts,tekst,kolor="#f2f2f2"){texQuadNow(pts,[0,0,1,0,1,1,0,1],"lbl:"+tekst+"|"+kolor,128,(g,S)=>{g.clearRect(0,0,S,S);g.fillStyle=kolor;g.font=`700 ${Math.round(S*0.8)}px system-ui,sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText(tekst,S/2,S*0.55)})}
+ napis(pts,tekst,kolor="#f2f2f2"){texQuadNow(pts,[0,0,1,0,1,1,0,1],"lbl:"+tekst+"|"+kolor,128,(g,S)=>{g.clearRect(0,0,S,S);g.fillStyle=kolor;g.font=`700 ${Math.round(S*0.8)}px system-ui,sans-serif`;const tw=g.measureText(tekst).width;if(tw>S*0.94)g.font=`700 ${Math.round(S*0.8*S*0.94/tw)}px system-ui,sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText(tekst,S/2,S*0.55)})}
 });
 
 // ---------- pokaz rozwiązania: krok po kroku, przewijany tylko przez człowieka ----------
