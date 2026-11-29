@@ -54,7 +54,7 @@ const sprzet={
   cyl(V(x,y,0.05),V(x,y,0.14),0.017,"#1c1e22",{n:12,...sm});cyl(V(x,y,0.14),V(x,y,0.40),0.0125,blk,{n:12,...sm});
   cyl(V(x,y,0.395),V(x,y,0.425),0.016,"#1c1e22",{n:12});cyl(V(x,y+0.012,0.41),V(x,y+0.04,0.41),0.004,"#1c1e22",{n:6});cyl(V(x,y+0.04,0.41),V(x,y+0.046,0.41),0.012,"#1c1e22",{n:8});
   cyl(V(x,y,0.425),V(x,y,H-0.02),0.0095,"#3a3e44",{n:12,metal:20,spec:0.4});
-  box(V(x,y,H),mul(SX,0.018),mul(SY,0.024),mul(Z,0.022),"#1c1e22",sm);cyl(V(x-0.018,y,H),V(x-0.045,y,H),0.004,"#1c1e22",{n:6});cyl(V(x-0.045,y,H),V(x-0.05,y,H),0.016,"#1c1e22",{n:6,r1:0.006});
+  box(V(x,y,H),mul(SX,0.018),mul(SY,0.024),mul(Z,0.022),"#1c1e22",sm);cyl(V(x-0.018,y,H),V(x-0.04,y,H),0.004,"#1c1e22",{n:6});cyl(V(x-0.04,y,H),V(x-0.046,y,H),0.012,"#1c1e22",{n:8});   // pokrętło jak na kolumnie
   cyl(V(x,by-belka/2,H),V(x,by+belka/2,H),0.0125,"#1a1c20",{n:14,seg:0.04,metal:18,spec:0.3,capCol:"#33373d"})},
  // Ścisk stolarski typu F na krawędzi blatu (krawędź y=0, blat z∈[−th,0]). x: położenie wzdłuż krawędzi,
  // zGora: wysokość dolnej powierzchni górnej szczęki (dociska przedmiot leżący na krawędzi).
