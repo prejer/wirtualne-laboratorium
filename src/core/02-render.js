@@ -44,7 +44,9 @@ function shadeC(col,n,o,cen){const b=rgba(col);let d=dot(n,LIGHT);if(o.two)d=Mat
 let OP=[],TR=[],TX=[],DL=[],shadowPolys=[];   // nieprzezroczyste trójkąty, przezroczyste wielokąty, taśmy z teksturą
 function pushPoly(arr,pts,c){for(let i=1;i<pts.length-1;i++)for(const p of[pts[0],pts[i],pts[i+1]])arr.push(p.x,p.y,p.z,c[0],c[1],c[2],c[3])}
 function poly(pts,c){if(pts.length<3)return;if(c[3]<0.999){TR.push({pts,c,z:dz(mul(pts.reduce((s,p)=>add(s,p),V(0,0,0)),1/pts.length))});return}pushPoly(OP,pts,c)}
-function quadNow(pts,col,layer){if(layer){const c=rgba(col);DL.push({pts,c,layer});return}poly(pts,rgba(col))}
+// płaskie wielokąty (papier, taśmy, przezroczysta linijka) też rzucają cień, jeśli stoją lub wiszą nad blatem i nie są prawie przezroczyste
+function castFlat(pts,c){if(c[3]<0.4)return;let lo=1e9,hi=-1e9;for(const p of pts){if(p.z<lo)lo=p.z;if(p.z>hi)hi=p.z}if(hi>0.004&&(hi-lo>0.003||lo>0.004))shadowPolys.push(pts)}
+function quadNow(pts,col,layer){const c=rgba(col);castFlat(pts,c);if(layer){DL.push({pts,c,layer});return}poly(pts,c)}
 function face(pts,n,col,o){o=o||{};const c=mul(pts.reduce((s,p)=>add(s,p),V(0,0,0)),1/pts.length);if(o.shadow!==false)shadowPolys.push(pts);
  if(!o.two&&dot(n,sub(CB.pos,c))<=0)return;poly(pts,shadeC(col,n,o,c))}
 // linia o grubości w [m] — wstęga zwrócona do kamery, nie cieńsza niż ~1,2 px
@@ -169,10 +171,10 @@ function scene(view,pip){VW=view.w;VH=view.h;VX=view.x;VY=view.y;isPip=pip;camBa
    const ls=[...new Set(DL.map(d=>d.layer))].sort((a,b)=>a-b);for(const L of ls){gl.polygonOffset(-1,-4*L);const a=[];for(const d of DL)if(d.layer===L)pushPoly(a,d.pts,d.c);drawColor(a,M)}
    gl.disable(gl.POLYGON_OFFSET_FILL);gl.disable(gl.BLEND);gl.depthMask(true)}                // 1b) płaskie warstwy leżące na powierzchni (kartki, ślady) — kolejność warstw, bez migotania
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-14);
-  gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,0xff);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);if(!LQ)drawColor(shadowData(T.shadowArea),M);gl.disable(gl.STENCIL_TEST); // 2) cienie
-  gl.disable(gl.POLYGON_OFFSET_FILL);const tr=[];TR.sort((a,b)=>b.z-a.z).forEach(t=>pushPoly(tr,t.pts,t.c));drawColor(tr,M);   // 3) półprzezroczyste (od najdalszych)
-  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-18);drawTapes(M);gl.disable(gl.POLYGON_OFFSET_FILL);                      // 4) podziałki taśm i linijek
+  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-18);drawTapes(M);gl.disable(gl.POLYGON_OFFSET_FILL);                      // 2) podziałki taśm, linijek, siatki papieru
+  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-26);   // 3) cienie — po teksturach, żeby padały też na papier i taśmy leżące na stole
+  gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,0xff);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);if(!LQ)drawColor(shadowData(T.shadowArea),M);gl.disable(gl.STENCIL_TEST);
+  gl.disable(gl.POLYGON_OFFSET_FILL);const tr=[];TR.sort((a,b)=>b.z-a.z).forEach(t=>pushPoly(tr,t.pts,t.c));drawColor(tr,M);   // 4) półprzezroczyste (od najdalszych)
   gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST)}
  const c=ctx;c.save();c.beginPath();c.rect(VX,VY,VW,VH);c.clip();
  if(!pip&&mode==="nauka"&&T.learn)T.learn(D,ctx,viz);if(!pip&&typeof TOUR!=="undefined"&&TOUR){const s=T.tour.steps[TOUR.i];if(s&&s.pokaz)s.pokaz(D,ctx,viz)}if(!pip)drawGrabUI(ctx);
