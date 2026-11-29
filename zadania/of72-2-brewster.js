@@ -78,7 +78,7 @@ function jasnosc(){const g=glint(eyePos());if(!g)return null;return 100*g.I/((g.
 function alfaB(){let lo=1.2,hi=1.5608;for(let k=0;k<60;k++){const a=(lo+hi)/2,e=1e-5,f=x=>fresnel(Math.cos(x)).Rp;f(a+e)<f(a-e)?lo=a:hi=a}return(lo+hi)/2}
 const X0=()=>xB(0.03)*0.7;   // położenie startowe kroków 4–5: wyraźnie przed kątem Brewstera
 const psiB=()=>-P.beta*Math.PI/180;   // polaryzator wygasza odblask, gdy jego oś jest pozioma, czyli dłuższa krawędź nachylona o β
-const TR={ph:"wstep",d:0,pts:[[],[]],n:[null,null],ab:null,anim:null};
+let lastPos="";const TR={ph:"wstep",d:0,pts:[[],[]],n:[null,null],ab:null,anim:null};
 function animTo(o,dur){TR.anim={t0:simT,d:dur,a:{x:st.x,y:st.y,psi:st.psi},b:{...{x:st.x,y:st.y,psi:st.psi},...o}}}
 function animStep(){const A=TR.anim;if(!A)return true;if(TR.follow&&LAB.camSet)LAB.camSet(TR.follow());const u=Math.min(1,(simT-A.t0)/A.d),e=u<0.5?2*u*u:1-2*(1-u)**2;for(const k of["x","y","psi"])st[k]=A.a[k]+(A.b[k]-A.a[k])*e;if(u>=1){TR.anim=null;return true}return false}
 // położenie wygaszenia, jakie znajduje uczeń: prawdziwe x z dokładnością ~1,5 mm (trudno trafić środek płytki)
@@ -117,7 +117,7 @@ const TOURDEF={exit(){TR.anim=null;TR.follow=null},
   text:`<p>Powierzchnię płytki ustawiamy wzdłuż linii papieru milimetrowego. Sprawdzamy to w odbiciu: linie papieru widziane w płytce muszą być równoległe do linii widzianych bezpośrednio.</p><p>Wtedy odległości $x$ (wzdłuż płytki, od jej środka) i $y$ (od płytki) odczytamy wprost z kratki.</p>`},
  {title:"Kąt Brewstera",cam:()=>({t:V(-0.04,-0.025,0.01),yaw:0,pitch:1.35,dist:0.36}),pokaz:showRays,
   text:()=>`<p>Pod kątem Brewstera promień odbity i załamany są prostopadłe: $\\alpha+\\beta=90^\\circ$. Z prawa Snella $\\sin\\alpha=n\\sin\\beta=n\\cos\\alpha$, więc</p>$$n=\\operatorname{tg}\\alpha=\\frac{x}{y}$$<p>Światło odbite pod tym kątem drga tylko równolegle do płytki, czyli pionowo. Polaryzator z poziomą osią całkowicie je wygasi.</p>`},
- {title:"Obracamy polaryzator",cam:camOko,enter(){TR.follow=null;TR.ph="czer";st.dioda=0;st.y=0.03;st.x=X0();st.psi=0},
+ {title:"Obracamy polaryzator",cam:camOko,enter(){TR.follow=camOko;TR.ph="czer";st.dioda=0;st.y=0.03;st.x=X0();st.psi=0},
   ruch:{label:"Obróć polaryzator",start(){st.psi=0;animTo({psi:psiB()},4)},tick:animStep},
   reka:"W widoku Oko obracaj polaryzator suwakiem „Obrót polaryzatora” (albo chwytając jego róg), aż odblask będzie najsłabszy.",
   text:()=>`<p>Dioda stoi w pobliżu kąta Brewstera, ale jeszcze nie dokładnie pod nim. Obracamy polaryzator i patrzymy na odblask w płytce: przy jednym ustawieniu wyraźnie słabnie. Całkiem zgaśnie dopiero w następnym kroku, gdy trafimy diodą w kąt Brewstera.</p><span class="tres">nachylenie krawędzi: ${F(Math.abs(st.psi)*180/Math.PI,0)}° · ${jasTxt()}</span><p>Oś polaryzatora jest wtedy pozioma. To ustawienie zostawiamy do końca pomiarów.</p><p class="twhy"><b>Dlaczego gaśnie?</b> Światło diody drga we wszystkich kierunkach. Krzem odbija jednak głównie drgania pionowe (równoległe do płytki) — pozioma składowa prawie się nie odbija, bo dioda stoi blisko kąta Brewstera. Polaryzator z poziomą osią zatrzymuje drgania pionowe, więc z odblasku zostaje niewiele.</p>`},
@@ -173,5 +173,7 @@ LAB.defineTask({id:"of72-2-brewster",hasTimeScale:false,tour:TOURDEF,
   if(g){const s=0.012*Math.sqrt(g.F.Rs),p=0.012*Math.sqrt(g.F.Rp)*4,m=add(C0,mul(eyeDir(),0.06)),h=nrm(cross(Z,eyeDir()));viz.arrow(c,D,m,V(0,0,s),"#8e44ad","E_s");viz.arrow(c,D,m,mul(h,p),"#16a085","E_p ×4")}
   viz.dim(c,D,V(-st.x,-0.002,0),V(0,-0.002,0),"x","#555");viz.dim(c,D,V(-st.x,-st.y,0),V(-st.x,0,0),"y","#555")},
  init(env){P=env.P;gauss=env.gauss||gauss;window.OF72_TEST={st,P:()=>P,glint,fresnel,eyeDir,C0,polC,TR:()=>TR,rec,nFit,recAB,xB,alfaB,jasnosc,psiB}},
- update(dt){simT+=dt},status(){return""},getState:()=>({...st}),setState(o){Object.assign(st,o)}});
+ update(dt){simT+=dt;
+  // w przewodniku: gdy uczeń sam przesuwa diodę (suwak lub chwyt), oko z polaryzatorem jedzie razem z nią — kamera podąża tylko przy zmianie położenia, więc można też obracać widok
+  const k=st.x.toFixed(5)+","+st.y.toFixed(5);if(k!==lastPos){if(TR.follow&&!TR.anim&&lastPos&&LAB.camSet)LAB.camSet(TR.follow());lastPos=k}},status(){return""},getState:()=>({...st}),setState(o){Object.assign(st,o)}});
 })();
