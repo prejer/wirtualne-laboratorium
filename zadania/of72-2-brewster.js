@@ -5,7 +5,7 @@
 (()=>{const{V,add,sub,mul,dot,len,nrm,cross,Z}=LAB;const S=LAB.sprzet;let P={},gauss=()=>0;
 const TB={x0:-0.5,x1:0.5,y0:-0.4,y1:0.3},H0=0.026,WH=0.015,DPOL=0.13;
 const DIODY=[{n:"czerwona",kol:"#e3261c",nk:"nR",k:0.016,lam:660},{n:"niebieska",kol:"#2d6bff",nk:"nB",k:0.09,lam:460}];
-const st={x:0.09,y:0.06,psi:0,dioda:0};
+const st={x:0.07,y:0.03,psi:0,dioda:0};   // tg α_B ≈ 4 dla krzemu: dioda blisko płytki (y do 4,5 cm), żeby wygaszenie x = n·y mieściło się na papierze
 const LEDp=()=>V(-st.x,-st.y,H0);const C0=V(0,0,H0);
 const eyeDir=()=>nrm(V(st.x,-st.y,0));                                   // kierunek odbicia od środka płytki
 const polC=()=>add(C0,mul(eyeDir(),DPOL));
@@ -146,7 +146,7 @@ const TOURDEF={exit(){TR.anim=null;TR.follow=null},
 LAB.defineTask({id:"of72-2-brewster",hasTimeScale:false,tour:TOURDEF,
  // suwaki: diodę i polaryzator ustawia się bez chwytania w scenie — w widoku Oko kamera i polaryzator jadą razem z linią odbicia, odblask zostaje na środku kadru (bez liczb: odległości odczytuje się z papieru)
  sliders:[{label:"Dioda wzdłuż płytki",min:0.01,max:0.21,step:0.0002,get:()=>st.x,set:v=>{st.x=v}},
-  {label:"Dioda od płytki",min:0.01,max:0.2,step:0.0002,get:()=>st.y,set:v=>{st.y=v}},
+  {label:"Dioda od płytki",min:0.01,max:0.045,step:0.0001,get:()=>st.y,set:v=>{st.y=v}},
   {label:"Obrót polaryzatora",min:-Math.PI/2,max:Math.PI/2,step:0.002,get:()=>Math.atan2(Math.sin(2*st.psi),Math.cos(2*st.psi))/2,set:v=>{st.psi=v}}],
  meta:{kicker:"LXXII OF · II etap · 2022/23",title:"Kąt Brewstera dla krzemu",desc:"Płytka krzemowa, polaryzator, diody czerwona i niebieska, papier milimetrowy. Wyznacz n krzemu i oś polaryzatora."},
  task:{"wstep": "Gdy światło pada pod kątem Brewstera $\\alpha_B$, wiązka odbita drga tylko w jednej płaszczyźnie — równolegle do powierzchni płytki — a kierunki wiązki odbitej i załamanej tworzą kąt prosty.", "wzor": "\\operatorname{tg}\\alpha_B = n", "sprzet": ["płytka krzemowa o płaskiej powierzchni (przyklejona do rolki taśmy)", "polaryzator liniowy", "czerwona i niebieska dioda LED z opornikami zabezpieczającymi", "bateria i przewody połączeniowe", "papier milimetrowy", "rolka taśmy klejącej", "nożyczki"], "zadania": [["A)", "Ustal, pod jakim kątem do dłuższego boku polaryzatora leży jego oś polaryzacji."], ["B)", "Zmierz współczynnik załamania krzemu osobno dla czerwonej i dla niebieskiej diody."]]},
@@ -160,7 +160,7 @@ LAB.defineTask({id:"of72-2-brewster",hasTimeScale:false,tour:TOURDEF,
   {label:"Polaryzator",tip:"Zbliżenie polaryzatora i kartki z kratką — do odczytu nachylenia jego dłuższej krawędzi (część A zadania)",track:"full",cam:camPol}],
  movables:[
   {id:"dx",label:"Dioda wzdłuż płytki",hint:"zmienia x",grab:()=>({p:add(LEDp(),V(0,0,0.012)),r:0.012,axis:V(-1,0,0),onMove:ds=>{st.x=Math.max(0.01,Math.min(0.21,st.x+ds))}})},
-  {id:"dy",label:"Dioda od płytki",hint:"zmienia y",grab:()=>({p:add(LEDp(),V(0,-0.03,0.0)),r:0.012,axis:V(0,-1,0),onMove:ds=>{st.y=Math.max(0.02,Math.min(0.2,st.y+ds))}})},
+  {id:"dy",label:"Dioda od płytki",hint:"zmienia y",grab:()=>({p:add(LEDp(),V(0,-0.03,0.0)),r:0.012,axis:V(0,-1,0),onMove:ds=>{st.y=Math.max(0.01,Math.min(0.045,st.y+ds))}})},
   // polaryzator obraca się „po okręgu” wokół swojego środka (przeciągnij róg dookoła) — bez ograniczenia kąta
   {id:"pol",label:"Obrót polaryzatora",hint:"przeciągnij dookoła",grab:()=>{const pc=polC(),pn=eyeDir(),h=nrm(cross(Z,pn)),c=Math.cos(st.psi),sn=Math.sin(st.psi),eu=add(mul(h,c),mul(Z,sn)),ev=add(mul(h,-sn),mul(Z,c));
    return{p:add(pc,add(mul(eu,0.025),mul(ev,0.015))),r:0.012,axis:add(mul(eu,-0.5),ev),rot:{c:pc,n:pn},onMove:d=>{st.psi=Math.atan2(Math.sin(st.psi+d),Math.cos(st.psi+d))}}}}],
