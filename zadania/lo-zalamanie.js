@@ -43,6 +43,8 @@ LAB.defineTask({id:"lo-zalamanie",hasTimeScale:false,
  params:{n:{min:1.475,max:1.515}},
  scene:{table:TB,draw,light:V(0.3,-0.5,1)},
  views:[{label:"Z góry",cam:()=>({t:V(0,-0.03,0),yaw:Math.PI,pitch:1.565,dist:0.62})},{label:"3D",cam:()=>({t:V(0,0.0,0.0),yaw:Math.PI+0.5,pitch:0.62,dist:0.6})},{label:"Środek",cam:()=>({t:O,yaw:Math.PI,pitch:1.565,dist:0.18})}],
+ // panel z boku: suwaki (Przemieszczanie) i przełączniki zamiast dolnego paska
+ sliders:[{label:"Laser (po obwodzie tarczy)",min:-89,max:89,step:0.05,get:()=>st.phi,set:v=>{st.phi=v}}],
  movables:[{id:"laser",label:"Laser",hint:"przesuwaj po obwodzie tarczy",grab:()=>{const d=dirA(st.phi);return{p:add(O,mul(d,0.215)),r:0.02,axis:V(-d.y,d.x,0),onMove:ds=>{st.phi=Math.max(-89,Math.min(89,st.phi+ds/0.215*180/Math.PI))}}}}],
  actions:[{icon:"slide",label:()=>st.flip?"Półwalec: powietrze → szkło":"Półwalec: szkło → powietrze",tip:"Obróć półwalec o 180°",run:()=>{st.flip=!st.flip}},
   {icon:"pencil",label:()=>"Laser: "+LAS[st.laser].n,tip:"Zmień laser",run:()=>{st.laser=(st.laser+1)%2}},

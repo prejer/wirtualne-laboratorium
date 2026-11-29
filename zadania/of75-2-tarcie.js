@@ -85,6 +85,9 @@ LAB.defineTask({id:"of75-2-tarcie",hasTimeScale:true,
  params:{fs:{min:0.16,max:0.32},kRatio:{min:0.72,max:0.90}},
  scene:{table:{x0:TX0,x1:TX1,y0:TY0,y1:0,th:TTH,floor:FLOOR},draw},
  views:[{label:"3D",cam:()=>({t:V(0.03,-0.05,0.2),yaw:Math.PI-0.6,pitch:0.22,dist:1.45})},{label:"Przód",cam:()=>({t:V(0.02,0,0.2),yaw:Math.PI,pitch:0.04,dist:1.35})},{label:"Bok",cam:()=>({t:V(0,-0.12,0.28),yaw:-Math.PI/2,pitch:0.08,dist:1.35})},{label:"Góra",cam:()=>({t:V(0,-0.15,0),yaw:Math.PI,pitch:1.56,dist:1.5})}],
+ // panel z boku: suwaki (Przemieszczanie) i przełączniki zamiast dolnego paska
+ sliders:[{label:"Nakrętka (odchyl i puść)",min:-LT/2+0.02,max:LT/2-0.02,step:0.0005,get:()=>rib.s,onStart:()=>{if(rib.on){rib.held=true;rib.v=0}},set:v=>{if(rib.on){rib.held=true;rib.v=0;rib.s=v}},onEnd:release},
+  {label:"Węzeł na poprzeczce",min:-0.25,max:0.06,step:0.0005,get:()=>st.ya,onStart:()=>{knotHeld=true},set:v=>setYa(v),onEnd:()=>{knotHeld=false;release()}}],
  movables:[
   {id:"nut",label:"Nakrętka",hint:"odchyl wzdłuż rurki i puść",grab:()=>rib.on?{p:nutPos(),r:0.019,axis:V(1,0,0),onStart:()=>{rib.held=true;rib.v=0;0},onMove:ds=>{rib.s=Math.max(-LT/2+0.02,Math.min(LT/2-0.02,rib.s+ds))},onEnd:release}:null},
   {id:"knot",label:"Węzeł na poprzeczce",hint:"przesuwaj wzdłuż poprzeczki",grab:()=>({p:anchor(),r:0.02,axis:V(0,1,0),onStart:()=>{knotHeld=true;0},onMove:ds=>setYa(st.ya+ds),onEnd:()=>{knotHeld=false;release()}})}],

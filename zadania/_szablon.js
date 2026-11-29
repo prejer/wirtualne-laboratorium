@@ -11,6 +11,8 @@ LAB.defineTask({id:"szablon",hasTimeScale:true,   // false dla układów statycz
  params:{m:{min:0.09,max:0.11}},
  scene:{draw,shadowArea:[V(-0.5,-0.4,0),V(0.6,-0.4,0),V(0.6,0.4,0),V(-0.5,0.4,0)]},
  views:[{label:"3D",cam:()=>({t:V(0.05,0,0.05),yaw:0.6,pitch:0.4,dist:0.8})}],
+ // panel z boku: każdy przesuwalny przedmiot ma suwak (bez liczb — wartości odczytuje się w scenie); przełączniki (actions) trafiają do tego samego panelu
+ sliders:[{label:"…",min:0,max:1,step:0.001,get:()=>0,set:v=>{}}],   // opcjonalnie onStart/onEnd (np. „odchyl i puść”)
  movables:[{id:"block",label:"Klocek",hint:"przesuń wzdłuż stołu",grab:()=>({p:V(st.x,0,0.04),axis:V(1,0,0),r:0.03,onMove:ds=>{st.x+=ds}})}],
  actions:[{icon:"hand",label:"Ustaw na zero",tip:"…",run:()=>{st.x=0}}],
  init(env){P=env.P},update(dt){},status(){return""},getState:()=>({...st}),setState(o){Object.assign(st,o)}});

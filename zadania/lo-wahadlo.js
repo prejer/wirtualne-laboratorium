@@ -33,6 +33,9 @@ LAB.defineTask({id:"lo-wahadlo",hasTimeScale:true,
  views:[{label:"Z boku",cam:()=>({t:V(0,0.11,0.06),yaw:Math.PI,pitch:0.04,dist:2.0})},{label:"3D",cam:()=>({t:V(0,0,0.1),yaw:2.6,pitch:0.3,dist:1.9})},
   {label:"Kulka",cam:()=>({t:add(PIV,V(0,0,-Lc())),yaw:Math.PI,pitch:0.05,dist:0.35})},{label:"Zaczep",cam:()=>({t:add(PIV,V(0,0,-0.04)),yaw:Math.PI-0.25,pitch:0.15,dist:0.25})},
   {label:"Stoper",cam:()=>({t:V(0.16,-0.07,0.01),yaw:0.0,pitch:1.1,dist:0.2})}],
+ // panel z boku: suwaki (Przemieszczanie) i przełączniki zamiast dolnego paska
+ sliders:[{label:"Kulka (odchyl i puść)",min:-1.3,max:1.3,step:0.002,get:()=>st.th,onStart:()=>{st.held=true;st.om=0},set:v=>{st.held=true;st.om=0;st.th=v},onEnd:()=>{st.held=false;st.om=0;tHalf=[];lastSign=0}},
+  {label:"Długość nici",min:0.15,max:1.35,step:0.001,get:()=>st.L,set:v=>{st.th=0;st.om=0;st.L=v}}],
  movables:[
   {id:"bob",label:"Kulka",hint:"odchyl i puść",grab:()=>({p:bob(),r:0.02,axis:V(Math.cos(st.th),0,Math.sin(st.th)),onStart:()=>{st.held=true;st.om=0},onMove:ds=>{st.th=Math.max(-1.3,Math.min(1.3,st.th+ds/Lc()))},onEnd:()=>{st.held=false;st.om=0;tHalf=[];lastSign=0}})},
   {id:"len",label:"Długość nici",hint:"przeciągnij nić przez zacisk",grab:()=>({p:add(PIV,V(0,0,-0.03)),r:0.012,axis:Z,onStart:()=>{st.th=0;st.om=0},onMove:ds=>{st.L=Math.max(0.15,Math.min(1.35,st.L-ds*2))}})}],

@@ -111,6 +111,10 @@ LAB.defineTask({id:"of59-2-brzeszczot",hasTimeScale:true,tour:TOURDEF,
  scene:{table:TB,draw,light:V(0.4,-0.3,1)},
  views:[{label:"Z boku",cam:()=>({t:V(0,0.13,-0.01),yaw:Math.PI/2-0.02,pitch:0.04,dist:0.45})},{label:"3D",cam:()=>({t:V(0,0.08,-0.02),yaw:2.2,pitch:0.35,dist:0.75})},
   {label:"Koniec",cam:()=>({t:V(-0.01,YC+st.L,-0.01),yaw:Math.PI/2-0.02,pitch:0.03,dist:0.13})},{label:"Ścisk",cam:()=>({t:V(0.02,-0.04,0.02),yaw:-0.5,pitch:0.45,dist:0.35})}],
+ // panel z boku: suwaki (Przemieszczanie) i przełączniki zamiast dolnego paska
+ sliders:[{label:"Koniec brzeszczotu (odegnij i puść)",min:-0.04,max:0.04,step:0.0002,get:()=>q,onStart:()=>{held=true;qd=0},set:v=>{held=true;q=v},onEnd:()=>{held=false;qd=0;if(Math.abs(q)>0.004){tRel=simT;tAir=-1;lastDet=0}}},
+  {label:"Brzeszczot w ścisku (L)",min:0.10,max:0.29,step:0.0005,get:()=>st.L,onStart:()=>{q=0;qd=0},set:v=>{st.L=v}},
+  {label:"Spinacz",min:0.014,max:0.08,step:0.0005,get:()=>st.clipD,set:v=>{st.clipD=v}}],
  movables:[
   {id:"tip",label:"Koniec brzeszczotu",hint:"odegnij i puść",grab:()=>({p:V(BX,YC+st.L-0.003,surf(st.L-0.003,mech())),r:0.012,axis:Z,onStart:()=>{held=true;qd=0},onMove:ds=>{q=Math.max(-0.04,Math.min(0.04,q+ds))},onEnd:()=>{held=false;qd=0;if(Math.abs(q)>0.004){tRel=simT;tAir=-1;lastDet=0}}})},
   {id:"blade",label:"Brzeszczot w ścisku",hint:"wysuń lub wsuń — zmienia L",grab:()=>({p:V(BX,-0.12,0.001),r:0.014,axis:V(0,1,0),onStart:()=>{q=0;qd=0},onMove:ds=>{st.L=Math.max(0.10,Math.min(0.29,st.L+ds))}})},

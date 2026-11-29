@@ -154,6 +154,11 @@ LAB.defineTask({id:"of56-2-led-cd",hasTimeScale:false,tour:TOURDEF,
   {label:"Wysokość H",tip:"Linijka pionowa przy diodzie — odczyt wysokości H nad płytą",track:true,cam:camH},
   {label:"Multimetr",tip:"Wyświetlacz multimetru (napięcie na oporniku albo na diodzie)",cam:()=>({t:V(0.3,0.17,0.02),yaw:0,pitch:0.95,dist:0.3})},
   {label:"Zasilacz",tip:"Zasilacz z pokrętłem napięcia i opornik 460 Ω",cam:()=>({t:V(-0.27,0.13,0.03),yaw:-0.15,pitch:0.62,dist:0.5})}],
+ // panel z boku: suwaki (Przemieszczanie) i przełączniki zamiast dolnego paska
+ sliders:[{label:"Płyta CD",min:-0.05,max:0.3,step:0.0002,get:()=>st.x,set:v=>{st.x=v}},
+  {label:"Wysokość diody",min:0.12,max:0.4,step:0.0005,get:()=>st.H,set:v=>{st.H=v}},
+  {label:"Pokrętło U",min:0,max:12,step:0.01,get:()=>st.U,set:v=>{st.U=v}},
+  {label:"Linijka",min:-0.3,max:0.3,step:0.0005,get:()=>st.linX,set:v=>{st.linX=linOK(v,v-st.linX)}}],
  movables:[
   {id:"cd",label:"Płyta CD",hint:"przesuwaj wzdłuż znacznika",grab:()=>({p:add(cdC(),V(0.035,0.02,0.002)),r:0.02,axis:V(1,0,0),onMove:ds=>{st.x=Math.max(-0.3,Math.min(0.3,st.x+ds))}})},
   {id:"led",label:"Wysokość diody",hint:"przesuń łapę statywu",grab:()=>({p:V(0,0.17,st.H+0.03),r:0.015,axis:Z,onMove:ds=>{st.H=Math.max(0.12,Math.min(0.40,st.H+ds))}})},

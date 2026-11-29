@@ -46,6 +46,8 @@ LAB.defineTask({id:"of71-2-rc",hasTimeScale:true,
  scene:{table:TB,draw,light:V(0.3,-0.5,1)},
  views:[{label:"Stół",cam:()=>({t:V(0,-0.02,0.02),yaw:0.15,pitch:0.85,dist:0.75})},{label:"Miernik i stoper",cam:()=>({t:V(0.16,-0.12,0.02),yaw:-0.1,pitch:0.95,dist:0.36})},
   {label:"Skrzynka",cam:()=>({t:add(BOX,V(0,0,0.04)),yaw:0.2,pitch:0.7,dist:0.3})}],
+ // panel z boku: suwaki (Przemieszczanie) i przełączniki zamiast dolnego paska
+ sliders:[],
  movables:[],
  actions:[
   {icon:"thread",label:()=>"V(+) → "+nm(st.mV),tip:"Czerwony przewód woltomierza: przełóż na następny zacisk",run:cyc("mV")},

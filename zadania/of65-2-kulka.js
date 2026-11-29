@@ -56,6 +56,11 @@ LAB.defineTask({id:"of65-2-kulka",hasTimeScale:true,
  views:[{label:"Z boku",cam:()=>({t:V(0.02,0,0.17),yaw:0,pitch:0.16,dist:0.75})},{label:"3D",cam:()=>({t:V(-0.02,0,0.14),yaw:0.7,pitch:0.4,dist:1.1})},
   {label:"Start",cam:()=>({t:ballOnBoard(st.s),yaw:0.35,pitch:0.45,dist:0.2})},{label:"Kalka",cam:()=>({t:V(st.papX+0.1,0,0),yaw:0,pitch:1.45,dist:0.32})},
   {label:"Koniec deski",cam:()=>({t:add(geo().topEnd,V(0.01,0,-0.01)),yaw:0.05,pitch:0.08,dist:0.14})}],
+ // panel z boku: suwaki (Przemieszczanie) i przełączniki zamiast dolnego paska
+ sliders:[{label:"Kulka (start na desce)",min:0.02,max:LB-OV-0.02,step:0.0005,get:()=>st.s,onStart:()=>{B=null;st.ball="rest"},set:v=>{B=null;st.ball="rest";st.s=v}},
+  {label:"Plastelina (nachylenie)",min:0.004,max:0.07,step:0.0002,get:()=>st.dz,set:v=>{st.dz=v;if(!B)st.ball="rest"}},
+  {label:"Papier z kalką",min:0,max:0.55,step:0.001,get:()=>st.papX,set:v=>{st.papX=v}},
+  {label:"Linijka pionowa",min:0.0005,max:0.6,step:0.0005,get:()=>st.linX,set:v=>{st.linX=v}}],
  movables:[
   {id:"ball",label:"Kulka",hint:"ustaw miejsce startu na desce",grab:()=>({p:ballOnBoard(st.s),r:0.014,axis:geo().u,onStart:()=>{B=null;st.ball="rest"},onMove:ds=>{st.s=Math.max(0.02,Math.min(LB-OV-0.02,st.s+ds))}})},
   {id:"plast",label:"Plastelina",hint:"dociśnij lub dołóż — zmienia nachylenie",grab:()=>({p:V(-SUP,-0.014,HB+st.dz/2),r:0.015,axis:Z,onMove:ds=>{st.dz=Math.max(0.004,Math.min(0.07,st.dz+ds));if(!B)st.ball="rest"}})},
