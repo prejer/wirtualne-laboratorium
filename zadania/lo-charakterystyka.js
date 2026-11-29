@@ -6,7 +6,8 @@
 const TB={x0:-0.55,x1:0.55,y0:-0.4,y1:0.4},RV=1e7,T0=295;
 const EL=[{n:"opornik 47 Ω"},{n:"żarówka 6 V / 0,15 A"},{n:"dioda krzemowa"},{n:"dioda LED czerwona"}];
 const ZA={A:[{n:"20 mA",max:0.01999,f:i=>(i*1000).toFixed(2),RA:10},{n:"200 mA",max:0.1999,f:i=>(i*1000).toFixed(1),RA:1}],V:[{n:"2 V",max:1.999,f:v=>v.toFixed(3)},{n:"20 V",max:19.99,f:v=>v.toFixed(2)}]};
-const st={el:1,U:0,Ilim:0.2,odw:false,vPos:0,zA:1,zV:1,T:T0,dA:"",dV:"",spalona:false};let tD=0,circ={Ue:0,I:0,Ia:0,Uv:0,Us:0,cc:false};
+const ILIM=0.18;   // ograniczenie prądu ustawione na stałe w zasilaczu (żarówka 6 V potrzebuje 0,15 A)
+const st={el:1,U:0,Ilim:ILIM,odw:false,vPos:0,zA:1,zV:1,T:T0,dA:"",dV:"",spalona:false};let tD=0,circ={Ue:0,I:0,Ia:0,Uv:0,Us:0,cc:false};
 // prąd elementu przy napięciu U na jego zaciskach (bieżąca temperatura żarnika)
 function Rbulb(T){return P.R0*Math.pow(T/T0,1.21)}
 function Ie(U){const e=st.el,sg=st.odw&&e>=2?-1:1,u=U*sg;let I;
@@ -23,7 +24,7 @@ function solve(){const RA=ZA.A[st.zA].RA,vAcrossEl=st.vPos===0;
 function meter(z,v){if(Math.abs(v)>z.max)return v<0?"-1.":"1.";return z.f(v).replace(/^-(0\.0*)$/,"$1")}   // bez „−0,00” przy zerze
 function step(dt){solve();if(st.el===1){const P_=circ.I*circ.I*Rbulb(st.T),loss=T=>P.kr*(T**4-T0**4)+P.kc*(T-T0);const Teq=(()=>{let lo=T0,hi=3600;for(let k=0;k<50;k++){const m=(lo+hi)/2;loss(m)>P_?hi=m:lo=m}return lo})();
   st.T+=(Teq-st.T)*(1-Math.exp(-dt/0.06))}else st.T=T0;
- if(st.el===3&&!st.spalona&&Math.abs(circ.I)>0.06){st.spalona=true;LAB.flash&&LAB.flash("Dioda LED przepalona — bez opornika ogranicz prąd na zasilaczu!")}}
+}
 // barwa ciała doskonale czarnego (przybliżenie) i względna jasność w zakresie widzialnym
 function bbColor(T){const t=T/100;let r=t<=66?255:329.7*Math.pow(t-60,-0.1332),g=t<=66?99.47*Math.log(t)-161.1:288.1*Math.pow(t-60,-0.0755),b=t>=66?255:t<=19?0:138.5*Math.log(t-10)-305;
  const c=x=>Math.max(0,Math.min(255,Math.round(x)));return`rgb(${c(r)},${c(g)},${c(b)})`}
@@ -52,7 +53,7 @@ function* knob(U,T=0.5){const a=st.U,t0=simT;while(simT-t0<T){st.U=a+(U-a)*ease(
 // odczyt z wyświetlaczy mierników (to, co widzi uczeń): I w mA, U w V
 const rd=()=>{const i=parseFloat(st.dA),u=parseFloat(st.dV);return isFinite(i)&&isFinite(u)&&st.dA!=="1."&&st.dV!=="1."?{U:u,I:i}:null};
 function* series(Us,out){TR.rows=[];for(const U of Us){yield*knob(U,0.35);yield*wait(0.95);const q=rd();if(q){TR.rows.push(q);out&&out(q)}}}   // pokrętło zostaje na ostatnim napięciu — mierniki pokazują ostatni odczyt
-function setup(el,odw,zV){job=null;st.el=el;st.odw=odw;st.zA=1;st.zV=zV;st.vPos=0;st.U=0;st.Ilim=0.2;st.T=T0;st.spalona=false}
+function setup(el,odw,zV){job=null;st.el=el;st.odw=odw;st.zA=1;st.zV=zV;st.vPos=0;st.U=0;st.Ilim=ILIM;st.T=T0;st.spalona=false}
 const fitL=P2=>{const n=P2.length;if(n<2)return null;const mx=P2.reduce((s,p)=>s+p[0],0)/n,my=P2.reduce((s,p)=>s+p[1],0)/n;let a=0,b=0;for(const[x,y]of P2){a+=(x-mx)*(y-my);b+=(x-mx)**2}const k=a/b;return{a:k,b:my-k*mx}};
 const TR={ph:"wstep",rows:[],res:{},cur:null};
 const camAll=()=>({t:V(-0.03,-0.04,0.02),yaw:0.1,pitch:0.85,dist:0.85});
@@ -74,32 +75,29 @@ const TOURDEF={exit(){job=null},
   text:`<p>Zasilacz, amperomierz i badany element tworzą jeden obwód — amperomierz jest włączony <b>szeregowo</b>, więc płynie przez niego ten sam prąd co przez element. Woltomierz podłączamy <b>równolegle</b> do elementu.</p><p>Pokrętłem U zasilacza zmieniamy napięcie i dla każdego ustawienia odczytujemy oba mierniki: tak powstaje charakterystyka $I(U)$.</p>`},
  mkStep("Opornik: prawo Ohma",camMet,0,false,1,[0.5,1,1.5,2,2.5,3,3.5,4],"Zmierz 8 punktów",()=>{const f=fitL(TR.rows.map(q=>[q.U,q.I]));return`<p>Zwiększamy napięcie co $0{,}5\\ \\mathrm{V}$ i odczytujemy prąd.</p>${curTxt()}<p>Punkty leżą na prostej przez zero: prąd jest proporcjonalny do napięcia, $I = U/R$.</p>${f&&TR.rows.length>2?`<span class="tres">nachylenie $${FM(f.a,2)}\\ \\mathrm{mA/V}\\quad\\Rightarrow\\quad R = ${FM(1000/f.a,1)}\\ \\Omega$</span>`:""}`}),
  mkStep("Żarówka: opór rośnie",camEl,1,false,1,[0.2,0.5,1,1.5,2,3,4,5,6],"Zmierz 9 punktów",()=>{const r=TR.rows.filter(q=>q.I>0.5);const a=r[0],b=r[r.length-1];return`<p>Ta sama procedura dla żarówki. Przy większych napięciach włókno się rozgrzewa i zaczyna świecić.</p>${curTxt()}<p>Wykres się zagina: prąd rośnie wolniej niż napięcie.</p>${a&&b&&b!==a?`<span class="tres">$R(${FM(a.U,1)}\\ \\mathrm{V}) = ${FM(a.U/a.I*1000,1)}\\ \\Omega\\qquad R(${FM(b.U,1)}\\ \\mathrm{V}) = ${FM(b.U/b.I*1000,1)}\\ \\Omega$</span>`:""}<p class="twhy"><b>Dlaczego żarówka nie spełnia prawa Ohma?</b> Opór metalu rośnie z temperaturą — drgające jony sieci częściej rozpraszają elektrony. Większy prąd to wyższa temperatura włókna (nawet ponad $2000\\ \\mathrm{K}$), a więc większy opór. Prawo Ohma działa tylko w stałej temperaturze.</p>`}),
- mkStep("Dioda: kierunek przewodzenia",camMet,2,false,0,[0.2,0.4,0.5,0.55,0.6,0.65,0.7,0.75,0.8],"Zmierz 9 punktów",()=>`<p>Dioda krzemowa w kierunku przewodzenia, woltomierz na zakresie $2\\ \\mathrm{V}$. Limit prądu zasilacza chroni diodę.</p>${curTxt()}<p>Do ok. $0{,}5\\ \\mathrm{V}$ prąd jest prawie zerowy, potem rośnie bardzo szybko — wykładniczo. To napięcie progowe diody krzemowej ($\\approx 0{,}6\\ \\mathrm{V}$).</p><p class="twhy"><b>Dlaczego próg?</b> Złącze p–n ma barierę potencjału. Dopiero zewnętrzne napięcie porównywalne z nią pozwala nośnikom ją pokonać, a ich liczba rośnie wykładniczo z napięciem.</p>`),
+ mkStep("Dioda: kierunek przewodzenia",camMet,2,false,0,[0.2,0.4,0.5,0.55,0.6,0.65,0.7,0.75,0.8],"Zmierz 9 punktów",()=>`<p>Dioda krzemowa w kierunku przewodzenia, woltomierz na zakresie $2\\ \\mathrm{V}$.</p>${curTxt()}<p>Do ok. $0{,}5\\ \\mathrm{V}$ prąd jest prawie zerowy, potem rośnie bardzo szybko — wykładniczo. To napięcie progowe diody krzemowej ($\\approx 0{,}6\\ \\mathrm{V}$).</p><p class="twhy"><b>Dlaczego próg?</b> Złącze p–n ma barierę potencjału. Dopiero zewnętrzne napięcie porównywalne z nią pozwala nośnikom ją pokonać, a ich liczba rośnie wykładniczo z napięciem.</p>`),
  mkStep("Dioda: kierunek zaporowy",camMet,2,true,1,[1,2,4,6,8],"Odwróć diodę i zmierz",()=>`<p>Odwracamy diodę na płytce. Teraz nawet kilka woltów nie wywołuje prądu: amperomierz pokazuje zero.</p>${curTxt()}<p>Dioda przewodzi tylko w jedną stronę — dlatego służy np. do prostowania prądu przemiennego.</p>`),
  {title:"Wnioski",cam:camAll,enter(){setup(0,false,1);TR.ph="wyn";TR.rows=[]},
   text:`<p>Prawo Ohma ($I \\propto U$) spełnia tylko opornik — jego charakterystyka to prosta przez zero. Żarówka i dioda mają charakterystyki <b>nieliniowe</b>:</p><p>• żarówka — bo opór włókna rośnie z temperaturą,<br>• dioda — bo przewodzi dopiero powyżej napięcia progowego i tylko w jedną stronę.</p>`}]};
 LAB.defineTask({id:"lo-charakterystyka",hasTimeScale:false,tour:TOURDEF,
  meta:{kicker:"Liceum · matura rozszerzona · VIII.15",title:"Charakterystyka prądowo-napięciowa",desc:"Zasilacz, amperomierz, woltomierz i cztery elementy: opornik, żarówka, dioda krzemowa, LED. Które spełniają prawo Ohma?"},
- task:{"sprzet": ["zasilacz z regulacją napięcia i ograniczeniem prądu", "amperomierz", "woltomierz", "płytka stykowa", "opornik $47\\ \\Omega$", "żarówka $6\\ \\mathrm{V}\\,/\\,0{,}15\\ \\mathrm{A}$", "dioda krzemowa", "dioda LED"], "zadania": [["A)", "Zmierz charakterystykę $I(U)$ każdego elementu i narysuj wykresy."], ["B)", "Wskaż elementy, które nie spełniają prawa Ohma, i wyjaśnij dlaczego."], ["C)", "Pokaż, że dioda przewodzi tylko w jedną stronę."]]},
+ task:{"sprzet": ["zasilacz z regulacją napięcia", "amperomierz", "woltomierz", "płytka stykowa", "opornik $47\\ \\Omega$", "żarówka $6\\ \\mathrm{V}\\,/\\,0{,}15\\ \\mathrm{A}$", "dioda krzemowa", "dioda LED"], "zadania": [["A)", "Zmierz charakterystykę $I(U)$ każdego elementu i narysuj wykresy."], ["B)", "Wskaż elementy, które nie spełniają prawa Ohma, i wyjaśnij dlaczego."], ["C)", "Pokaż, że dioda przewodzi tylko w jedną stronę."]]},
  hints:["Opór żarówki to $R = U/I$ w każdym punkcie — policz go dla kilku napięć. Dlaczego rośnie?", "Dioda zaczyna wyraźnie przewodzić dopiero od napięcia progowego (krzemowa ok. $0{,}6\\ \\mathrm{V}$, czerwona LED ok. $1{,}8\\ \\mathrm{V}$).", "Woltomierz na samym elemencie: amperomierz mierzy też prąd woltomierza. Woltomierz na elemencie razem z amperomierzem: woltomierz dolicza spadek napięcia na amperomierzu. Który układ jest lepszy dla małego, a który dla dużego oporu?"],
  params:{R:{min:46.0,max:48.0},R0:{min:3.1,max:3.6},kr:{min:2.1e-14,max:2.5e-14},kc:{min:8e-5,max:1.2e-4},Is:{min:3e-9,max:8e-9},IsL:{min:2e-19,max:6e-19}},
  scene:{table:TB,draw,light:V(0.3,-0.5,1)},
  views:[{label:"Cały układ",cam:camAll},{label:"Mierniki",cam:camMet},{label:"Element",cam:camEl},{label:"Zasilacz",cam:()=>({t:V(-0.27,-0.06,0.08),yaw:0.15,pitch:0.25,dist:0.42})}],
  // panel z boku: suwaki (Przemieszczanie) i przełączniki zamiast dolnego paska
- sliders:[{label:"Pokrętło U",min:0,max:12,step:0.01,get:()=>st.U,set:v=>{st.U=v}},
-  {label:"Pokrętło I (limit prądu)",min:0.001,max:0.5,step:0.001,get:()=>st.Ilim,set:v=>{st.Ilim=v}}],
- movables:[{id:"kU",label:"Pokrętło U",hint:"w prawo — więcej woltów",grab:()=>({p:S.pokretlaZasilacza(V(-0.32,0.12,0)).U,r:0.014,axis:V(1,0,0),onMove:ds=>{st.U=Math.max(0,Math.min(12,st.U+ds*20))}})},
-  {id:"kI",label:"Pokrętło I",hint:"limit prądu zasilacza",grab:()=>({p:S.pokretlaZasilacza(V(-0.32,0.12,0)).I,r:0.014,axis:V(1,0,0),onMove:ds=>{st.Ilim=Math.max(0.001,Math.min(0.5,st.Ilim+ds*1.5))}})}],
+ sliders:[{label:"Pokrętło U",min:0,max:12,step:0.01,get:()=>st.U,set:v=>{st.U=v}}],
+ movables:[{id:"kU",label:"Pokrętło U",hint:"w prawo — więcej woltów",grab:()=>({p:S.pokretlaZasilacza(V(-0.32,0.12,0)).U,r:0.014,axis:V(1,0,0),onMove:ds=>{st.U=Math.max(0,Math.min(12,st.U+ds*20))}})}],
  actions:[{icon:"pencil",label:()=>"Element: "+EL[st.el].n,tip:"Wstaw inny element",run:()=>{st.el=(st.el+1)%4;st.T=T0}},
   {icon:"slide",label:()=>st.odw?"Odwrócony (zaporowo)":"Kierunek przewodzenia",tip:"Odwróć element na płytce",run:()=>{st.odw=!st.odw}},
   {icon:"thread",label:()=>st.vPos?"V: na elemencie + A":"V: na elemencie",tip:"Przełóż czerwony przewód woltomierza",run:()=>{st.vPos=1-st.vPos}},
   {icon:"slide",label:()=>"Zakres A: "+ZA.A[st.zA].n,tip:"Pokrętło amperomierza",run:()=>{st.zA=1-st.zA}},
-  {icon:"slide",label:()=>"Zakres V: "+ZA.V[st.zV].n,tip:"Pokrętło woltomierza",run:()=>{st.zV=1-st.zV}},
-  {icon:"paper",label:"Nowa dioda LED",tip:"Wymień przepaloną diodę",run:()=>{st.spalona=false}}],
+  {icon:"slide",label:()=>"Zakres V: "+ZA.V[st.zV].n,tip:"Pokrętło woltomierza",run:()=>{st.zV=1-st.zV}}],
  learn(D,c,viz){solve();const R=Math.abs(circ.I)>1e-7?circ.Ue/circ.I:null;viz.panel(c,[["U na elemencie",LAB.fmt(circ.Ue,3)+" V"],["I przez element",LAB.fmt(circ.I*1000,3)+" mA"],["R = U/I",R?LAB.fmt(R,1)+" Ω":"—"],
   ["temperatura żarnika",st.el===1?LAB.fmt(st.T,0)+" K":"—"],["moc elementu",LAB.fmt(circ.Ue*circ.I*1000,1)+" mW"],["błąd metody (V vs U, A vs I)",LAB.fmt((circ.Uv-circ.Ue)*1000,2)+" mV, "+LAB.fmt((circ.Ia-circ.I)*1e6,2)+" µA"]])},
  init(env){P=env.P;gauss=env.gauss||gauss;window.LOC_TEST={st,P:()=>P,solve:()=>{solve();return circ},step,Rbulb}},
  update(dt){simT+=dt;if(job&&job.next().done)job=null;const n=Math.max(1,Math.ceil(dt/0.01));for(let i=0;i<n;i++)step(dt/n);tD+=dt;if(tD>0.4){tD=0;const nA=gauss()*2e-5,nV=gauss()*0.002;st.dA=meter(ZA.A[st.zA],circ.Ia+nA*Math.abs(circ.Ia));st.dV=meter(ZA.V[st.zV],circ.Uv*(1+nV*0.2))}},
  status(){return""},
- getState:()=>({...st,T:Math.round(st.T)}),setState(o){Object.assign(st,o);st.T=T0}});
+ getState:()=>({...st,T:Math.round(st.T)}),setState(o){Object.assign(st,o);st.T=T0;st.Ilim=ILIM;st.spalona=false}});
 })();
