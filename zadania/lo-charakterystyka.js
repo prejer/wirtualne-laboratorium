@@ -28,7 +28,7 @@ function step(dt){solve();if(st.el===1){const P_=circ.I*circ.I*Rbulb(st.T),loss=
 function bbColor(T){const t=T/100;let r=t<=66?255:329.7*Math.pow(t-60,-0.1332),g=t<=66?99.47*Math.log(t)-161.1:288.1*Math.pow(t-60,-0.0755),b=t>=66?255:t<=19?0:138.5*Math.log(t-10)-305;
  const c=x=>Math.max(0,Math.min(255,Math.round(x)));return`rgb(${c(r)},${c(g)},${c(b)})`}
 function draw(D){solve();const zc=V(-0.32,0.12,0),pc=V(0.0,-0.13,0),ac=V(-0.16,-0.18,0),vc=V(0.24,-0.05,0);
- const nz=(x,d)=>x.toFixed(d).replace(/^-(0\.0*)$/,"$1");S.zasilacz({c:zc,U:nz(circ.Us,2),I:nz(circ.Isup,3),kU:st.U/12*5-2.5,kI:st.Ilim/0.5*5-2.5});S.plytkaStykowa({c:pc});const h=(k,r)=>S.dziura(pc,k,r);
+ const nz=(x,d)=>x.toFixed(d).replace(/^-(0\.0*)$/,"$1");S.zasilacz({c:zc,U:nz(circ.Us,2),I:nz(circ.Isup,3),kU:st.U/12*5-2.5,kI:st.Ilim/0.5*5-2.5,cc:circ.cc});S.plytkaStykowa({c:pc});const h=(k,r)=>S.dziura(pc,k,r);
  const e=st.el,cB=e===3?4:10,a=st.odw?h(cB,2):h(3,2),b=st.odw?h(3,2):h(cB,2);
  if(e===0)S.opornik({a:h(3,2),b:h(10,2),paski:["#f2d21b","#8e44ad","#1b1b1b","#c9a64a"]});
  else if(e===2)S.opornik({a,b,paski:[null,null,null,"#d0d4d9"],korpus:"#1c1c1e"});
@@ -61,7 +61,7 @@ const camEl=()=>({t:V(0.0,-0.1,0.012),yaw:0.25,pitch:0.55,dist:0.2});
 const curTxt=()=>TR.cur?`<span class="tres">$U = ${FM(TR.cur.U,TR.cur.U<2?3:2)}\\ \\mathrm{V}\\qquad I = ${FM(TR.cur.I,1)}\\ \\mathrm{mA}$</span>`:"";
 const mkStep=(title,cam,el,odw,zV,Us,label,txt)=>({title,cam,enter(){setup(el,odw,zV);TR.ph=title;TR.rows=[];TR.cur=null},
   ruch:{label,start(){TR.cur=null;job=series(Us,q=>{TR.cur=q})},tick:()=>!job},
-  reka:"Kręć pokrętłem U zasilacza (suwak) i dla kolejnych napięć zapisuj odczyty obu mierników.",
+  reka:"Kręć pokrętłem U zasilacza (suwak) i dla kolejnych napięć zapisuj odczyty obu mierników. Gdy zapali się lampka CC, zasilacz ogranicza prąd — napięcie przestaje rosnąć; podnieś limit pokrętłem I.",
   zapis:[{label:"Zapisz pomiar",run(){const q=rd();if(q)TR.rows.push(q);else LAB.flash("Miernik poza zakresem — zmień zakres")}}],
   text:txt});
 const TOURDEF={exit(){job=null},

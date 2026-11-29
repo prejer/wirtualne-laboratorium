@@ -24,10 +24,14 @@ Object.assign(sprzet,{
  gniazdaMultimetru(c){const z=c.z+0.0348;return{a10:V(c.x-0.022,c.y-0.052,z),com:V(c.x,c.y-0.052,z),v:V(c.x+0.022,c.y-0.052,z)}},
  // Zasilacz laboratoryjny: c środek podstawy, U i I — teksty na wyświetlaczach. Zaciski: zasilacz.zaciski(c) → {plus, minus} (wtyk wchodzi w −y).
  // Pokrętła: zasilacz.pokretla(c) → {U, I} (punkty do chwytania).
- zasilacz({c,U="0.00",I="0.000",kU=0,kI=0}={}){const hx=0.105,hy=0.13,hz=0.07,f=c.y-hy;
+ zasilacz({c,U="0.00",I="0.000",kU=0,kI=0,cc=null}={}){const hx=0.105,hy=0.13,hz=0.07,f=c.y-hy;
   box(add(c,V(0,0,hz)),mul(SX,hx),mul(SY,hy),mul(Z,hz),"#c9ccd1",{amb:0.5,spec:0.25,cols:["#c9ccd1","#c9ccd1","#c9ccd1","#30343a","#d3d6da","#c9ccd1"]});
   const y=f-0.0004;wyswietlacz([V(c.x-0.088,y,c.z+0.124),V(c.x-0.012,y,c.z+0.124),V(c.x-0.012,y,c.z+0.096),V(c.x-0.088,y,c.z+0.096)],U,{tlo:"#140b0a",kolor:"#ff3b2f",swieci:true});
   wyswietlacz([V(c.x+0.012,y,c.z+0.124),V(c.x+0.088,y,c.z+0.124),V(c.x+0.088,y,c.z+0.096),V(c.x+0.012,y,c.z+0.096)],I,{tlo:"#0a120b",kolor:"#3cff6a",swieci:true});
+  // lampki trybu pracy: CV (stałe napięcie) nad pokrętłem U, CC (ograniczenie prądu) nad pokrętłem I
+  if(cc!=null){const kq=sprzet.pokretlaZasilacza(c);for(const[k,on,col,lab]of[[kq.U,!cc,"#3cff6a","CV"],[kq.I,cc,"#ff3b2f","CC"]]){const p=V(k.x+0.024,f,c.z+0.078);
+   cyl(p,add(p,V(0,-0.003,0)),0.0032,on?col:"#2a2d31",{n:12,amb:on?1:0.4,spec:0.5,shadow:false});
+   sprzet.napis([V(p.x-0.006,f-0.0004,p.z+0.011),V(p.x+0.006,f-0.0004,p.z+0.011),V(p.x+0.006,f-0.0004,p.z+0.005),V(p.x-0.006,f-0.0004,p.z+0.005)],lab,"#d9dce0")}}
   const kp=sprzet.pokretlaZasilacza(c);for(const[k,a]of[[kp.U,kU],[kp.I,kI]]){cyl(V(k.x,f,k.z),V(k.x,f-0.016,k.z),0.012,"#1b1d21",{n:20,amb:0.45,spec:0.35});
    const u=V(Math.sin(a),0,Math.cos(a));box(add(V(k.x,f-0.0163,k.z),mul(u,0.0075)),mul(u,0.003),mul(SX.x?V(-u.z,0,u.x):SX,0.0007),mul(SY,0.0003),"#f2f2f2",{amb:0.95,shadow:false})}
   const zc=sprzet.zaciskiZasilacza(c);for(const[n,p]of Object.entries(zc)){const col=n==="plus"?"#c0271d":"#16181b";cyl(V(p.x,f,p.z),V(p.x,f-0.008,p.z),0.0075,col,{n:16,amb:0.55,spec:0.4});
