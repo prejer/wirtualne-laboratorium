@@ -278,7 +278,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.83";
+const VERSION="0.84";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -733,10 +733,11 @@ const sprzet={
  scisk({x,zGora=0.0186,th=0.028}={}){const by=0.034,zt=Math.max(0.026,zGora+0.0075),   // górne ramię zawsze nad dociskanym przedmiotem (nie wchodzi w klocek)
  zb=-0.064,st={metal:24,spec:0.5};
   // dolne ramię i śruba dociskowa między krawędzią blatu a oskrzynią stołu (oskrzynia zaczyna się ok. 4 cm od krawędzi) — nic nie wchodzi w drewno
-  const sy=-0.02;box(V(x,(sy-0.01+by)/2,zb),mul(SX,0.008),mul(SY,(by-sy+0.01)/2),mul(Z,0.007),"#34383e",st);cyl(V(x,sy,zb+0.007),V(x,sy,-th-0.006),0.004,"#9aa1a9",{metal:30,n:8});
+  const sy=-0.012;   // jedna oś dla górnej i dolnej śruby
+ box(V(x,(sy-0.01+by)/2,zb),mul(SX,0.008),mul(SY,(by-sy+0.01)/2),mul(Z,0.007),"#34383e",st);cyl(V(x,sy,zb+0.007),V(x,sy,-th-0.006),0.004,"#9aa1a9",{metal:30,n:8});
   cyl(V(x,sy,-th-0.006),V(x,sy,-th),0.011,"#1f2226",{n:12});cyl(V(x,sy,zb-0.008),V(x,sy,zb-0.06),0.011,"#c2342b",{n:10,r1:0.0095});
-  cyl(V(x,by,zt+0.03),V(x,by,zb-0.012),0.006,"#a7adb5",{n:8,metal:30});box(V(x,0.012,zt+0.004),mul(SX,0.009),mul(SY,0.026),mul(Z,0.008),"#2a2e33",st);
-  cyl(V(x,-0.004,zt-0.004),V(x,-0.004,zGora),0.008,"#1f2226",{n:10})},
+  cyl(V(x,by,zt+0.03),V(x,by,zb-0.012),0.006,"#a7adb5",{n:8,metal:30});box(V(x,(sy-0.01+by)/2,zt+0.004),mul(SX,0.009),mul(SY,(by-sy+0.01)/2),mul(Z,0.008),"#2a2e33",st);
+  cyl(V(x,sy,zt-0.004),V(x,sy,zGora),0.008,"#1f2226",{n:10})},
  // Paczka chusteczek higienicznych.
  chusteczki({c}={}){box(add(c,V(0,0,0.018)),mul(SX,0.055),mul(SY,0.03),mul(Z,0.018),"#f2f4f7",{cols:["#f2f4f7","#f2f4f7","#f2f4f7","#f2f4f7","#4a8fd6","#f2f4f7"]})},
  // Spinacz kartki (czarny klips z drucianymi uchwytami): c środek klipsa leżącego na blacie.
