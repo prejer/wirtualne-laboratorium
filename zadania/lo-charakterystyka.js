@@ -37,7 +37,7 @@ function draw(D){solve();const zc=V(-0.32,0.12,0),ac=V(-0.16,-0.16,0),vc=V(0.2,-
  if(e===1){const lit=Math.max(0,Math.min(1,(st.T-850)/1700));S.zarowka({c:E,swieci:lit,kolor:bbColor(st.T)});
   const zr=S.zaciskiZarowki(E);cA=zr.a;cB=zr.b;vA=zr.av;vB=zr.bv}   // krokodylki na zaciskach śrubowych podstawki
  else{const a=V(E.x-0.03,E.y,0.0015),b=V(E.x+0.03,E.y,0.0015);
-  if(e===0)S.opornik({a,b,paski:["#f2d21b","#8e44ad","#1b1b1b","#c9a64a"]});else S.opornik({a:st.odw?b:a,b:st.odw?a:b,paski:[null,null,null,"#d0d4d9"],korpus:"#1c1c1e"});
+  if(e===0)S.opornik({a,b,h:0,paski:["#f2d21b","#8e44ad","#1b1b1b","#c9a64a"]});else S.opornik({a:st.odw?b:a,b:st.odw?a:b,h:0,paski:[null,null,null,"#d0d4d9"],korpus:"#1c1c1e"});
   cA=V(E.x-0.026,E.y,0.003);cB=V(E.x+0.026,E.y,0.003);vA=V(E.x-0.018,E.y,0.003);vB=V(E.x+0.018,E.y,0.003)}
  const zz=S.zaciskiZasilacza(zc),ga=S.gniazdaMultimetru(ac),gv=S.gniazdaMultimetru(vc);
  const POS=S.DMM_POS;   // tarcza DT-830B: A⎓ 20m = 10, 200m = 11; V⎓ 20 = 3, 2 = 4   // zakresy prądu (mA) i napięcia (V) na tarczy

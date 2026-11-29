@@ -90,7 +90,7 @@ Object.assign(sprzet,{
  dziura(c,kol,rz){const y=rz<5?c.y-0.0035-(4-rz)*RASTER:c.y+0.0035+(rz-5)*RASTER;return V(c.x+(kol-14.5)*RASTER,y,c.z+0.0085)},
  // Opornik osiowy: a, b — punkty, gdzie nóżki wchodzą w płytkę/stół; paski: kolory pasków (np. 330 Ω: pomarańcz, pomarańcz, brąz, złoty).
  opornik({a,b,paski=["#e07b1f","#e07b1f","#7a4a1f","#c9a64a"],h=0.004,korpus="#d9c79a"}={}){const m=mul(add(a,b),0.5),u=nrm(sub(b,a)),L=0.0063,top=add(m,V(0,0,h));
-  const e1=add(top,mul(u,-L/2)),e2=add(top,mul(u,L/2));nozka(a,add(a,V(0,0,h)));nozka(b,add(b,V(0,0,h)));nozka(add(a,V(0,0,h)),e1);nozka(e2,add(b,V(0,0,h)));
+  const e1=add(top,mul(u,-L/2)),e2=add(top,mul(u,L/2));if(h>0){nozka(a,add(a,V(0,0,h)));nozka(b,add(b,V(0,0,h)))}nozka(add(a,V(0,0,h)),e1);nozka(e2,add(b,V(0,0,h)));   /* h = 0: leży na stole, nóżki proste */
   cyl(add(e1,mul(u,0.0004)),add(e2,mul(u,-0.0004)),0.0012,korpus,{n:12,amb:0.55,spec:0.25});cyl(e1,add(e1,mul(u,0.0012)),0.00135,korpus,{n:12,r1:0.0013});cyl(add(e2,mul(u,-0.0012)),e2,0.0013,korpus,{n:12,r1:0.00135});
   paski.forEach((col,i)=>{if(!col)return;const t=i<3?-0.0021+i*0.0011:0.0021;cyl(add(top,mul(u,t-0.00035)),add(top,mul(u,t+0.00035)),0.00128,col,{n:12,caps:false,amb:0.55})})},
  // Dioda LED 5 mm stojąca na nóżkach: a — anoda (dłuższa nóżka), k — katoda. swieci: 0–1 (jasność).
