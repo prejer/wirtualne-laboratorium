@@ -37,7 +37,7 @@ function draw(D){const G=geo();
  const px=st.papX;S.papierMm({x0:px,x1:px+0.21,y0:-0.07,y1:0.07});
  for(const m of st.marks)if(!st.kalka){const x=px+m.u;D.stripNow(V(x-0.0007,m.y,0),V(x+0.0007,m.y,0),0.0016,"rgba(25,25,60,.85)",3)}
  if(st.kalka)S.kartka({x0:px+0.005,x1:px+0.205,y0:-0.06,y1:0.06,kolor:"#1d2333",warstwa:3});
- else S.kartka({x0:px+0.02,x1:px+0.22,y0:0.09,y1:0.21,kolor:"#1d2333",warstwa:1});
+ else S.kartka({x0:px+0.005,x1:px+0.205,y0:0.0705,y1:0.1905,kolor:"#1d2333",warstwa:1}); // podniesiona kalka odchylona przez dalszy brzeg kartki, jak na zawiasie z taśmy
  // w zestawie nie ma linijki — odległości mierzy się paskami papieru milimetrowego (jak w rozwiązaniu Komitetu); co 1 cm dopisane ołówkiem
  // pasek pionowy przyklejony do ściany pudła pod końcem deski, obok taśmy pakowej kartonu — odczyt h
  const yv=-0.052,xv=0.0006,X=V(1,0,0);S.papierMmNa([V(xv,yv-0.01,HB),V(xv,yv+0.01,HB),V(xv,yv+0.01,0),V(xv,yv-0.01,0)],0.02,HB,2);S.tasma({c:V(xv+0.0002,yv,HB-0.012),n:X,u:Z,dl:0.022,szer:0.026});
