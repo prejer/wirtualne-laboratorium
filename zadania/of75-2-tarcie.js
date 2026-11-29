@@ -209,10 +209,10 @@ LAB.defineTask({id:"of75-2-tarcie",hasTimeScale:true,tour:TOURDEF,
   const Sw=0.07,Sc=0.35,cp=add(g.Cs,mul(nrm(Nv),RT+0.004));
   viz.arrow(c,D,np,V(0,0,-T*Sw),"#1d4ed8","mg");viz.arrow(c,D,add(np,V(0,0,0.02)),V(0,0,T*Sw),"#7c3aed","F_n");
   viz.arrow(c,D,cp,mul(nrm(Nv),-N*Sc),"#059669","N (×5)");if(Math.abs(fr)>1e-4)viz.arrow(c,D,cp,mul(F.u,fr*Sc),"#dc2626","T (×5)");
-  viz.line(c,D,A,V(A.x,A.y,np.z),"rgba(0,0,0,.4)",true);viz.dim(c,D,V(np.x,A.y,np.z-0.03),V(np.x,np.y,np.z-0.03),"y","#333");
+  const zc=TUBEZ+RT+0.012;viz.line(c,D,A,V(A.x,A.y,zc),"rgba(0,0,0,.4)",true);viz.dim(c,D,V(A.x,A.y,zc),V(A.x,YT,zc),"y = "+fmt(yRead(),1)+" cm","#333");   // y: od pionu pod węzłem do wstążki na rurce
   if(Math.abs(np.x)>0.003)viz.dim(c,D,V(0,-0.011,0.001),V(np.x,-0.011,0.001),"x","#333");
   const lim=rib.muNow*N;
-  viz.panel(c,[["y (odchylenie przez rurkę)",fmt(Math.abs(np.y-A.y)*100,1)+" cm"],["x (wychylenie wzdłuż rurki)",fmt(np.x*100,1)+" cm"],["kąt owinięcia α",fmt(g.alpha*180/Math.PI,1)+"°"],
+  viz.panel(c,[["y (pion węzła → rurka)",fmt((YT-A.y)*100,1)+" cm"],["x (wychylenie wzdłuż rurki)",fmt(np.x*100,1)+" cm"],["kąt owinięcia α",fmt(g.alpha*180/Math.PI,1)+"°"],
    ["nacisk N",fmt(N*1000,0)+" mN"],["siła zwrotna wzdłuż rurki",fmt(Math.abs(Q)*1000,1)+" mN","#dc2626"],["max tarcie statyczne f<sub>s</sub>·N",fmt(lim*1000,1)+" mN"],
    ["f<sub>s</sub>, f<sub>k</sub> (w tym miejscu)",fmt(MUS*muFactor(rib.s),3)+", "+fmt(MUK*muFactor(rib.s),3)],["stan",rib.held?"trzymasz":rib.stuck?"spoczynek":"ruch"]])},
 });
