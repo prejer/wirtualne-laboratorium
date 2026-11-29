@@ -283,7 +283,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.18";
+const VERSION="0.99.19";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -304,7 +304,7 @@ const ICONS={
 
 ICONS.dice='<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.2"/><circle cx="16" cy="16" r="1.2"/><circle cx="16" cy="8" r="1.2"/><circle cx="8" cy="16" r="1.2"/><circle cx="12" cy="12" r="1.2"/>';
 function shellDOM(){const st=$("stage");st.insertAdjacentHTML("beforeend",`
- <div class="top"><button class="pill zad" id="bZad">☰ Zadania</button><span id="views"></span><span class="sp"></span>
+ <div class="top"><button class="pill zad" id="bZad" title="Strona główna — wszystkie zadania" aria-label="Strona główna"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></button><span id="views"></span><span class="sp"></span>
   <span id="modes" class="seg" title="Pomiar: jak w laboratorium · Nauka: siły, kąty i odległości na żywo"><button class="pill on" data-m="pomiar">Pomiar</button><button class="pill" data-m="nauka">Nauka</button></span>
   ${T.hasTimeScale!==false?'<button class="pill" id="bSpeed" title="Tempo symulacji: ×1 → ×½ → ×¼ (zwolnione tempo ułatwia obserwację)">×1</button>':""}
   <button class="pill ico" id="bNew" title="Wylosuj nowy zestaw parametrów (nowa próba pomiarowa)" aria-label="Wylosuj nowy zestaw parametrów (nowa próba pomiarowa)">${'<svg viewBox="0 0 24 24">'+ICONS.dice+'</svg>'}</button>
