@@ -283,7 +283,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.27";
+const VERSION="0.99.28";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -858,7 +858,7 @@ Object.assign(sprzet,{
   cyl(add(c,V(0,0,0.016)),add(c,V(0,0,0.019)),0.0042,"#f2f2ea",{n:16,r1:0.005,alpha:0.35,amb:0.6+0.4*lit,caps:false});sphere(add(c,V(0,0,0.0245)),0.0068,"#f2f2ea",{alpha:0.3,amb:0.6+0.4*lit,shadow:false,nl:10,n:18});
   cyl(add(c,V(0,0,0.0215)),add(c,V(0,0,0.0225)),0.0016,lit>0.05?kolor:"#666",{n:6,amb:0.3+0.7*lit,shadow:false});
   if(lit>0.05){sphere(add(c,V(0,0,0.0235)),0.009+0.008*lit,kolor,{alpha:0.10+0.12*lit,amb:1,shadow:false,nl:10,n:18});sphere(add(c,V(0,0,0.0225)),0.004,kolor,{alpha:0.35*lit,amb:1,shadow:false,nl:8,n:12})}
-  for(const s of[-1,1])cyl(add(c,V(s*0.01,-0.008,0.004)),add(c,V(s*0.01,-0.014,0.004)),0.0022,"#b9bec4",{n:8,metal:40})}
+  for(const s of[-1,1])box(add(c,V(s*0.0165,0,0.003)),mul(SX,0.0055),mul(SY,0.0035),mul(Z,0.0006),"#c9a64a",{metal:40,spec:0.6})}   /* dwie blaszki-zaciski oprawki, w bok (±x) — na nie zakłada się krokodylki */
 ,
  // Stoper elektroniczny leżący na stole: c środek podstawy, czas [s] — wyświetlany jak na prawdziwym stoperze (mm:ss.ss).
  // obrot: stoper obrócony o 180° (wyświetlacz czytelny od strony +y)

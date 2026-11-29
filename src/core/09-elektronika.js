@@ -103,7 +103,7 @@ Object.assign(sprzet,{
   cyl(add(c,V(0,0,0.016)),add(c,V(0,0,0.019)),0.0042,"#f2f2ea",{n:16,r1:0.005,alpha:0.35,amb:0.6+0.4*lit,caps:false});sphere(add(c,V(0,0,0.0245)),0.0068,"#f2f2ea",{alpha:0.3,amb:0.6+0.4*lit,shadow:false,nl:10,n:18});
   cyl(add(c,V(0,0,0.0215)),add(c,V(0,0,0.0225)),0.0016,lit>0.05?kolor:"#666",{n:6,amb:0.3+0.7*lit,shadow:false});
   if(lit>0.05){sphere(add(c,V(0,0,0.0235)),0.009+0.008*lit,kolor,{alpha:0.10+0.12*lit,amb:1,shadow:false,nl:10,n:18});sphere(add(c,V(0,0,0.0225)),0.004,kolor,{alpha:0.35*lit,amb:1,shadow:false,nl:8,n:12})}
-  for(const s of[-1,1])cyl(add(c,V(s*0.01,-0.008,0.004)),add(c,V(s*0.01,-0.014,0.004)),0.0022,"#b9bec4",{n:8,metal:40})}
+  for(const s of[-1,1])box(add(c,V(s*0.0165,0,0.003)),mul(SX,0.0055),mul(SY,0.0035),mul(Z,0.0006),"#c9a64a",{metal:40,spec:0.6})}   /* dwie blaszki-zaciski oprawki, w bok (±x) — na nie zakłada się krokodylki */
 ,
  // Stoper elektroniczny leżący na stole: c środek podstawy, czas [s] — wyświetlany jak na prawdziwym stoperze (mm:ss.ss).
  // obrot: stoper obrócony o 180° (wyświetlacz czytelny od strony +y)

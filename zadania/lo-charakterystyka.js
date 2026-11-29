@@ -35,7 +35,7 @@ function draw(D){solve();const zc=V(-0.32,0.12,0),ac=V(-0.16,-0.16,0),vc=V(0.2,-
  const nz=(x,d)=>x.toFixed(d).replace(/^-(0\.0*)$/,"$1");S.zasilacz({c:zc,U:nz(circ.Us,2),I:nz(circ.Isup,3),kU:st.U/12*5-2.5,kI:st.Ilim/0.5*5-2.5,cc:circ.cc});
  const e=st.el;let cA,cB,vA,vB;
  if(e===1){const lit=Math.max(0,Math.min(1,(st.T-850)/1700));S.zarowka({c:E,swieci:lit,kolor:bbColor(st.T)});
-  cA=V(E.x-0.013,E.y,0.004);cB=V(E.x+0.013,E.y,0.004);vA=V(E.x-0.008,E.y+0.011,0.004);vB=V(E.x+0.008,E.y+0.011,0.004)}
+  cA=V(E.x-0.019,E.y,0.0035);cB=V(E.x+0.019,E.y,0.0035);vA=V(E.x-0.015,E.y,0.0035);vB=V(E.x+0.015,E.y,0.0035)}   // krokodylki na blaszkach oprawki
  else{const a=V(E.x-0.03,E.y,0.0015),b=V(E.x+0.03,E.y,0.0015);
   if(e===0)S.opornik({a,b,paski:["#f2d21b","#8e44ad","#1b1b1b","#c9a64a"]});else S.opornik({a:st.odw?b:a,b:st.odw?a:b,paski:[null,null,null,"#d0d4d9"],korpus:"#1c1c1e"});
   cA=V(E.x-0.026,E.y,0.003);cB=V(E.x+0.026,E.y,0.003);vA=V(E.x-0.018,E.y,0.003);vB=V(E.x+0.018,E.y,0.003)}
