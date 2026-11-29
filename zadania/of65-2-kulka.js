@@ -46,12 +46,14 @@ function draw(D){const G=geo();
  if(st.cm&&D.camPos.x>xv)for(let k=1;k<HS*100;k++){const z=k*0.01,w=k>9?0.0042:0.0024,y0=yv+0.0095-w;S.napis([V(xv+0.0003,y0,z+0.0045),V(xv+0.0003,y0+w,z+0.0045),V(xv+0.0003,y0+w,z+0.0005),V(xv+0.0003,y0,z+0.0005)],String(k),"#55575c")}
  // numery centymetrów wzdłuż bliższego brzegu kartki (kartka przyłożona do ściany pudła, zero przy ścianie)
  if(st.cm&&!st.kalka)for(let k=1;k<PW*100;k++){const x=X0+k*0.01,w=k>9?0.0042:0.0024,y=-PH/2+0.0015;S.napis([V(x-0.0005-w,y+0.004,0.0004),V(x-0.0005,y+0.004,0.0004),V(x-0.0005,y,0.0004),V(x-0.0005-w,y,0.0004)],String(k),"#55575c")}
- // na pudle: pasek wzdłuż deski zerem przy krawędzi pudła (rozstaw podparć 400 mm) i krótki pionowy pasek przy plastelinie (wysokość spodu deski nad pudłem)
- const yb=-0.04;S.papierMm({x0:-0.43,x1:0,y0:yb-0.01,y1:yb+0.01,z:HB,warstwa:2});S.tasma({c:V(-0.42,yb,HB),u:V(0,1,0),dl:0.026,szer:0.02});
- if(st.cm)for(let k=1;k<=41;k++){const x=-k*0.01,w=k>9?0.0042:0.0024,y=yb-0.0095;S.napis([V(x+0.0005,y+0.004,HB+0.0004),V(x+0.0005+w,y+0.004,HB+0.0004),V(x+0.0005+w,y,HB+0.0004),V(x+0.0005,y,HB+0.0004)],String(k),"#55575c")}
- const yp=-0.031,zt=HB+0.06;D.box(V(-SUP,yp-0.003,HB+0.004),V(0.012,0,0),V(0,0.003,0),V(0,0,0.004),"#3f8f4f",{amb:0.5,spec:0.15});   // grudka plasteliny trzyma pasek pionowo
- S.papierMmNa([V(-SUP-0.01,yp,HB),V(-SUP+0.01,yp,HB),V(-SUP+0.01,yp,zt),V(-SUP-0.01,yp,zt)],0.02,0.06,2);
- if(st.cm&&D.camPos.y<yp)for(let k=1;k<=5;k++){const z=HB+k*0.01,x=-SUP+0.0095-0.0024;S.napis([V(x,yp-0.0003,z+0.0045),V(x+0.0024,yp-0.0003,z+0.0045),V(x+0.0024,yp-0.0003,z+0.0005),V(x,yp-0.0003,z+0.0005)],String(k),"#55575c")}
+ // na pudle (przykładane przełącznikiem razem z paskiem na desce): wąski pasek wzdłuż deski zerem przy krawędzi pudła (rozstaw 400 mm)
+ // i krótki pionowy pasek przy plastelinie, przyklejony u dołu taśmą (wysokość spodu deski nad pudłem)
+ if(st.linD){const yb=-0.033;S.papierMm({x0:-0.41,x1:0,y0:yb-0.006,y1:yb+0.006,z:HB,warstwa:2});
+  if(st.cm)for(const k of[5,10,15,20,25,30,35,40]){const x=-k*0.01,w=0.0042,y=yb-0.0055;S.napis([V(x+0.0005,y+0.0035,HB+0.0004),V(x+0.0005+w,y+0.0035,HB+0.0004),V(x+0.0005+w,y,HB+0.0004),V(x+0.0005,y,HB+0.0004)],String(k),"#55575c")}
+  const yp=-0.03,x0=-SUP-0.006,zt=HB+0.045;   // środek paska dokładnie nad 40 cm, przed plastelinąD.box(V(x0+0.006,yp+0.0005,HB+0.0225),V(0.006,0,0),V(0,0.0004,0),V(0,0,0.0225),"#fdfcf6",{amb:0.8,spec:0});   // nieprzezroczysty pasek pod nadrukiem siatki
+  S.papierMmNa([V(x0,yp,HB),V(x0+0.012,yp,HB),V(x0+0.012,yp,zt),V(x0,yp,zt)],0.012,0.045,2);
+  S.tasma({c:V(x0+0.006,yp-0.0004,HB+0.006),n:V(0,-1,0),u:Z,dl:0.01,szer:0.016});
+  if(st.cm&&D.camPos.y<yp)for(let k=1;k<=4;k++){const z=HB+k*0.01,x=x0+0.012-0.0028;S.napis([V(x,yp-0.0003,z+0.004),V(x+0.0024,yp-0.0003,z+0.004),V(x+0.0024,yp-0.0003,z+0.0005),V(x,yp-0.0003,z+0.0005)],String(k),"#55575c")}}
  // pasek na desce przy jej brzegu, zerem przy dolnym końcu — odczyt l (przykładany przełącznikiem)
  if(st.linD){const o=add(add(G.topEnd,V(0,-BW/2+0.001,0)),mul(G.n,0.0002)),e=mul(G.u,0.42),w=V(0,0.016,0);S.papierMmNa([o,add(o,e),add(add(o,e),w),add(o,w)],0.42,0.016,2);
   if(st.cm)for(let k=1;k<=41;k++){const wd=k>9?0.0042:0.0024,p=add(add(o,mul(G.u,k*0.01-0.0005)),V(0,0.0155,0.0003));S.napis([p,add(p,mul(G.u,-wd)),add(add(p,mul(G.u,-wd)),V(0,-0.004,0)),add(p,V(0,-0.004,0))],String(k),"#55575c")}}
@@ -95,11 +97,11 @@ const TOURDEF={exit(){},
  {title:"Układ pomiarowy",cam:camAll,enter(){st.linD=false;st.cm=false;TR.ph="wstep";TR.rows=[];TR.cur=null;TR.rr=null;B=null;st.ball="rest";st.s=0.33;st.dz=0.024;st.marks=[];st.kalka=true},
   pokaz(D,c,viz){const G=geo();viz.ring(c,D,add(G.piv,mul(G.u,0.2)),"deska z gumą","#1f3d63",14);viz.ring(c,D,V(-SUP,0,HB+st.dz/2),"plastelina","#1f3d63",10);viz.ring(c,D,V(-0.2,-BY,HB/2),"pudło","#1f3d63",14);viz.ring(c,D,V(0.2,0,0),"papier z kalką","#1f3d63",14)},
   text:`<p>Deska pokryta gumą leży na kartonowym pudle. Jednym końcem opiera się o krawędź pudła, drugi podpieramy plasteliną — tak ustawiamy niewielkie nachylenie.</p><p>Kulka stacza się po gumie, spada z końca deski i uderza w stół. Na stole, brzegiem dokładnie pod końcem deski, leży papier milimetrowy przykryty kalką: kulka zostawia na nim ślad.</p>`},
- {title:"Nachylenie deski",cam:camPlast,pokaz:showTg,enter(){B=null;st.ball="rest";st.cm=true},
+ {title:"Nachylenie deski",cam:camPlast,pokaz:showTg,enter(){B=null;st.ball="rest";st.cm=true;st.linD=true},
   text:()=>`<p>Na pudle przyklejamy pasek papieru milimetrowego wzdłuż deski, zerem na krawędzi pudła, i stawiamy plastelinę $400\ \mathrm{mm}$ od krawędzi. Przy plastelinie ustawiamy pionowo krótki pasek i odczytujemy, na jakiej wysokości nad pudłem jest spód deski. Na krawędzi pudła spód deski leży na samym pudle, więc ten odczyt to od razu różnica wysokości $\Delta z$:</p><span class="tres">$\\Delta z = ${FM(r05(st.dz*1000),1)}\\ \\mathrm{mm}$ na $400\\ \\mathrm{mm}$</span>$$\\operatorname{tg}\\alpha=\\frac{${FM(r05(st.dz*1000),1)}}{400}=${FM(r05(st.dz*1000)/400,4)}$$<p>Nachylenie zmieniamy, dociskając plastelinę albo ją dokładając.</p>`},
  {title:"Długość drogi l",cam:()=>({t:add(geo().topEnd,add(mul(geo().u,st.s/2),V(-0.09,0,0))),yaw:0.0,pitch:0.85,dist:0.62}),pokaz(D,c,viz){if(st.linD)showL(D,c,viz)},enter(){B=null;st.ball="rest";st.linD=false;st.cm=true},
   ruch:{label:"Przyłóż pasek papieru",start(){st.linD=true},tick:()=>true},
-  reka:"Przełącznikiem „Pasek papieru: przyłóż do deski” połóż pasek papieru milimetrowego na desce zerem przy jej dolnym końcu i odczytaj, gdzie leży kulka.",
+  reka:"Przełącznikiem „Paski papieru: przyłóż” połóż pasek papieru milimetrowego na desce zerem przy jej dolnym końcu i odczytaj, gdzie leży kulka.",
   text:()=>`<p>W zestawie nie ma linijki — odległości mierzymy paskami papieru milimetrowego. Pasek kładziemy na desce przy jej brzegu, zerem przy dolnym końcu, i odczytujemy, gdzie leży kulka — to droga $l$, którą przetoczy się po desce.</p>${st.linD?`<span class="tres">$l = ${Math.round(st.s*1000)}\\ \\mathrm{mm}$</span>`:""}<p>Kulkę kładziemy zawsze w tym samym miejscu, więc $l$ jest stałe w całej serii.</p>`},
  {title:"Puszczamy kulkę",cam:camSide,enter(){B=null;st.ball="rest";st.marks=[];st.kalka=true;st.linD=false},
   ruch:{label:"Puść kulkę",start(){throwStart()},tick:thrown},
@@ -141,7 +143,7 @@ LAB.defineTask({id:"of65-2-kulka",hasTimeScale:true,tour:TOURDEF,
   {icon:"release",label:"Puść kulkę",tip:"Puść kulkę z bieżącego miejsca na desce",run:()=>{B=null;release()}},
   {icon:"hand",label:"Połóż kulkę na desce",tip:"Kulka wraca na miejsce startu na desce",run:()=>{B=null;st.ball="rest"}},
   {icon:"paper",label:()=>st.kalka?"Podnieś kalkę":"Połóż kalkę",tip:"Pod kalką są ślady uderzeń",run:()=>{st.kalka=!st.kalka}},
-  {icon:"slide",label:()=>st.linD?"Pasek papieru: zdejmij z deski":"Pasek papieru: przyłóż do deski",tip:"Pasek papieru milimetrowego na desce zerem przy jej dolnym końcu — odczyt l",run:()=>{st.linD=!st.linD}},
+  {icon:"slide",label:()=>st.linD?"Paski papieru: zdejmij":"Paski papieru: przyłóż",tip:"Paski papieru milimetrowego: na desce (droga l), na pudle wzdłuż deski i pionowo przy plastelinie (nachylenie)",run:()=>{st.linD=!st.linD}},
   {icon:"pencil",label:()=>st.cm?"Ukryj podpisy cm":"Pokaż podpisy cm",tip:"Centymetry dopisane ołówkiem na paskach papieru milimetrowego",run:()=>{st.cm=!st.cm}},
   {icon:"wipe",label:"Nowa kartka",tip:"Wymień papier milimetrowy (usuwa ślady)",run:()=>{st.marks=[]}}],
  learn(D,c,viz){const G=geo(),R=r();viz.panel(c,[["α",LAB.fmt(G.al*180/Math.PI,2)+"°"],["tg α",LAB.fmt(Math.tan(G.al),4)],["k/r (ukryte)",LAB.fmt(P.k/R,4)],["I/(mr²) (ukryte)",LAB.fmt(P.beta,3)],
