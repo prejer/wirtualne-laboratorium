@@ -4,7 +4,8 @@
    Sterowanie w scenie: przeciągnij nakrętkę (wychylenie x) i węzeł na poprzeczce (y). */
 (()=>{
 const{V,add,sub,mul,dot,cross,len,nrm,Z,fmt,num}=LAB;
-const G=9.81,MNUT=0.090,RT=0.010,LT=0.50,WRIB=0.006,BARL=0.68,POLEY=-0.30,FLOOR=-0.75,TAPE0=-0.69,TUBEY=0.001,TUBEZ=0.0099;let tubeX=0.04,tapeOnBar=false;
+const G=9.81,MNUT=0.090,RT=0.010,LT=0.50,WRIB=0.006,BARL=0.68,POLEY=-0.30,FLOOR=-0.75,TAPE0=-0.69,TUBEY=0.001,TUBEZ=0.0099;let tubeX=0,tapeOnBar=false;
+const CLX=0.215,XLIM=0.17;   // ściski w x = ±21,5 cm (symetrycznie wokół statywu); wstążka i nakrętka najdalej 17 cm od środka — nie wchodzą na ściski
 let MUS,MUK,scratches,dirtPh,gauss;
 let dirty=true,turns=0;
 const VIEW0=()=>({t:V(0.03,-0.05,0.2),yaw:Math.PI-0.6,pitch:0.22,dist:1.45});
@@ -56,7 +57,7 @@ function draw(D){const F=frame(),A=anchor(),cp=D.camPos;
  if(!tapeOnBar)S.miarka({o:V(TAPE0,-0.019,0),d:X,w:Y,L:1.47,W:0.016,m0:0.008,m1:0.004});   // mieści się na blacie, zero 1 cm od krawędzi
  else S.miarka({o:V(0.008,BAR0,st.H+0.0122),d:mul(Y,-1),w:mul(X,-1),L:BARL-0.004,W:0.016,m1:0.004,flip:true,no0:true});   // zero równo z końcem poprzeczki   // zero na końcu poprzeczki od strony węzła
  S.statyw({baza:V(0,POLEY,0),H:st.H,belka:BARL});
- for(const s of[-0.19,0.19])S.scisk({x:0.04+s,zGora:TUBEZ+RT,th:TTH,sy:TUBEY});   // docisk nad osią rurki
+ for(const cx of[-CLX,CLX])S.scisk({x:cx,zGora:TUBEZ+RT,th:TTH,sy:TUBEY});   // docisk nad osią rurki
  // rurka aluminiowa z rysami i zabrudzeniem (specyficzne dla zadania)
  const e1=add(F.C,mul(F.u,-LT/2)),e2=add(F.C,mul(F.u,LT/2));
  D.cyl(e1,e2,RT,dirty?"#b3ab9c":"#ccd3da",{n:20,seg:0.025,metal:dirty?12:45,spec:dirty?0.25:0.7,capCol:"#6f757c"});
@@ -125,10 +126,10 @@ const YS=[3,6,9,12,15,18],YK=[1,1.5,2,2.5,3,4];                      // y [cm] w
 function setY(ycm){setYa(YT-ycm/100);lean();rib.held=false;release()}
 // rurka ustawiona tak, by pod wstążką nie było rys (najmniejsze odchyłki tarcia na odcinku ±6 cm)
 // rurka przesuwana w ściskach: oba końce muszą zostać w szczękach (ściski w x = −0,15 i 0,23 m)
-const TUBE0=-0.01,TUBE1=0.09;
+const TUBE0=-0.025,TUBE1=0.025;
 // keep: nakrętka zostaje w miejscu (rurkę przesuwamy, gdy wstążka jej nie dotyka); bez keep — rurka ciągnie wstążkę tarciem statycznym,
 // a gdy siła przekroczy f_s·N, wstążka ślizga się po rurce (to samo, co odchylanie nakrętki ręką)
-function setTube(nx,keep){nx=Math.max(TUBE0,Math.min(TUBE1,nx));if(rib.on&&(keep||!rib.stuck))rib.s+=tubeX-nx;tubeX=nx}
+function setTube(nx,keep){nx=Math.max(TUBE0,Math.min(TUBE1,nx));const carry=rib.on&&!(keep||!rib.stuck);if(carry&&Math.abs(nx+rib.s)>XLIM)return;if(rib.on&&!carry)rib.s+=tubeX-nx;tubeX=nx}
 function bestTube(){let best=tubeX,bv=1e9;for(let nx=TUBE0;nx<=TUBE1+1e-9;nx+=0.005){let v=0;for(let x=-0.06;x<=0.06;x+=0.004){const f=1;let m=1;for(const c of scratches){const d=(-nx+x-c.s)/c.w;m*=1+(c.f-1)*Math.exp(-d*d)}v+=Math.abs(m-f)}if(v<bv){bv=v;best=nx}}
  setTube(best,true);release()}
 function pomiarS(ycm){setY(ycm);const kz=barRead(),k0=k0Read(),y=r1(kz-k0);const x0=r1(tabRead());const xp=xMax(1),xm=xMax(-1);rib.s=seq()+xp/100;release();return{y,kz,xp,xm,x:(xp+xm)/2,x0}}
@@ -184,11 +185,11 @@ LAB.defineTask({id:"of75-2-tarcie",hasTimeScale:true,tour:TOURDEF,
  scene:{table:{x0:TX0,x1:TX1,y0:TY0,y1:0,th:TTH,floor:FLOOR},draw},
  views:[{label:"Cały układ",cam:camAll},{label:"Nakrętka i miarka",cam:camFront},{label:"Z boku (y)",cam:camSide},{label:"Węzeł",cam:camKnot},{label:"Rurka",cam:camTube}],
  // panel z boku: suwaki (Przemieszczanie) i przełączniki zamiast dolnego paska
- sliders:[{label:"Nakrętka (odchyl i puść)",min:-0.2,max:0.2,step:0.0005,get:()=>tubeX+rib.s,onStart:()=>{if(rib.on){rib.held=true;rib.v=0}},set:v=>{if(rib.on){rib.held=true;rib.v=0;const ns=Math.max(-LT/2+0.02,Math.min(LT/2-0.02,v-tubeX)),g=geom(ns);if(g&&g.hang>=0.036)rib.s=ns}},onEnd:release},   // wychylenie względem statywu (nie rurki)
+ sliders:[{label:"Nakrętka (odchyl i puść)",min:-XLIM,max:XLIM,step:0.0005,get:()=>tubeX+rib.s,onStart:()=>{if(rib.on){rib.held=true;rib.v=0}},set:v=>{if(rib.on){rib.held=true;rib.v=0;const ns=Math.max(-XLIM,Math.min(XLIM,v))-tubeX,g=geom(ns);if(g&&g.hang>=0.036)rib.s=ns}},onEnd:release},   // wychylenie względem statywu (nie rurki)
   {label:"Węzeł na poprzeczce",min:-0.25,max:0.035,step:0.0005,get:()=>st.ya,onStart:()=>{knotHeld=true},set:v=>setYa(v),onEnd:()=>{knotHeld=false;release()}},
   {label:"Rurka w ściskach",min:TUBE0,max:TUBE1,step:0.0005,get:()=>tubeX,set:v=>setTube(v)}],
  movables:[
-  {id:"nut",label:"Nakrętka",hint:"odchyl wzdłuż rurki i puść",grab:()=>rib.on?{p:nutPos(),r:0.019,axis:V(1,0,0),onStart:()=>{rib.held=true;rib.v=0;0},onMove:ds=>{const ns=Math.max(-LT/2+0.02,Math.min(LT/2-0.02,rib.s+ds)),g=geom(ns);if(g&&g.hang>=0.036)rib.s=ns},onEnd:release}:null},
+  {id:"nut",label:"Nakrętka",hint:"odchyl wzdłuż rurki i puść",grab:()=>rib.on?{p:nutPos(),r:0.019,axis:V(1,0,0),onStart:()=>{rib.held=true;rib.v=0;0},onMove:ds=>{const ns=Math.max(-XLIM,Math.min(XLIM,tubeX+rib.s+ds))-tubeX,g=geom(ns);if(g&&g.hang>=0.036)rib.s=ns},onEnd:release}:null},
   {id:"knot",label:"Węzeł na poprzeczce",hint:"przesuwaj wzdłuż poprzeczki",grab:()=>({p:anchor(),r:0.02,axis:V(0,1,0),onStart:()=>{knotHeld=true;0},onMove:ds=>setYa(st.ya+ds),onEnd:()=>{knotHeld=false;release()}})}],
  actions:[
   {icon:"tape",label:()=>tapeOnBar?"Miarka na stół":"Miarka na poprzeczkę",tip:"Jedna miarka krawiecka: na stole (odczyt x pod nakrętką) albo przyklejona do poprzeczki (odczyt położenia węzła)",run:()=>{tapeOnBar=!tapeOnBar}},
@@ -199,7 +200,7 @@ LAB.defineTask({id:"of75-2-tarcie",hasTimeScale:true,tour:TOURDEF,
   scratches=[];   // bez rys — tylko brud, który trzeba zetrzeć
   dirtPh=[R0()*6,R0()*6];autoLen();lean()},
  getState:()=>({ya:st.ya,H:st.H,s:rib.s,dirty,tubeX,tapeOnBar}),
- setState(o){if(isFinite(o.tubeX))tubeX=o.tubeX;tapeOnBar=!!o.tapeOnBar;if(isFinite(o.ya))st.ya=o.ya;if(isFinite(o.H))st.H=o.H;dirty=!!o.dirty;lean();if(isFinite(o.s))rib.s=o.s;release()},
+ setState(o){if(isFinite(o.tubeX))tubeX=Math.max(TUBE0,Math.min(TUBE1,o.tubeX));tapeOnBar=!!o.tapeOnBar;if(isFinite(o.ya))st.ya=o.ya;if(isFinite(o.H))st.H=o.H;dirty=!!o.dirty;lean();if(isFinite(o.s))rib.s=o.s;release()},
  update(dt){simT+=dt;const n=Math.ceil(dt/0.0008);for(let i=0;i<n;i++)step(dt/n);if(job&&job.next().done)job=null},
  status(){return""},
  learn(D,c,viz){if(!rib.on)return;const g=geom(rib.s);if(!g)return;const np=nutPos(),A=anchor(),T=MNUT*G,F=g.F;
