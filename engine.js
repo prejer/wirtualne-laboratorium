@@ -265,7 +265,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.53";
+const VERSION="0.54";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -433,7 +433,7 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
  help.querySelectorAll("[data-q]").forEach(b=>{const on=(b.dataset.q==="low")===LQ;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.onclick=()=>{if(on)return;try{localStorage.setItem("lab-quality",b.dataset.q)}catch(e){}location.reload()}});
  const bs=$("bSpeed");if(bs)bs.onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];bs.textContent={1:"×1",0.5:"×½",0.25:"×¼"}[speed];bs.classList.toggle("on",speed!==1)};
  if(T.tour){$("bTour").hidden=false;$("bTour").onclick=()=>TOUR?tourClose():tourOpen()}
- $("bZad").onclick=()=>{renderCatalog(window.LAB_TASKS||[]);$("catalog").classList.add("on")};
+ $("bZad").onclick=()=>{renderCatalog(widoczne());$("catalog").classList.add("on")};
  // zapis stanu (z parametrami ukrytymi)
  const persist=()=>{if(T.getState&&!NOSAVE)try{localStorage.setItem(SKEY,JSON.stringify({...T.getState(),__params:P}))}catch(e){}};setInterval(persist,2000);document.addEventListener("visibilitychange",persist);window.addEventListener("pagehide",persist);
  buildDock();resize();Object.assign(cam,T.views[0].cam());cam.dist*=2;cam.yaw-=0.6;
@@ -519,7 +519,7 @@ function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length
  <section class="hero"><div class="wrap heroin"><div class="htx">
   <h1>Fizyka doświadczalna, w której mierzysz sam</h1>
   <p class="lead">Wirtualna pracownia fizyczna w przeglądarce. Odtworzone w 3D zadania z Olimpiady Fizycznej i doświadczenia z matury rozszerzonej — z przewodnikiem 3D krok po kroku, prawdziwymi przyrządami i prawdziwą niepewnością pomiaru.</p>
-  <div class="hb"><button class="b" data-go="of73-2-olowek">Uruchom demo 3D (73. OF)</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div>
+  <div class="hb"><button class="b" data-go="of56-2-led-cd">Uruchom demo 3D (56. OF)</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div>
   <p class="hnote">${tasks.length} ${odm(tasks.length)}: ${nOf} z Olimpiady Fizycznej i ${nLo} z matury rozszerzonej. Nowe co tydzień w grudniu. Działa na komputerze, bez instalacji.</p></div>
   <figure class="hfig"><img src="img/hero.jpg?v=${VERSION}" alt="Pomiar charakterystyki żarówki: zasilacz, amperomierz, płytka stykowa ze świecącą żarówką i woltomierz" width="1600" height="1075">
    <figcaption><span class="fx">R = U / I</span><span>Żarówka 6 V: opór włókna rośnie z 4 Ω do 38 Ω razem z jego temperaturą. Dla opornika wykres I(U) jest prostą — dla żarówki nie.</span></figcaption></figure></div></section>
@@ -625,9 +625,11 @@ function renderCatalog(tasks){const c=$("catalog");const cur=route&&tasks.some(t
  c.querySelectorAll(".vt button").forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;try{localStorage.setItem("lab-widok",VIEW)}catch(e){}c.querySelectorAll(".vt button").forEach(x=>x.setAttribute("aria-pressed",x===b));apply()});
  $("clr").onclick=()=>{q="";fg="";fd="";$("q").value="";c.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.g===""));c.querySelectorAll(".dz button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.d===""));apply()};
  apply()}
-function boot(){const tasks=window.LAB_TASKS||[];renderCatalog(tasks);const isPage=h=>h===""||h==="#"||STRONY.some(x=>"#"+x[0]===h);
- window.addEventListener("hashchange",()=>{if(isPage(location.hash)&&!(route&&tasks.some(t=>t.id===route.id)))renderCatalog(tasks);else location.reload()});window.addEventListener("popstate",()=>{if(isPage(location.hash))renderCatalog(tasks)});
- const t=route&&tasks.find(t=>t.id===route.id);if(!t){$("catalog").classList.add("on");$("startOv").classList.remove("on");return}
+// ukryte:true — zadanie znika z katalogu, strony głównej i liczników, ale działa z bezpośredniego linku (testy, praca nad nim)
+const widoczne=()=>(window.LAB_TASKS||[]).filter(t=>!t.ukryte);
+function boot(){const all=window.LAB_TASKS||[],tasks=widoczne();renderCatalog(tasks);const isPage=h=>h===""||h==="#"||STRONY.some(x=>"#"+x[0]===h);
+ window.addEventListener("hashchange",()=>{if(isPage(location.hash)&&!(route&&all.some(t=>t.id===route.id)))renderCatalog(tasks);else location.reload()});window.addEventListener("popstate",()=>{if(isPage(location.hash))renderCatalog(tasks)});
+ const t=route&&all.find(t=>t.id===route.id);if(!t){$("catalog").classList.add("on");$("startOv").classList.remove("on");return}
  let z=route.z;if(!z){try{z=localStorage.getItem("lab-lastseed-"+t.id)}catch(e){}}if(!z)z=String(1000+Math.floor(Math.random()*899000));seed=+z;noiseR=rng(seed*7+3);
  try{localStorage.setItem("lab-lastseed-"+t.id,z)}catch(e){}if(location.hash!=="#"+t.id+"/"+z)history.replaceState(null,"","#"+t.id+"/"+z);
  TASKHASH=location.hash;const s=document.createElement("script");s.src=t.file+"?v="+VERSION;document.body.appendChild(s)}
