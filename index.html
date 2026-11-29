@@ -406,6 +406,9 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 /* suwaki zadania */
 #sliders{position:absolute;left:14px;bottom:18px;z-index:5;display:flex;flex-direction:column;gap:8px;width:230px;padding:12px 14px;background:rgba(255,255,255,.96);border:1px solid #d5dbe1;border-radius:10px;box-shadow:0 4px 14px rgba(23,33,44,.12);font:500 12.5px "Archivo",system-ui,sans-serif;color:#3c4653}
 #sliders .slh{font:600 11.5px "Archivo",system-ui,sans-serif;color:#1f3d63;letter-spacing:.02em;margin-bottom:-2px}
+#sliders .slsec{margin-top:6px;padding-top:10px;border-top:1px solid #e6e9ed;display:flex;flex-direction:column;gap:8px}
+#slActs{display:flex;flex-direction:column;gap:6px}#slActs .tool{width:auto;flex-direction:row;justify-content:flex-start;gap:8px;padding:7px 10px;border:1px solid #d5dbe1;border-radius:8px;background:#fff;font:500 12.5px "Archivo",system-ui,sans-serif;color:#17212c;text-align:left}
+#slActs .tool:hover{border-color:#1f3d63;background:#f5f8fb}#slActs .tool svg{width:16px;height:16px}
 #sliders label{display:flex;flex-direction:column;gap:4px}#sliders input{width:100%;accent-color:#1f3d63;margin:0}
 #stage.touring #sliders{bottom:18px}
 @media (max-width:1100px){#sliders{width:190px}}
@@ -473,7 +476,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.68";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.68";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.69";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.69";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");

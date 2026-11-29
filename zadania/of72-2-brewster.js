@@ -164,8 +164,7 @@ LAB.defineTask({id:"of72-2-brewster",hasTimeScale:false,tour:TOURDEF,
   // polaryzator obraca się „po okręgu” wokół swojego środka (przeciągnij róg dookoła) — bez ograniczenia kąta
   {id:"pol",label:"Obrót polaryzatora",hint:"przeciągnij dookoła",grab:()=>{const pc=polC(),pn=eyeDir(),h=nrm(cross(Z,pn)),c=Math.cos(st.psi),sn=Math.sin(st.psi),eu=add(mul(h,c),mul(Z,sn)),ev=add(mul(h,-sn),mul(Z,c));
    return{p:add(pc,add(mul(eu,0.025),mul(ev,0.015))),r:0.012,axis:add(mul(eu,-0.5),ev),rot:{c:pc,n:pn},onMove:d=>{st.psi=Math.atan2(Math.sin(st.psi+d),Math.cos(st.psi+d))}}}}],
- actions:[{icon:"pencil",label:()=>"Dioda: "+DIODY[st.dioda].n,tip:"Zamień diodę",run:()=>{st.dioda=(st.dioda+1)%2}},
-  {icon:"slide",label:"Polaryzator poziomo",tip:"Ustaw dłuższą krawędź poziomo",run:()=>{st.psi=0}}],
+ actions:[{icon:"pencil",label:()=>"Dioda: "+DIODY[st.dioda].n,tip:"Zamień diodę",run:()=>{st.dioda=(st.dioda+1)%2}}],
  learn(D,c,viz){const g=glint(D.camPos),L=LEDp(),d=DIODY[st.dioda],nB=P[d.nk],aB=Math.atan(nB);
   viz.panel(c,[["tg α = x/y",LAB.fmt(st.x/st.y,3)],["α",LAB.fmt(Math.atan2(st.x,st.y)*180/Math.PI,1)+"°"],["kąt Brewstera (ukryte)",LAB.fmt(aB*180/Math.PI,1)+"°  (n = "+LAB.fmt(nB,2)+")"],
    ["R<sub>s</sub>, R<sub>p</sub>",g?LAB.fmt(g.F.Rs,3)+", "+LAB.fmt(g.F.Rp,4):"—"],["oś polaryzatora od krawędzi (ukryte)",LAB.fmt(P.beta,1)+"°"],["odblask widoczny",g?(g.through?"przez polaryzator":"bez polaryzatora"):"nie"]]);
