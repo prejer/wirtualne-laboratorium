@@ -278,7 +278,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.78";
+const VERSION="0.79";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -387,7 +387,7 @@ function defineTask(cfg){
 
 let NOSAVE=false;
 // suwaki zadania (T.sliders): ustawiają wielkości bez chwytania w scenie; wartości odświeżane z modelu, gdy suwak nie jest przeciągany
-function syncSliders(){if(!T.sliders)return;document.querySelectorAll("#sliders input").forEach(el=>{if(el===document.activeElement&&el.matches(":active"))return;const v=T.sliders[+el.dataset.s].get();if(Math.abs(+el.value-v)>1e-9)el.value=v})}
+function syncSliders(){if(!T.sliders)return;document.querySelectorAll("#sliders input").forEach(el=>{if(el._held)return;const v=T.sliders[+el.dataset.s].get();if(Math.abs(+el.value-v)>1e-9)el.value=v})}
 function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — Wirtualne Laboratorium";
  shellDOM();hintEl=$("hint");
  const SKEY="lab-"+T.id+"-"+seed+"-state";let saved=null;try{saved=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
@@ -441,7 +441,7 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
   `GPU: ${ri?g.getParameter(ri.UNMASKED_RENDERER_WEBGL):"?"} · głębia: ${g?g.getParameter(g.DEPTH_BITS):"?"} bit · grafika: ${LQ?"lżejsza":"pełna"}\nutraty: ${GLSTAT.lost} · odtworzenia: ${GLSTAT.remade} · próby: ${GLSTAT.retry||0} · klatki: ${GLSTAT.frames}\n`+
   `płótno 3D: ${glc?glc.width+"×"+glc.height:"-"} (gdpr ${gdpr})\nkamera: t=(${[cam.t.x,cam.t.y,cam.t.z].map(v=>v.toFixed(3))}) yaw=${cam.yaw.toFixed(2)} pitch=${cam.pitch.toFixed(2)} dist=${cam.dist.toFixed(3)}\n`+
   `błąd: ${GLSTAT.err||"-"}`},500);
- if(T.sliders){document.querySelectorAll("#sliders input").forEach(el=>{const q=T.sliders[+el.dataset.s];el.value=q.get();el.addEventListener("pointerdown",()=>{q.onStart&&q.onStart()});el.addEventListener("input",()=>{q.set(+el.value)});el.addEventListener("change",()=>{q.onEnd&&q.onEnd()});el.addEventListener("keydown",e=>e.stopPropagation())});setInterval(syncSliders,200)}
+ if(T.sliders){document.querySelectorAll("#sliders input").forEach(el=>{const q=T.sliders[+el.dataset.s];el.value=q.get();el.addEventListener("pointerdown",()=>{el._held=true;q.onStart&&q.onStart();setTimeout(()=>q.set(+el.value),0)});el.addEventListener("input",()=>{q.set(+el.value)});addEventListener("pointerup",()=>{if(el._held){el._held=false;q.onEnd&&q.onEnd()}});/* onEnd zawsze przy puszczeniu, także bez ruchu */el.addEventListener("keydown",e=>e.stopPropagation())});setInterval(syncSliders,200)}
  const help=$("help"),helpClose=()=>{if(!help.classList.contains("on"))return;help.classList.remove("on");try{localStorage.setItem("lab-help-seen","1")}catch(e){}};
  $("bHelp").onclick=()=>help.classList.contains("on")?helpClose():help.classList.add("on");$("helpX").onclick=helpClose;
  document.addEventListener("pointerdown",e=>{if(help.classList.contains("on")&&!help.contains(e.target)&&!$("bHelp").contains(e.target))helpClose()},true);
