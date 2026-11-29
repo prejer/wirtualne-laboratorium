@@ -189,5 +189,11 @@ function draw(){GLSTAT.frames++;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,
  keepCamAbove();scene({x:0,y:0,w:SW,h:SH,cam},false);
 }
 // kamera nie schodzi poniżej podłogi
-function keepCamAbove(){if(T.camMinZ==null)return;const m=T.camMinZ;if(cam.t.z<m-0.02)cam.t=V(cam.t.x,cam.t.y,m-0.02);const need=(m-cam.t.z)/cam.dist;if(need>=0.98)return;if(Math.sin(cam.pitch)<need)cam.pitch=Math.asin(need)}
+// kamera nigdy nie wchodzi w blat: nad blatem (z 4 cm zapasu przy krawędziach) oko zostaje co najmniej 4 mm nad jego powierzchnią; pod stół można zajrzeć tylko z boku
+function keepCamAbove(){const tb=T.table;
+ const lift=m=>{if(cam.t.z<m-0.02)cam.t=V(cam.t.x,cam.t.y,m-0.02);const need=(m-cam.t.z)/cam.dist;if(need>=0.98){cam.t=V(cam.t.x,cam.t.y,m-0.98*cam.dist);return}if(Math.sin(cam.pitch)<need)cam.pitch=Math.asin(need)};
+ if(T.camMinZ!=null)lift(T.camMinZ);
+ if(tb){const top=0.004,cp=Math.cos(cam.pitch),e=add(cam.t,V(cam.dist*cp*Math.sin(cam.yaw),-cam.dist*cp*Math.cos(cam.yaw),cam.dist*Math.sin(cam.pitch))),on=p=>p.x>tb.x0-0.04&&p.x<tb.x1+0.04&&p.y>tb.y0-0.04&&p.y<tb.y1+0.04;
+  if(on(cam.t)&&cam.t.z<top&&cam.t.z>(tb.floor??-0.75)+0.3)cam.t=V(cam.t.x,cam.t.y,top);
+  if(on(e)&&e.z<top){const need=(top-cam.t.z)/cam.dist;if(need>=0.98)cam.t=V(cam.t.x,cam.t.y,top-0.98*cam.dist+0.0001);else if(Math.sin(cam.pitch)<need)cam.pitch=Math.asin(Math.max(-1,need))}}}
 function goCam(v,d){camAnim={t0:performance.now(),d:d||900,a:{t:cam.t,yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist},b:v}}
