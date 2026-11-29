@@ -6,7 +6,7 @@
 const g=9.81,HB=0.25,BX0=-0.46,BX1=0,BY=0.11;             // pudło sięga za plastelinę (x = −0,40 m), więc podpórka stoi na nim             // pudło: x∈[BX0,BX1], wysokość HB
 const LB=0.46,TH=0.012,RUB=0.002,BW=0.05,OV=0.016,SUP=0.40; // deska: długość, grubość, guma, szerokość, wysunięcie za krawędź, rozstaw podparć
 const TB={x0:-0.55,x1:0.85,y0:-0.4,y1:0.4};
-const st={dz:0.03,s:0.33,obw:false,papX:0.03,kalka:true,linX:0.20,ball:"rest",marks:[]};let B=null,fly=null,msg="";
+const st={dz:0.03,s:0.33,obw:false,linD:false,papX:0.03,kalka:true,linX:0.20,ball:"rest",marks:[]};let B=null,fly=null,msg="";
 // geometria deski: krawędź pudła (x=0, z=HB) jest punktem podparcia, drugi koniec na plastelinie o wysokości dz w x=−SUP
 function geo(){const al=Math.atan2(st.dz,SUP),u=V(-Math.cos(al),0,Math.sin(al)),n=V(Math.sin(al),0,Math.cos(al));   // u: w górę deski, n: normalna
  const piv=V(0,0,HB),endB=add(piv,mul(u,-OV)),topEnd=add(endB,mul(n,TH+RUB));return{al,u,n,piv,endB,topEnd}}
@@ -40,7 +40,8 @@ function draw(D){const G=geo();
  else S.kartka({x0:px+0.02,x1:px+0.22,y0:0.09,y1:0.21,kolor:"#1d2333",warstwa:1});
  // linijki: pionowa przezroczysta (do h) i pozioma na stole (do d)
  S.linijka({o:V(st.linX,-0.03,0),d:Z,w:V(1,0,0),L:0.30,przezroczysta:true});
- S.linijka({o:V(0.0,-0.09,0),L:0.30});
+ if(st.linD)S.linijka({o:add(G.topEnd,V(0,-BW/2+0.001,0)),d:G.u,w:V(0,1,0),L:0.40,W:0.018,flip:true});   // położona na desce przy jej brzegu, zerem przy dolnym końcu — odczyt l
+ else S.linijka({o:V(0.0,-0.09,0),L:0.30});
  // kulka stalowa
  D.sphere(ballPos(),r(),"#c7ccd2",{metal:70,spec:0.9,amb:0.35});
 }
@@ -64,7 +65,7 @@ const TGS=[0.035,0.05,0.065,0.08,0.1,0.12,0.14];
 const camAll=()=>({t:V(-0.08,0,0.13),yaw:0.55,pitch:0.32,dist:1.05});
 const camSide=()=>({t:V(-0.03,0,0.14),yaw:0,pitch:0.08,dist:0.85});
 const camEnd=()=>({t:add(geo().topEnd,V(0.04,0,-0.11)),yaw:0.02,pitch:0.08,dist:0.42});
-const camHD=()=>{const m=st.marks[st.marks.length-1],x1=m?m.x:geo().topEnd.x+0.12;return{t:V((geo().topEnd.x+x1)/2,0,0.1),yaw:-0.35,pitch:0.42,dist:0.62}};
+const camHD=()=>{const m=st.marks[st.marks.length-1],x1=m?m.x:geo().topEnd.x+0.12;return{t:V((geo().topEnd.x+x1)/2+0.02,0,0.11),yaw:0.55,pitch:0.32,dist:0.62}};
 const camKalka=()=>({t:V(st.papX+0.08,0,0),yaw:0,pitch:1.45,dist:0.34});
 const camPlast=()=>({t:V(-SUP+0.02,0,HB+0.02),yaw:0.15,pitch:0.2,dist:0.22});
 function showTg(D,c,viz){const G=geo(),a=V(-SUP,-0.03,HB),b=V(-SUP,-0.03,HB+st.dz);viz.dim(c,D,a,b,"Δz = "+F(r05(st.dz*1000),1)+" mm","#c8372d");viz.dim(c,D,V(-SUP,-0.06,HB),V(0,-0.06,HB),"400 mm","#1f3d63");viz.ring(c,D,G.piv,"krawędź pudła","#1f3d63",8)}
@@ -76,15 +77,19 @@ const TOURDEF={exit(){},
  table:{cols:()=>["$\\operatorname{tg}\\alpha$","$d$ [mm]","$v^2$ [m²/s²]","$y$"],rows:()=>TR.rows.map(q=>[F(q.tg,4),F(q.d,1),F(q.v2,3),F(q.y,4)])},
  plot:()=>{const P2=TR.rows.map(q=>[q.tg,q.y]);return{pts:P2,fit:fit(P2),xl:"tg α",yl:"y"}},
  steps:[
- {title:"Układ pomiarowy",cam:camAll,enter(){TR.ph="wstep";TR.rows=[];TR.cur=null;TR.rr=null;B=null;st.ball="rest";st.s=0.33;st.dz=0.024;st.marks=[];st.kalka=true;st.papX=Math.max(0,(landX()||0.1)-0.1)},
+ {title:"Układ pomiarowy",cam:camAll,enter(){st.linD=false;TR.ph="wstep";TR.rows=[];TR.cur=null;TR.rr=null;B=null;st.ball="rest";st.s=0.33;st.dz=0.024;st.marks=[];st.kalka=true;st.papX=Math.max(0,(landX()||0.1)-0.1)},
   pokaz(D,c,viz){const G=geo();viz.ring(c,D,add(G.piv,mul(G.u,0.2)),"deska z gumą","#1f3d63",14);viz.ring(c,D,V(-SUP,0,HB+st.dz/2),"plastelina","#1f3d63",10);viz.ring(c,D,V(-0.2,-BY,HB/2),"pudło","#1f3d63",14);viz.ring(c,D,V(st.papX+0.1,0,0),"papier z kalką","#1f3d63",14)},
   text:`<p>Deska pokryta gumą leży na kartonowym pudle. Jednym końcem opiera się o krawędź pudła, drugi podpieramy plasteliną — tak ustawiamy niewielkie nachylenie.</p><p>Kulka stacza się po gumie, spada z końca deski i uderza w stół. W miejscu upadku leży papier milimetrowy przykryty kalką: kulka zostawia na nim ślad.</p>`},
  {title:"Nachylenie deski",cam:camPlast,pokaz:showTg,enter(){B=null;st.ball="rest"},
   text:()=>`<p>Mierzymy, o ile końce deski różnią się wysokością na odcinku między podparciami:</p><span class="tres">$\\Delta z = ${FM(r05(st.dz*1000),1)}\\ \\mathrm{mm}$ na $400\\ \\mathrm{mm}$</span>$$\\operatorname{tg}\\alpha=\\frac{${FM(r05(st.dz*1000),1)}}{400}=${FM(r05(st.dz*1000)/400,4)}$$<p>Nachylenie zmieniamy, dociskając plastelinę albo ją dokładając.</p>`},
- {title:"Puszczamy kulkę",cam:camSide,pokaz:showL,enter(){B=null;st.ball="rest";st.marks=[];st.kalka=true},
+ {title:"Długość drogi l",cam:()=>({t:add(geo().topEnd,add(mul(geo().u,st.s/2),V(-0.09,0,0))),yaw:0.0,pitch:0.85,dist:0.62}),pokaz(D,c,viz){if(st.linD)showL(D,c,viz)},enter(){B=null;st.ball="rest";st.linD=false},
+  ruch:{label:"Przyłóż linijkę",start(){st.linD=true},tick:()=>true},
+  reka:"Przełącznikiem „Linijka: przyłóż do deski” połóż linijkę na desce zerem przy jej dolnym końcu i odczytaj, gdzie leży kulka.",
+  text:()=>`<p>Linijkę kładziemy na desce przy jej brzegu, zerem przy dolnym końcu, i odczytujemy, gdzie leży kulka — to droga $l$, którą przetoczy się po desce.</p>${st.linD?`<span class="tres">$l = ${Math.round(st.s*1000)}\\ \\mathrm{mm}$</span>`:""}<p>Kulkę kładziemy zawsze w tym samym miejscu, więc $l$ jest stałe w całej serii.</p>`},
+ {title:"Puszczamy kulkę",cam:camSide,enter(){B=null;st.ball="rest";st.marks=[];st.kalka=true;st.linD=false},
   ruch:{label:"Puść kulkę",start(){throwStart()},tick:thrown},
   reka:"Suwakiem „Kulka” ustaw start na desce, potem kliknij „Puść kulkę”. Kartkę z kalką przesuń tam, gdzie spada kulka.",
-  text:()=>`<p>Kładziemy kulkę na desce w odległości $l$ od jej końca i puszczamy bez popychania.</p><span class="tres">$l = ${Math.round(st.s*1000)}\\ \\mathrm{mm}$</span><p class="twhy"><b>Dlaczego kulka przyspiesza wolniej niż ciało zsuwające się bez tarcia?</b> Część energii idzie na obracanie kulki (stąd $I/mr^2$ w mianowniku), a guma przy toczeniu trochę hamuje — to tarcie toczne:</p>$$a=\\frac{g\\left(\\sin\\alpha-\\frac{k}{r}\\cos\\alpha\\right)}{1+\\frac{I}{mr^2}}$$`},
+  text:()=>`<p>Puszczamy kulkę bez popychania. Stacza się po gumie, spada z końca deski i uderza w kalkę.</p><p class="twhy"><b>Dlaczego kulka przyspiesza wolniej niż ciało zsuwające się bez tarcia?</b> Część energii idzie na obracanie kulki (stąd $I/mr^2$ w mianowniku), a guma przy toczeniu trochę hamuje — to tarcie toczne:</p>$$a=\\frac{g\\left(\\sin\\alpha-\\frac{k}{r}\\cos\\alpha\\right)}{1+\\frac{I}{mr^2}}$$`},
  {title:"Ślad na kalce: h i d",cam:camHD,pokaz:showHD,enter(){if(!st.marks.length){throwStart();for(let i=0;i<4000&&!thrown();i++)step(0.0005)}st.kalka=false;TR.cur=readings()},
   reka:"Podnieś kalkę (przełącznik) i odczytaj na papierze, jak daleko od końca deski jest ślad. Wysokość końca deski nad stołem zmierz linijką pionową.",
   text:()=>{const q=TR.cur;if(!q)return"<p>Brak śladu — puść kulkę jeszcze raz (krok wcześniej).</p>";return`<p>Podnosimy kalkę — na papierze jest ciemny ślad uderzenia. Mierzymy odległość $d$ od pionu pod końcem deski do śladu i wysokość $h$ końca deski nad stołem:</p><span class="tres">$h = ${q.h}\\ \\mathrm{mm}\\qquad d = ${FM(q.d,1)}\\ \\mathrm{mm}$</span>`}},
@@ -124,6 +129,7 @@ LAB.defineTask({id:"of65-2-kulka",hasTimeScale:true,tour:TOURDEF,
   {icon:"release",label:"Puść kulkę",tip:"Puść kulkę z bieżącego miejsca na desce",run:()=>{B=null;release()}},
   {icon:"hand",label:"Weź kulkę",tip:"Odłóż kulkę z powrotem na start",run:()=>{B=null;st.ball="rest"}},
   {icon:"paper",label:()=>st.kalka?"Podnieś kalkę":"Połóż kalkę",tip:"Pod kalką są ślady uderzeń",run:()=>{st.kalka=!st.kalka}},
+  {icon:"slide",label:()=>st.linD?"Linijka: połóż na stole":"Linijka: przyłóż do deski",tip:"Linijka położona na desce zerem przy jej dolnym końcu — odczyt l",run:()=>{st.linD=!st.linD}},
   {icon:"wipe",label:"Nowa kartka",tip:"Wymień papier milimetrowy (usuwa ślady)",run:()=>{st.marks=[]}}],
  learn(D,c,viz){const G=geo(),R=r();viz.panel(c,[["α",LAB.fmt(G.al*180/Math.PI,2)+"°"],["tg α",LAB.fmt(Math.tan(G.al),4)],["k/r (ukryte)",LAB.fmt(P.k/R,4)],["I/(mr²) (ukryte)",LAB.fmt(P.beta,3)],
    ["a na równi",LAB.fmt(g*(Math.sin(G.al)-(P.k/R)*Math.cos(G.al))/(1+P.beta),3)+" m/s²"],["h końca deski",LAB.fmt(G.topEnd.z*1000,1)+" mm"]]);
