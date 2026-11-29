@@ -70,6 +70,14 @@ const run=(el,U,odw)=>{st.el=el;st.U=U;st.odw=!!odw;st.T=295;for(let i=0;i<300;i
 let c=run(0,1);const R1=c.Ue/c.I;c=run(0,5);const R5=c.Ue/c.I;const kir=c.Us-c.Ue-c.Ia*c.RA;c=run(1,0.2);const Rb02=c.Ue/c.I;c=run(1,6);const Rb6=c.Ue/c.I,Ib=c.I;
 c=run(2,1);const Id=c.I;c=run(2,5,true);const Irev=c.I;st.U=0;st.odw=false;st.el=1;return{R:P.R,R1,R5,kir,Rb02,Rb6,Ib,Id,Irev}})()"""
 
+OF72TXT = r"""(()=>{const T=window.OF72_TEST,st=T.st;let n=0,bad=0;const r1=v=>Math.round(v*10)/10;
+ for(let d=0;d<2;d++){st.dioda=d;T.TR().pts[d]=[];for(let k=0;k<30;k++){st.y=0.01+0.04*Math.random();st.x=T.xB(st.y)+(Math.random()-0.5)*0.004;const r=T.rec();n++;
+  if(Math.abs(r1(r.xc)-r.xc)>1e-9||Math.abs(r1(r.yc)-r.yc)>1e-9||Math.abs(r.n-r.xc/r.yc)>1e-12||Math.abs(r.xc-r1(st.x*100))>1e-9)bad++}
+  const P=T.TR().pts[d],m=P.length,my=P.reduce((s,r)=>s+r.yc,0)/m,mx=P.reduce((s,r)=>s+r.xc,0)/m;let a=0,b=0;for(const r of P){a+=(r.yc-my)*(r.xc-mx);b+=(r.yc-my)**2}if(Math.abs(a/b-T.nFit(d))>1e-9)bad++;
+  const nT=Math.tan(T.alfaB());if(Math.abs(T.nFit(d)-nT)>0.08)bad++}
+ for(let k=0;k<20;k++){st.psi=-(0.3+0.4*Math.random());const r=T.recAB();n++;if(Math.abs(r.beta-Math.atan(r.b/r.a)*180/Math.PI)>1e-9||r.a!==Math.round(r.a)||r.b!==Math.round(r.b))bad++}
+ T.TR().pts=[[],[]];st.psi=0;st.x=0.09;st.y=0.06;st.dioda=0;return{n,bad}})()"""
+
 OF56TXT = r"""(()=>{const T=window.OF56_TEST,st=T.st;let n=0,bad=0;const r1=v=>Math.round(v*10)/10;
  for(let d=0;d<3;d++)for(let k=0;k<40;k++){st.dioda=d;st.H=0.12+0.28*Math.random();st.x=T.xEdge()*(0.8+0.4*Math.random());T.recLam();const r=T.TR().res[d];n++;
   if(Math.abs(r1(r.b-r.a)-r.xc)>1e-9||Math.abs(r.lam-T.DTR*r.xc/100/Math.hypot(r.xc/100,r.Hc/100)*1e9)>1e-6||Math.abs(r1(r.b)-r.b)>1e-9)bad++}
@@ -108,6 +116,8 @@ with sync_playwright() as p:
             for r in pg.evaluate(OF72):
                 check(f"OF72 wygaszenie przy tgα = n (dioda {r['d']})", abs(r["tg"] - r["n"]) < 0.02, f"tgα={r['tg']:.3f}, n={r['n']:.3f}")
                 check(f"OF72 polaryzator: wygaszenie tylko przy osi poziomej (dioda {r['d']})", r["Imin"] < 0.01 and r["I0"] > 0.1)
+            r = pg.evaluate(OF72TXT)
+            check("OF72 przewodnik: odczyty co 1 mm, n = x/y i nachylenie prostej z tych samych liczb, β = arctg(b/a)", r["bad"] == 0, f"{r['n']} odczytów, błędnych {r['bad']}")
         elif tid == "of56-2-led-cd":
             for r in pg.evaluate(OF56):
                 check(f"OF56 dyfrakcja na CD: d·sinα = λ (dioda {r['d']})", abs(r["lam"] - r["lp"]) < 8, f"λ={r['lam']:.0f} nm, szczyt {r['lp']:.0f} nm")
