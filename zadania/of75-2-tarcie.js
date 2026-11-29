@@ -28,8 +28,10 @@ function geom(s){const F=frame(),A=anchor();const Cs=add(F.C,mul(F.u,s));const n
 const seq=()=>-tubeX; // położenie równowagi: pod zaczepem (x = 0)
 function nutPos(){if(rib.on){const g=geom(rib.s);if(g)return g.nut}const A=anchor();return V(A.x,A.y,A.z-st.Lr)}
 function lean(){const s=seq();if(geom(s)){rib={on:true,s,v:0,stuck:true,held:false,muNow:MUS*muFactor(s)};return true}return false}
-function autoLen(){if(rib.on){const g=geom(rib.s);if(g)st.Lr-=g.hang-0.045}else st.Lr=st.H-TUBEZ+0.045}
-function setYa(v){st.ya=Math.max(-0.25,Math.min(0.035,v));autoLen()}
+// długość wstążki jest stała: dobrana raz tak, że przy y ≈ 0 nakrętka wisi 5 cm pod rurką
+function autoLen(){st.Lr=st.H-TUBEZ+0.05}
+// przesunięcie węzła: wstążka się nie wydłuża — przy dużym y nakrętka podjeżdża w górę; dalej, niż do 1,2 cm pod rurkę, węzła nie przesuniemy
+function setYa(v){v=Math.max(-0.25,Math.min(0.035,v));const old=st.ya;st.ya=v;const g=geom(seq());if(g&&g.hang<0.012)st.ya=old}
 function U(s){const g=geom(s);return g?MNUT*G*g.nut.z:null}
 function step(dt){if(!rib.on){lean();return}
  if(Math.abs(rib.s)>LT/2-0.003){rib.on=false;return}
@@ -118,7 +120,7 @@ function* jobKin(ycm,out){if(ycm!=null)yield*moveKnot(ycm);else yield*liftDrop()
  yield*moveNut(TR.A1/100,0.5);yield*letGo();let still=0;while(still<0.6){const t=simT;yield;still=rib.stuck?still+(simT-t):0;q.n=turns}q.dA=TR.A1/Math.max(1,q.n);return q}
 const TR={ph:"wstep",rs:[],rk:[],A1:5};
 const YS=[3,6,9,12,15,18],YK=[1,1.5,2,2.5,3,4];                      // y [cm] w seriach
-function setY(ycm){setYa(YT-ycm/100);lean();autoLen();rib.held=false;release()}
+function setY(ycm){setYa(YT-ycm/100);lean();rib.held=false;release()}
 // rurka ustawiona tak, by pod wstążką nie było rys (najmniejsze odchyłki tarcia na odcinku ±6 cm)
 function bestTube(){let best=tubeX,bv=1e9;for(const nx of[0.04,0.085,-0.005]){let v=0;for(let x=-0.06;x<=0.06;x+=0.004){const f=1;let m=1;for(const c of scratches){const d=(-nx+x-c.s)/c.w;m*=1+(c.f-1)*Math.exp(-d*d)}v+=Math.abs(m-f)}if(v<bv){bv=v;best=nx}}
  if(rib.on)rib.s+=tubeX-best;tubeX=best;release()}
@@ -134,7 +136,7 @@ function showX(D,c,viz){const np=nutPos(),z=np.z-0.03;viz.dim(c,D,V(0,np.y+0.02,
 function showY(D,c,viz){const A=anchor(),q=V(A.x,YT,A.z);viz.dim(c,D,add(A,V(0,0,0.03)),add(q,V(0,0,0.03)),"y = "+F(yRead(),1)+" cm","#c8372d");viz.line(c,D,q,V(q.x,q.y,TUBEZ+RT),"rgba(0,0,0,.45)",true)}
 const TOURDEF={exit(){},
  snap:()=>({ya:st.ya,s:rib.s,dirty,tubeX,tapeOnBar,TR:{ph:TR.ph,rs:TR.rs.slice(),rk:TR.rk.slice(),A1:TR.A1}}),
- restore(o){st.ya=o.ya;dirty=o.dirty;tubeX=o.tubeX;tapeOnBar=o.tapeOnBar;Object.assign(TR,o.TR);TR.seq=null;lean();autoLen();rib.s=o.s;release()},
+ restore(o){st.ya=o.ya;dirty=o.dirty;tubeX=o.tubeX;tapeOnBar=o.tapeOnBar;Object.assign(TR,o.TR);TR.seq=null;lean();rib.s=o.s;release()},
  table:{cols:()=>TR.ph==="kin"||TR.ph==="wyn"&&TR.rk.length?["$y$ [cm]","$n$","$\\Delta A=A_1/n$ [cm]"]:["$y$ [cm]","$x_{gr}$ w prawo [cm]","w lewo [cm]","$x_{gr}$ [cm]"],
   rows:()=>TR.ph==="kin"||TR.ph==="wyn"&&TR.rk.length?TR.rk.map(q=>[F(q.y,1),String(q.n),F(q.dA,2)]):TR.rs.map(q=>[F(q.y,1),F(q.xp,1),F(q.xm,1),F(q.x,2)])},
  plot:()=>{if(TR.ph==="kin"||TR.ph==="wyn"&&TR.rk.length){const P2=TR.rk.map(q=>[q.y,q.dA]);return{pts:P2,fit:fitL(P2),xl:"y [cm]",yl:"ΔA [cm]"}}const P2=TR.rs.map(q=>[q.y,q.x]);return{pts:P2,fit:fitL(P2),xl:"y [cm]",yl:"x_gr [cm]"}},
@@ -152,7 +154,7 @@ const TOURDEF={exit(){},
  {title:"Położenie równowagi",cam:camFront,pokaz:showX,enter(){tapeOnBar=false;job=null;rib.s=seq();rib.v=0;release()},
   ruch:{label:"Unieś i opuść nakrętkę",start(){job=liftDrop()},tick:()=>!job},
   reka:"Kliknij „Unieś i opuść nakrętkę” (miarka na stole) i odczytaj, nad którą kreską miarki wisi nakrętka.",
-  text:()=>`<p>Miarka leży na stole wzdłuż rurki, tuż przy nakrętce. Unosimy nakrętkę i ostrożnie opuszczamy — staje w najniższym położeniu. Odczytujemy, nad którą kreską wisi:</p><span class="tres">$x_0 = ${FM(tabRead(),1)}\\ \\mathrm{cm}$</span><p>Wychylenie $x$ to różnica odczytu i $x_0$.</p>`},
+  text:()=>`<p>Miarka leży na stole wzdłuż rurki, tuż przy nakrętce. Unosimy nakrętkę i ostrożnie opuszczamy — staje w najniższym położeniu. Odczytujemy, nad którą kreską wisi:</p><span class="tres">$x_0 = ${FM(tabRead(),1)}\\ \\mathrm{cm}$</span><p>Wychylenie $x$ to różnica odczytu i $x_0$.</p><p class="twhy"><b>Po co unosić?</b> Tarcie statyczne może zatrzymać nakrętkę w dowolnym miejscu w pasie $\\pm x_{gr}$ wokół najniższego położenia — puszczona po wahnięciu stoi zwykle obok niego. Gdy nakrętkę unosimy, wstążka luzuje i przestaje naciskać na rurkę, więc tarcia nie ma. Opuszczona powoli zjeżdża w sam dołek: to jest prawdziwe zero dla $x$.</p>`},
  {title:"Tarcie statyczne",cam:camFront,pokaz:showX,enter(){TR.ph="stat";TR.cur=null;job=null},
   ruch:{label:"Szukaj największego x",speed:2,start(){job=jobStat(null,q=>{TR.cur=q})},tick:()=>!job},
   reka:"Suwakiem „Nakrętka” odchyl nakrętkę o kilka milimetrów i puść. Jeśli stoi — odchyl dalej. Zanotuj ostatnie x, przy którym stoi, w prawo i w lewo.",
@@ -190,15 +192,15 @@ LAB.defineTask({id:"of75-2-tarcie",hasTimeScale:true,tour:TOURDEF,
   {id:"knot",label:"Węzeł na poprzeczce",hint:"przesuwaj wzdłuż poprzeczki",grab:()=>({p:anchor(),r:0.02,axis:V(0,1,0),onStart:()=>{knotHeld=true;0},onMove:ds=>setYa(st.ya+ds),onEnd:()=>{knotHeld=false;release()}})}],
  actions:[
   {icon:"tape",label:()=>tapeOnBar?"Miarka na stół":"Miarka na poprzeczkę",tip:"Jedna miarka krawiecka: na stole (odczyt x pod nakrętką) albo przyklejona do poprzeczki (odczyt położenia węzła)",run:()=>{tapeOnBar=!tapeOnBar}},
-  {icon:"lift",label:"Unieś i opuść nakrętkę",tip:"Podnosisz wahadło i ostrożnie opuszczasz — staje w najniższym położeniu",run:()=>{job=liftDrop()}},
+  {icon:"lift",label:"Unieś i opuść nakrętkę",tip:"Tarcie trzyma nakrętkę w dowolnym miejscu w pobliżu dołka. Uniesiona luzuje wstążkę, która przestaje trzeć; opuszczona powoli staje dokładnie w najniższym położeniu — od niego liczy się x",run:()=>{job=liftDrop()}},
   {icon:"stop",label:"Zatrzymaj ręką",tip:"Łapiesz nakrętkę w miejscu i puszczasz",run:()=>{if(!rib.on)return;rib.v=0;release()}},
   {icon:"wipe",label:"Przetrzyj rurkę",tip:"Chusteczką",run:()=>{dirty=false;LAB.flash("Przetarte.")}},
   {icon:"slide",label:"Przesuń rurkę w ściskach",tip:"Luzujesz ściski i przesuwasz rurkę — wstążka trafia na inny fragment",run:()=>{const opts=[0.04,0.085,-0.005];const i=(opts.indexOf(tubeX)+1)%opts.length,nx=opts[i];if(rib.on)rib.s+=tubeX-nx;tubeX=nx;release()}}],
  init(env){gauss=env.gauss;MUS=env.P.fs;MUK=MUS*env.P.kRatio;const R0=env.rng(env.seed);
   // rysy: większość z dala od środka; jedna blisko miejsca kołysania (trzeba ją ominąć)
-  scratches=[-0.2,-0.075,0.15,0.21].map(s0=>({s:s0+(R0()-0.5)*0.03,w:0.008+R0()*0.008,f:1.3+R0()*0.35}));dirtPh=[R0()*6,R0()*6];lean();autoLen()},
+  scratches=[-0.2,-0.075,0.15,0.21].map(s0=>({s:s0+(R0()-0.5)*0.03,w:0.008+R0()*0.008,f:1.3+R0()*0.35}));dirtPh=[R0()*6,R0()*6];autoLen();lean()},
  getState:()=>({ya:st.ya,H:st.H,s:rib.s,dirty,tubeX,tapeOnBar}),
- setState(o){if(isFinite(o.tubeX))tubeX=o.tubeX;tapeOnBar=!!o.tapeOnBar;if(isFinite(o.ya))st.ya=o.ya;if(isFinite(o.H))st.H=o.H;dirty=!!o.dirty;lean();autoLen();if(isFinite(o.s))rib.s=o.s;release()},
+ setState(o){if(isFinite(o.tubeX))tubeX=o.tubeX;tapeOnBar=!!o.tapeOnBar;if(isFinite(o.ya))st.ya=o.ya;if(isFinite(o.H))st.H=o.H;dirty=!!o.dirty;lean();if(isFinite(o.s))rib.s=o.s;release()},
  update(dt){simT+=dt;const n=Math.ceil(dt/0.0008);for(let i=0;i<n;i++)step(dt/n);if(job&&job.next().done)job=null},
  status(){return""},
  learn(D,c,viz){if(!rib.on)return;const g=geom(rib.s);if(!g)return;const np=nutPos(),A=anchor(),T=MNUT*G,F=g.F;
