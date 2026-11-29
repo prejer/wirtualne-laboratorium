@@ -105,7 +105,7 @@ const TOURDEF={exit(){q=0;qd=0;TR.ruler=false},
 ]};
 LAB.defineTask({id:"of59-2-brzeszczot",hasTimeScale:true,tour:TOURDEF,
  meta:{kicker:"LIX OF · II etap · 2009/10",title:"Drgania brzeszczotu",desc:"Brzeszczot w ścisku przy krawędzi stołu, spinacz na końcu, papier milimetrowy. Sprawdź hipotezę f = A·L^γ."},
- task:{"wstep": "Hipoteza: częstość drgań brzeszczotu zamocowanego jednym końcem zależy od długości $L$ części drgającej jak potęga:", "wzor": "f = A\\,L^{\\gamma}", "sprzet": ["stalowy brzeszczot", "ścisk stolarski z klockiem", "papier milimetrowy (szablon za końcem brzeszczotu)", "spinacz biurowy", "linijka"], "zadania": [["", "Zweryfikuj hipotezę i wyznacz wykładnik $\\gamma$."]], "uwagi": ["Krawędź brzeszczotu jest ostra."]},
+ task:{"sprzet": ["stalowy brzeszczot", "ścisk stolarski z klockiem", "papier milimetrowy (szablon za końcem brzeszczotu)", "spinacz biurowy", "linijka"], "zadania": [["", "Sprawdź hipotezę, że częstość drgań brzeszczotu zamocowanego jednym końcem zależy od długości $L$ jego drgającej części jak $f = A\\,L^{\\gamma}$, i wyznacz wykładnik $\\gamma$."]], "uwagi": ["Krawędź brzeszczotu jest ostra."]},
  hints:["Leżący spinacz odrywa się, gdy przyspieszenie brzeszczotu w dół przekracza $g$.", "Dla drgań harmonicznych $a_{\\max} = (2\\pi f)^2 a$, więc w chwili, gdy spinacz przestaje podskakiwać: $f = \\dfrac{1}{2\\pi}\\sqrt{g/a}$.", "Wykreśl $\\ln f$ od $\\ln L$ — jeśli punkty leżą na prostej, jej nachylenie to $\\gamma$."],
  params:{h:{min:0.00043,max:0.00048},delta:{min:0.004,max:0.010},Q:{min:60,max:95},mc:{min:0.00045,max:0.0006}},
  scene:{table:TB,draw,light:V(0.4,-0.3,1)},
