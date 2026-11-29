@@ -57,15 +57,14 @@ Object.assign(sprzet,{
  // wtyk: "banan" (mierniki, zasilacz), "krokodyl" (zacisk na blaszce), "pin" (płytka stykowa). Przewód leży na stole i sam się układa.
  przewod({a,b,kA=Z,kB=Z,kolor="#c0271d",wtykA="banan",wtykB="banan",luz=0.25,bok=0.4,przez=null}={}){
   const wt=(p,k,typ)=>{if(typ==="pin"){cyl(p,add(p,mul(k,0.006)),0.00032,"#c9ced4",{n:5,metal:40,caps:false});cyl(add(p,mul(k,0.006)),add(p,mul(k,0.014)),0.0011,"#222",{n:8});return add(p,mul(k,0.014))}
-   if(typ==="krokodyl"){   // krokodylek: dwie ząbkowane szczęki (lekko rozwarte, chwytają w punkcie p), oś sprężyny, izolacyjna osłonka w kolorze przewodu
-    const s=nrm(cross(k,Z).x||cross(k,Z).y?cross(k,Z):SX),u=nrm(cross(k,s)),M="#c3c8ce",mo={metal:45,spec:0.7};
-    for(const sg of[-1,1]){const t=0.11*sg,d=nrm(add(mul(k,Math.cos(t)),mul(u,Math.sin(t)))),c0=add(add(p,mul(d,0.0095)),mul(u,sg*0.0007));
-     box(c0,mul(d,0.0095),mul(s,0.0021),mul(nrm(cross(d,s)),0.00045),M,mo);
-     for(let j=0;j<4;j++)box(add(add(p,mul(d,0.0015+j*0.0022)),mul(u,-sg*0.0001)),mul(d,0.0005),mul(s,0.0021),mul(u,0.0004),"#9ea4ab",mo)}   // ząbki
-    cyl(add(add(p,mul(k,0.0175)),mul(s,-0.0028)),add(add(p,mul(k,0.0175)),mul(s,0.0028)),0.0013,"#8f959c",{n:8,metal:40});
-    for(const sg of[-1,1])box(add(add(p,mul(k,0.022)),mul(u,sg*0.0028)),mul(k,0.0045),mul(s,0.0026),mul(u,0.0006),M,mo);   // uchwyty do naciskania
-    cyl(add(p,mul(k,0.019)),add(p,mul(k,0.036)),0.0052,kolor,{n:12,r1:0.0029,amb:0.5,spec:0.35});
-    cyl(add(p,mul(k,0.036)),add(p,mul(k,0.04)),0.0029,kolor,{n:10,amb:0.5,spec:0.3});return add(p,mul(k,0.04))}
+   if(typ==="krokodyl"){   // krokodylek: dwie ząbkowane szczęki zaciśnięte na tym, co trzyma (końcówki 3 mm za punktem p), oś w osłonce, izolacyjna osłonka w kolorze przewodu
+    const s=nrm(cross(k,Z).x||cross(k,Z).y?cross(k,Z):SX),u=nrm(cross(k,s)),M="#c3c8ce",mo={metal:45,spec:0.7},q=add(p,mul(k,-0.003));
+    for(const sg of[-1,1]){const t=0.05*sg,d=nrm(add(mul(k,Math.cos(t)),mul(u,Math.sin(t)))),c0=add(add(q,mul(d,0.0085)),mul(u,sg*0.0009));
+     box(c0,mul(d,0.0085),mul(s,0.0019),mul(nrm(cross(d,s)),0.0004),M,mo);
+     for(let j=0;j<3;j++)box(add(add(q,mul(d,0.001+j*0.002)),mul(u,sg*0.0004)),mul(d,0.0004),mul(s,0.0019),mul(u,0.0003),"#9ea4ab",mo)}   // ząbki od środka
+    cyl(add(add(q,mul(k,0.016)),mul(s,-0.0024)),add(add(q,mul(k,0.016)),mul(s,0.0024)),0.0011,"#8f959c",{n:8,metal:40});
+    cyl(add(q,mul(k,0.015)),add(q,mul(k,0.034)),0.0046,kolor,{n:14,r1:0.0027,amb:0.5,spec:0.35});
+    cyl(add(q,mul(k,0.034)),add(q,mul(k,0.038)),0.0027,kolor,{n:10,amb:0.5,spec:0.3});return add(q,mul(k,0.038))}
    cyl(p,add(p,mul(k,0.004)),0.0017,"#b9bec4",{n:8,metal:40,spec:0.6,caps:false});cyl(add(p,mul(k,0.004)),add(p,mul(k,0.026)),0.0042,kolor,{n:12,amb:0.5,spec:0.35,r1:0.0034});return add(p,mul(k,0.026))};
   const A=wt(a,kA,wtykA),B=wt(b,kB,wtykB);
   // przez: punkty, którymi ma biec przewód (np. wzdłuż ramienia i pręta statywu, po stole za statywem). Odcinki proste, narożniki łagodnie zaokrąglone — bez pętli i „lewitowania”; nigdy pod blatem
@@ -133,8 +132,11 @@ Object.assign(sprzet,{
   cyl(add(c,V(-0.0024,0,0.033)),add(c,V(0.0024,0,0.033)),0.0006,fc,{n:6,amb:0.35+0.65*lit,shadow:false});
   if(lit>0.05){sphere(add(c,V(0,0,0.033)),0.006+0.007*lit,kolor,{alpha:0.12+0.14*lit,amb:1,shadow:false,nl:10,n:18});sphere(add(c,V(0,0,0.033)),0.0025,kolor,{alpha:0.5*lit,amb:1,shadow:false,nl:8,n:12})}
   // zaciski śrubowe (mosiężna śruba z radełkowaną nakrętką) — po bokach podstawki
-  for(const s of[-1,1]){const p=add(c,V(s*0.019,0,0.008));cyl(p,add(p,V(0,0,0.003)),0.0038,"#c9a64a",{n:12,metal:40,spec:0.6});cyl(add(p,V(0,0,0.003)),add(p,V(0,0,0.0065)),0.0016,"#c9a64a",{n:8,metal:40})}},
- zaciskiZarowki(c){return{a:add(c,V(-0.019,0,0.0095)),b:add(c,V(0.019,0,0.0095))}}
+  // zaciski: śruba z nakrętką, pod nią mosiężna blaszka-łapka wystająca w bok (±x) i do tyłu (+y) — na łapki zakłada się krokodylki
+  for(const s of[-1,1]){const p=add(c,V(s*0.019,0,0.008));box(add(p,V(s*0.006,0,0.0004)),mul(SX,0.008),mul(SY,0.0022),mul(Z,0.0004),"#c9a64a",{metal:40,spec:0.6});
+   box(add(p,V(0,0.008,0.0004)),mul(SX,0.0022),mul(SY,0.006),mul(Z,0.0004),"#c9a64a",{metal:40,spec:0.6});
+   cyl(add(p,V(0,0,0.0008)),add(p,V(0,0,0.0032)),0.0032,"#b89540",{n:6,metal:40,spec:0.6});cyl(add(p,V(0,0,0.0032)),add(p,V(0,0,0.006)),0.0014,"#c9a64a",{n:8,metal:40})}},
+ zaciskiZarowki(c){const z=c.z+0.0084;return{a:V(c.x-0.031,c.y,z),b:V(c.x+0.031,c.y,z),av:V(c.x-0.019,c.y+0.012,z),bv:V(c.x+0.019,c.y+0.012,z)}}   // końce łapek: w bok (prąd) i do tyłu (woltomierz)
 ,
  // Stoper elektroniczny leżący na stole: c środek podstawy, czas [s] — wyświetlany jak na prawdziwym stoperze (mm:ss.ss).
  // obrot: stoper obrócony o 180° (wyświetlacz czytelny od strony +y)
