@@ -23,7 +23,7 @@ if(!gl){const m=document.createElement("div");m.id="noGL";m.style.cssText="posit
 const cam={t:V(0,0,0.2),yaw:0,pitch:0.3,dist:1.5};let camAnim=null;
 // aktywny skrót widoku (przycisk w górnym pasku); widok z track:true podąża za ruchomym celem, dopóki użytkownik sam nie ruszy kamerą
 let CAMVIEW=null;function viewOff(){if(!CAMVIEW)return;CAMVIEW=null;document.querySelectorAll("#views .pill").forEach(b=>b.classList.remove("on"))}
-let VW,VH,VX,VY,CB,isPip=false;
+let VW,VH,VX,VY,CB,isPip=false,PIPINFO=null;
 // gdpr: rozdzielczość sceny 3D — ograniczona (MSAA + bufor głębokości przy pełnym dpr tabletu zjada setki MB pamięci GPU)
 let gdpr=1;function resize(){if(!glc)return;forceRedraw();const b=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,3);gdpr=LQ?Math.min(dpr,1):Math.min(dpr,matchMedia("(pointer:coarse)").matches?1.5:2);SW=b.width;SH=b.height;
  cv.width=Math.round(SW*dpr);cv.height=Math.round(SH*dpr);glc.width=Math.round(SW*gdpr);glc.height=Math.round(SH*gdpr)}
@@ -176,17 +176,20 @@ function scene(view,pip){VW=view.w;VH=view.h;VX=view.x;VY=view.y;isPip=pip;camBa
   gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST)}
  const c=ctx;c.save();c.beginPath();c.rect(VX,VY,VW,VH);c.clip();
  if(!pip&&mode==="nauka"&&T.learn)T.learn(D,ctx,viz);if(!pip&&typeof TOUR!=="undefined"&&TOUR){const s=T.tour.steps[TOUR.i];if(s&&s.pokaz)s.pokaz(D,ctx,viz)}if(!pip)drawGrabUI(ctx);
- if(pip){ // celownik ułatwiający odczyt skali + ramka Lupy
-  const cx=VX+VW/2,cy=VY+VH/2,g=7;c.lineWidth=1;c.strokeStyle="rgba(200,30,30,.55)";c.beginPath();
+ if(pip){ // ramka i podpis okienka; celownik tylko dla lupy
+  const cx=VX+VW/2,cy=VY+VH/2,g=7,lab=PIPINFO&&PIPINFO.label||"lupa";c.lineWidth=1;c.strokeStyle="rgba(200,30,30,.55)";c.beginPath();if(PIPINFO)c.moveTo(0,0),c.lineTo(0,0);else{
   c.moveTo(VX,cy+.5);c.lineTo(cx-g,cy+.5);c.moveTo(cx+g,cy+.5);c.lineTo(VX+VW,cy+.5);c.moveTo(cx+.5,VY);c.lineTo(cx+.5,cy-g);c.moveTo(cx+.5,cy+g);c.lineTo(cx+.5,VY+VH);c.stroke();
-  c.strokeStyle="rgba(200,30,30,.8)";c.beginPath();c.arc(cx+.5,cy+.5,2,0,7);c.stroke();
-  c.strokeStyle="#fff";c.lineWidth=3;c.strokeRect(VX+1.5,VY+1.5,VW-3,VH-3);c.fillStyle="rgba(27,33,48,.85)";c.fillRect(VX+6,VY+6,44,18);c.fillStyle="#fff";c.font="600 11px system-ui";c.textAlign="left";c.textBaseline="alphabetic";c.fillText("lupa",VX+12,VY+19)}
+  c.strokeStyle="rgba(200,30,30,.8)";c.beginPath();c.arc(cx+.5,cy+.5,2,0,7);c.stroke()}
+  c.strokeStyle="#fff";c.lineWidth=3;c.strokeRect(VX+1.5,VY+1.5,VW-3,VH-3);c.font="600 11px system-ui";const lw=c.measureText(lab).width+12;c.fillStyle="rgba(31,61,99,.9)";c.fillRect(VX+6,VY+6,lw,18);c.fillStyle="#fff";c.textAlign="left";c.textBaseline="alphabetic";c.fillText(lab,VX+12,VY+19)}
  c.restore()}
 function draw(){GLSTAT.frames++;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(dpr,0,0,dpr,0,0);
  if(gl&&!glLost&&gl.isContextLost()){glLost=true;GLSTAT.lost++;clearTimeout(glRetry);glRetry=setTimeout(newContext,1500)}
  if(gl&&!glLost){gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,glc.width,glc.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
  if(camAnim){const t=Math.min(1,(performance.now()-camAnim.t0)/camAnim.d),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;cam.t=lerp(camAnim.a.t,camAnim.b.t,e);for(const k of["yaw","pitch","dist"])cam[k]=camAnim.a[k]+(camAnim.b[k]-camAnim.a[k])*e;if(t>=1)camAnim=null}
  keepCamAbove();scene({x:0,y:0,w:SW,h:SH,cam},false);
+ // okienko podglądu (zadanie podaje T.pip(): kamera + podpis) — np. widok przez polaryzator, gdy główna kamera patrzy z góry; chowa się, gdy główny widok jest ten sam
+ if(T.pip){const p=T.pip();if(p){const pc=p.cam,cp=Math.cos(pc.pitch),pe=add(pc.t,V(pc.dist*cp*Math.sin(pc.yaw),-pc.dist*cp*Math.cos(pc.yaw),pc.dist*Math.sin(pc.pitch)));
+  camBasis(cam);const far=len(sub(pe,CB.pos))>0.03;if(far&&SW>620){const W=Math.min(320,Math.round(SW*0.3)),H=Math.round(W*0.62);PIPINFO=p;scene({x:SW-W-14,y:64,w:W,h:H,cam:pc},true);PIPINFO=null}}}
 }
 // kamera nie schodzi poniżej podłogi
 // kamera nigdy nie wchodzi w blat: nad blatem (z 4 cm zapasu przy krawędziach) oko zostaje co najmniej 4 mm nad jego powierzchnią; pod stół można zajrzeć tylko z boku
