@@ -51,10 +51,10 @@ function draw(D){const G=geo();
  // i krótki pionowy pasek przy plastelinie, przyklejony u dołu taśmą (wysokość spodu deski nad pudłem)
  if(st.linD){const yb=-0.033;S.papierMm({x0:-0.41,x1:0,y0:yb-0.006,y1:yb+0.006,z:HB,warstwa:2});
   if(st.cm)for(const k of[5,10,15,20,25,30,35,40]){const x=-k*0.01,w=0.0042,y=yb-0.0055;S.napis([V(x+0.0005,y+0.0035,HB+0.0004),V(x+0.0005+w,y+0.0035,HB+0.0004),V(x+0.0005+w,y,HB+0.0004),V(x+0.0005,y,HB+0.0004)],String(k),"#55575c")}
-  const yp=-0.03,x0=-SUP-0.006,zt=HB+0.08;   // środek paska dokładnie nad 40 cm, przed plastelinąD.box(V(x0+0.006,yp+0.0005,HB+0.04),V(0.006,0,0),V(0,0.0004,0),V(0,0,0.04),"#fdfcf6",{amb:0.8,spec:0});   // nieprzezroczysty pasek pod nadrukiem siatki
-  S.papierMmNa([V(x0,yp,HB),V(x0+0.012,yp,HB),V(x0+0.012,yp,zt),V(x0,yp,zt)],0.012,0.08,2);
+  const yp=-0.03,x0=-SUP-0.006,hp=0.10,zt=HB+hp;   // 10 cm: wystaje ponad deskę nawet przy największym nachyleniu   // środek paska dokładnie nad 40 cm, przed plastelinąD.box(V(x0+0.006,yp+0.0005,HB+hp/2),V(0.006,0,0),V(0,0.0004,0),V(0,0,hp/2),"#fdfcf6",{amb:0.8,spec:0});   // nieprzezroczysty pasek pod nadrukiem siatki
+  S.papierMmNa([V(x0,yp,HB),V(x0+0.012,yp,HB),V(x0+0.012,yp,zt),V(x0,yp,zt)],0.012,hp,2);
   S.tasma({c:V(x0+0.006,yp-0.0004,HB+0.006),n:V(0,-1,0),u:Z,dl:0.01,szer:0.016});
-  if(st.cm&&D.camPos.y<yp)for(let k=1;k<=7;k++){const z=HB+k*0.01,x=x0+0.012-0.0028;S.napis([V(x,yp-0.0003,z+0.004),V(x+0.0024,yp-0.0003,z+0.004),V(x+0.0024,yp-0.0003,z+0.0005),V(x,yp-0.0003,z+0.0005)],String(k),"#55575c")}}
+  if(st.cm&&D.camPos.y<yp)for(let k=1;k<hp*100-0.4;k++){const z=HB+k*0.01,x=x0+0.012-0.0028;S.napis([V(x,yp-0.0003,z+0.004),V(x+0.0024,yp-0.0003,z+0.004),V(x+0.0024,yp-0.0003,z+0.0005),V(x,yp-0.0003,z+0.0005)],String(k),"#55575c")}}
  // pasek na desce przy jej brzegu, zerem przy dolnym końcu — odczyt l (przykładany przełącznikiem)
  if(st.linD){const o=add(add(G.topEnd,V(0,-BW/2+0.001,0)),mul(G.n,0.0002)),e=mul(G.u,0.42),w=V(0,0.016,0);S.papierMmNa([o,add(o,e),add(add(o,e),w),add(o,w)],0.42,0.016,2);
   if(st.cm)for(let k=1;k<=41;k++){const wd=k>9?0.0042:0.0024,p=add(add(o,mul(G.u,k*0.01-0.0005)),V(0,0.0155,0.0003));S.napis([p,add(p,mul(G.u,-wd)),add(add(p,mul(G.u,-wd)),V(0,-0.004,0)),add(p,V(0,-0.004,0))],String(k),"#55575c")}}
