@@ -64,11 +64,12 @@ function draw(D){const e=diode(),d=DIODY[st.dioda],L=LED(),c=cdC();
  // czarny katoda → −: z prawej strony pręta, przed podstawą statywu i przed opornikiem do zasilacza. Nad złączem ramienia przewody przechodzą górą.
  const T=0.002,H=st.H,X1=V(1,0,0),Y1=V(0,1,0);
  S.przewod({a:zz.plus,kA:V(0,-1,0),b:CL.a1,kB:mul(X1,-1),wtykB:"krokodyl",kolor:"#c0271d",przez:[V(zz.plus.x,0.02,T),V(-0.245,0.02,T),V(-0.245,0.155,T)]});
- const overArm=dx=>[V(dx,0.17,H+0.034),V(dx,0.15,H+0.028),V(dx,0.07,H+0.024),V(dx,0.03,H+0.06),V(dx,0.0,H+0.09)];
+ // od pręta do diody: przewody przylegają do tylnej ściany złącza, przechodzą po jego górze i leżą na ramieniu, przy diodzie podnoszą się do krokodylków
+ const overArm=dx=>[V(dx,0.1768,H-0.006),V(dx,0.1835,H-0.002),V(dx,0.1835,H+0.0256),V(dx,0.16,H+0.0256),V(dx,0.157,H+0.0172),V(dx,0.03,H+0.0172),V(dx,0.014,H+0.03),V(dx*1.4,0.002,H+0.07)];
  S.przewod({a:CL.b1,kA:Y1,b:V(-0.006,0.0,H+0.04),kB:Z,wtykA:"krokodyl",wtykB:"krokodyl",kolor:"#d4a017",
-  przez:[V(-0.15,0.24,T),V(-0.002,0.24,T),V(-0.002,0.222,0.0115),V(-0.002,0.1778,0.0115),V(-0.002,0.1778,H-0.006),V(-0.004,0.19,H-0.002),V(-0.006,0.19,H+0.03),...overArm(-0.008)]});
+  przez:[V(-0.15,0.24,T),V(-0.004,0.24,T),V(-0.004,0.222,0.0115),V(-0.004,0.1768,0.0115),...overArm(-0.004)]});
  S.przewod({a:zz.minus,kA:V(0,-1,0),b:V(0.006,0.0,H+0.036),kB:Z,wtykB:"krokodyl",kolor:"#1b1d21",
-  przez:[V(zz.minus.x,0.0,T),V(-0.225,0.0,T),V(-0.225,0.095,T),V(0.0068,0.095,T),V(0.0068,0.118,0.0115),V(0.0068,0.17,0.0115),V(0.0068,0.17,H-0.006),V(0.018,0.17,H-0.002),V(0.018,0.17,H+0.03),...overArm(0.008)]});
+  przez:[V(zz.minus.x,0.0,T),V(-0.225,0.0,T),V(-0.225,0.095,T),V(0.012,0.095,T),V(0.012,0.118,0.0115),V(0.012,0.168,0.0115),V(0.004,0.1768,0.0115),...overArm(0.004)]});
  S.multimetr({c:mc,odczyt:st.odczyt,pokretlo:(st.zak-2)*0.6});const gn=S.gniazdaMultimetru(mc);
   // przewody woltomierza: ten, który idzie dalej, obchodzi miernik z prawej i biegnie najdalej z tyłu (y = 0,34); drugi wychodzi w lewo i biegnie bliżej (y = 0,30)
  const outL=(g,yb)=>[V(g.x,0.095,0.05),V(0.235,0.095,T),V(0.235,yb,T)],outR=(g,yb)=>[V(g.x,0.122,0.06),V(0.356,0.122,0.04),V(0.356,0.122,T),V(0.356,yb,T)];
