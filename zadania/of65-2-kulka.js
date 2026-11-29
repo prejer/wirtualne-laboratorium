@@ -42,7 +42,8 @@ function draw(D){const G=geo();
  else S.kartka({x0:px+0.012,x1:px+PW-0.004+0.008,y0:PH/2+0.015,y1:1.5*PH+0.003,kolor:"#1d2333",warstwa:1}); // podniesiona kalka odłożona obok kartki, z odstępem ok. 1,5 cm
  // w zestawie nie ma linijki — odległości mierzy się paskami papieru milimetrowego (jak w rozwiązaniu Komitetu); co 1 cm dopisane ołówkiem
  // pasek pionowy przyklejony do ściany pudła pod końcem deski, obok taśmy pakowej kartonu — odczyt h
- const yv=-0.052,xv=0.0006,X=V(1,0,0);const HS=HB+0.025;S.papierMmNa([V(xv,yv-0.01,HS),V(xv,yv+0.01,HS),V(xv,yv+0.01,0),V(xv,yv-0.01,0)],0.02,HS,2);S.tasma({c:V(xv+0.0002,yv,HB-0.016),n:X,u:Z,dl:0.022,szer:0.026});
+ const yv=-0.052,xv=0.0006,X=V(1,0,0);const HS=HB+0.025;D.box(V(xv-0.0004,yv,HB+0.0125),V(0.0004,0,0),V(0,0.01,0),V(0,0,0.0125),"#fdfcf6",{amb:0.8,spec:0});   // część paska nad pudłem: nieprzezroczysta
+ S.papierMmNa([V(xv,yv-0.01,HS),V(xv,yv+0.01,HS),V(xv,yv+0.01,0),V(xv,yv-0.01,0)],0.02,HS,2);S.tasma({c:V(xv+0.0002,yv,HB-0.016),n:X,u:Z,dl:0.022,szer:0.026});
  if(st.cm&&D.camPos.x>xv)for(let k=1;k<HS*100;k++){const z=k*0.01,w=k>9?0.0042:0.0024,y0=yv+0.0095-w;S.napis([V(xv+0.0003,y0,z+0.0045),V(xv+0.0003,y0+w,z+0.0045),V(xv+0.0003,y0+w,z+0.0005),V(xv+0.0003,y0,z+0.0005)],String(k),"#55575c")}
  // numery centymetrów wzdłuż bliższego brzegu kartki (kartka przyłożona do ściany pudła, zero przy ścianie)
  if(st.cm&&!st.kalka)for(let k=1;k<PW*100;k++){const x=X0+k*0.01,w=k>9?0.0042:0.0024,y=-PH/2+0.0015;S.napis([V(x-0.0005-w,y+0.004,0.0004),V(x-0.0005,y+0.004,0.0004),V(x-0.0005,y,0.0004),V(x-0.0005-w,y,0.0004)],String(k),"#55575c")}
@@ -50,10 +51,10 @@ function draw(D){const G=geo();
  // i krótki pionowy pasek przy plastelinie, przyklejony u dołu taśmą (wysokość spodu deski nad pudłem)
  if(st.linD){const yb=-0.033;S.papierMm({x0:-0.41,x1:0,y0:yb-0.006,y1:yb+0.006,z:HB,warstwa:2});
   if(st.cm)for(const k of[5,10,15,20,25,30,35,40]){const x=-k*0.01,w=0.0042,y=yb-0.0055;S.napis([V(x+0.0005,y+0.0035,HB+0.0004),V(x+0.0005+w,y+0.0035,HB+0.0004),V(x+0.0005+w,y,HB+0.0004),V(x+0.0005,y,HB+0.0004)],String(k),"#55575c")}
-  const yp=-0.03,x0=-SUP-0.006,zt=HB+0.045;   // środek paska dokładnie nad 40 cm, przed plastelinąD.box(V(x0+0.006,yp+0.0005,HB+0.0225),V(0.006,0,0),V(0,0.0004,0),V(0,0,0.0225),"#fdfcf6",{amb:0.8,spec:0});   // nieprzezroczysty pasek pod nadrukiem siatki
-  S.papierMmNa([V(x0,yp,HB),V(x0+0.012,yp,HB),V(x0+0.012,yp,zt),V(x0,yp,zt)],0.012,0.045,2);
+  const yp=-0.03,x0=-SUP-0.006,zt=HB+0.08;   // środek paska dokładnie nad 40 cm, przed plastelinąD.box(V(x0+0.006,yp+0.0005,HB+0.04),V(0.006,0,0),V(0,0.0004,0),V(0,0,0.04),"#fdfcf6",{amb:0.8,spec:0});   // nieprzezroczysty pasek pod nadrukiem siatki
+  S.papierMmNa([V(x0,yp,HB),V(x0+0.012,yp,HB),V(x0+0.012,yp,zt),V(x0,yp,zt)],0.012,0.08,2);
   S.tasma({c:V(x0+0.006,yp-0.0004,HB+0.006),n:V(0,-1,0),u:Z,dl:0.01,szer:0.016});
-  if(st.cm&&D.camPos.y<yp)for(let k=1;k<=4;k++){const z=HB+k*0.01,x=x0+0.012-0.0028;S.napis([V(x,yp-0.0003,z+0.004),V(x+0.0024,yp-0.0003,z+0.004),V(x+0.0024,yp-0.0003,z+0.0005),V(x,yp-0.0003,z+0.0005)],String(k),"#55575c")}}
+  if(st.cm&&D.camPos.y<yp)for(let k=1;k<=7;k++){const z=HB+k*0.01,x=x0+0.012-0.0028;S.napis([V(x,yp-0.0003,z+0.004),V(x+0.0024,yp-0.0003,z+0.004),V(x+0.0024,yp-0.0003,z+0.0005),V(x,yp-0.0003,z+0.0005)],String(k),"#55575c")}}
  // pasek na desce przy jej brzegu, zerem przy dolnym końcu — odczyt l (przykładany przełącznikiem)
  if(st.linD){const o=add(add(G.topEnd,V(0,-BW/2+0.001,0)),mul(G.n,0.0002)),e=mul(G.u,0.42),w=V(0,0.016,0);S.papierMmNa([o,add(o,e),add(add(o,e),w),add(o,w)],0.42,0.016,2);
   if(st.cm)for(let k=1;k<=41;k++){const wd=k>9?0.0042:0.0024,p=add(add(o,mul(G.u,k*0.01-0.0005)),V(0,0.0155,0.0003));S.napis([p,add(p,mul(G.u,-wd)),add(add(p,mul(G.u,-wd)),V(0,-0.004,0)),add(p,V(0,-0.004,0))],String(k),"#55575c")}}
