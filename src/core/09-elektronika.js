@@ -12,17 +12,29 @@ Object.assign(sprzet,{
  RASTER,
  // Multimetr cyfrowy (typu 830): c środek podstawy. odczyt: tekst na LCD ("" = wyłączony), pokretlo: kąt pokrętła [rad].
  // Gniazda (do przewodów): multimetr.gniazda(c) → {com, v, a10}, wtyki wchodzą pionowo.
- multimetr({c,odczyt="",pokretlo=0,opisy=null}={}){const H=0.032,top=c.z+H;
+ multimetr({c,odczyt="",pokretlo=0,opisy=null,tarcza=false}={}){const H=0.032,top=c.z+H;
   box(add(c,V(0,0,H/2)),mul(SX,0.039),mul(SY,0.072),mul(Z,H/2),"#e6b422",{amb:0.5,spec:0.2});
   box(add(c,V(0,0,H+0.0008)),mul(SX,0.033),mul(SY,0.066),mul(Z,0.0008),"#2a2e34",{amb:0.5,shadow:false});
   const z=top+0.0017;wyswietlacz([V(c.x-0.026,c.y+0.062,z),V(c.x+0.026,c.y+0.062,z),V(c.x+0.026,c.y+0.032,z),V(c.x-0.026,c.y+0.032,z)],odczyt);
   const k=V(c.x,c.y+0.002,z);cyl(k,add(k,V(0,0,0.006)),0.019,"#1c1f23",{n:24,amb:0.45,spec:0.3});const kt=add(k,V(0,0,0.0062));
   cyl(add(kt,V(0.0075*Math.sin(pokretlo),-0.0075*Math.cos(pokretlo),0)),add(kt,V(-0.0075*Math.sin(pokretlo),0.0075*Math.cos(pokretlo),0)),0.0028,"#33373d",{n:6,amb:0.5});
   cyl(add(kt,V(0.012*Math.sin(pokretlo),-0.012*Math.cos(pokretlo),0.0001)),add(kt,V(0.016*Math.sin(pokretlo),-0.016*Math.cos(pokretlo),0.0001)),0.0009,"#f2f2f2",{n:5,amb:0.9,caps:false,shadow:false});
+  if(tarcza){sprzet.tarczaDMM(c,k);}else
   for(let i=0;i<12;i++){const t=i/12*2*Math.PI;stripNow(add(k,V(0.021*Math.sin(t),-0.021*Math.cos(t),0)),add(k,V(0.024*Math.sin(t),-0.024*Math.cos(t),0)),0.0006,"#d9dde2",3)}
   // opisy pokrętła: [kąt, tekst] — położenia wskazówki (kąt jak „pokretlo”), napis na zewnątrz kreski
   if(opisy)for(const[t,tx]of opisy){const p=add(k,V(0.0285*Math.sin(t),-0.0285*Math.cos(t),0.0001)),w=0.0036,h=0.0036;sprzet.napis([V(p.x-w,p.y+h,p.z),V(p.x+w,p.y+h,p.z),V(p.x+w,p.y-h,p.z),V(p.x-w,p.y-h,p.z)],tx,"#e8ebee")}
   const g=sprzet.gniazdaMultimetru(c);for(const[n,p]of Object.entries(g)){cyl(p,add(p,V(0,0,-0.0001)),0.0042,n==="v"?"#b8231b":"#15171a",{n:14,amb:0.6,shadow:false});cyl(add(p,V(0,0,-0.0002)),add(p,V(0,0,-0.0003)),0.0022,"#060708",{n:10,shadow:false})}},
+ // Tarcza jak w typowym multimetrze (DT-830B): 20 położeń co 18°, od góry zgodnie z ruchem wskazówek zegara:
+ // OFF, V⎓ 1000·200·20·2·200m, V~ 750·200, A⎓ 200µ·2m·20m·200m, 10A, hFE, dioda, Ω 200·2k·20k·200k·2M.
+ // Położenie i (0…19) → kąt pokrętła DMM_POS(i). Opisy gniazd: 10A, COM, VΩmA.
+ tarczaDMM(c,k){const L=["OFF","1000","200","20","2","200m","750","200","200µ","2m","20m","200m","10A","hFE","▸|","200","2k","20k","200k","2M"];
+  for(let i=0;i<20;i++){const t=Math.PI-i*Math.PI/10,dx=Math.sin(t),dy=-Math.cos(t);stripNow(add(k,V(0.0205*dx,0.0205*dy,0)),add(k,V(0.023*dx,0.023*dy,0)),0.0005,"#d9dde2",3);
+   const p=add(k,V(0.0272*dx,0.0272*dy,0.0001)),h=0.0026;sprzet.napis([V(p.x-h,p.y+h,p.z),V(p.x+h,p.y+h,p.z),V(p.x+h,p.y-h,p.z),V(p.x-h,p.y-h,p.z)],L[i],i>=8&&i<=12?"#f2c94c":"#e8ebee")}
+  // nazwy sektorów
+  for(const[t,tx]of[[Math.PI-3*Math.PI/10,"V⎓"],[Math.PI-6.5*Math.PI/10,"V~"],[Math.PI-9.5*Math.PI/10,"A⎓"],[Math.PI-17*Math.PI/10,"Ω"]]){const r=0.0322,p=add(k,V(Math.max(-0.0295,Math.min(0.0295,r*Math.sin(t))),-r*Math.cos(t),0.0001)),h=0.0025;
+   sprzet.napis([V(p.x-h,p.y+h,p.z),V(p.x+h,p.y+h,p.z),V(p.x+h,p.y-h,p.z),V(p.x-h,p.y-h,p.z)],tx,"#7fc8ff")}
+  const g=sprzet.gniazdaMultimetru(c);for(const[n,tx]of[["a10","10A"],["com","COM"],["v","VΩmA"]]){const q=add(g[n],V(0,0.0085,0)),h=0.0028;sprzet.napis([V(q.x-h,q.y+h,q.z),V(q.x+h,q.y+h,q.z),V(q.x+h,q.y-h,q.z),V(q.x-h,q.y-h,q.z)],tx,"#e8ebee")}},
+ DMM_POS:i=>Math.PI-i*Math.PI/10,
  gniazdaMultimetru(c){const z=c.z+0.0348;return{a10:V(c.x-0.022,c.y-0.052,z),com:V(c.x,c.y-0.052,z),v:V(c.x+0.022,c.y-0.052,z)}},
  // Zasilacz laboratoryjny: c środek podstawy, U i I — teksty na wyświetlaczach. Zaciski: zasilacz.zaciski(c) → {plus, minus} (wtyk wchodzi w −y).
  // Pokrętła: zasilacz.pokretla(c) → {U, I} (punkty do chwytania).
@@ -45,8 +57,15 @@ Object.assign(sprzet,{
  // wtyk: "banan" (mierniki, zasilacz), "krokodyl" (zacisk na blaszce), "pin" (płytka stykowa). Przewód leży na stole i sam się układa.
  przewod({a,b,kA=Z,kB=Z,kolor="#c0271d",wtykA="banan",wtykB="banan",luz=0.25,bok=0.4,przez=null}={}){
   const wt=(p,k,typ)=>{if(typ==="pin"){cyl(p,add(p,mul(k,0.006)),0.00032,"#c9ced4",{n:5,metal:40,caps:false});cyl(add(p,mul(k,0.006)),add(p,mul(k,0.014)),0.0011,"#222",{n:8});return add(p,mul(k,0.014))}
-   if(typ==="krokodyl"){const s=nrm(cross(k,Z).x||cross(k,Z).y?cross(k,Z):SX);box(add(p,mul(k,0.012)),mul(k,0.013),mul(s,0.0035),mul(nrm(cross(k,s)),0.004),"#b8bdc3",{metal:40,spec:0.6});
-    box(add(p,mul(k,0.03)),mul(k,0.008),mul(s,0.0045),mul(nrm(cross(k,s)),0.0048),kolor,{amb:0.5,spec:0.3});return add(p,mul(k,0.038))}
+   if(typ==="krokodyl"){   // krokodylek: dwie ząbkowane szczęki (lekko rozwarte, chwytają w punkcie p), oś sprężyny, izolacyjna osłonka w kolorze przewodu
+    const s=nrm(cross(k,Z).x||cross(k,Z).y?cross(k,Z):SX),u=nrm(cross(k,s)),M="#c3c8ce",mo={metal:45,spec:0.7};
+    for(const sg of[-1,1]){const t=0.11*sg,d=nrm(add(mul(k,Math.cos(t)),mul(u,Math.sin(t)))),c0=add(add(p,mul(d,0.0095)),mul(u,sg*0.0007));
+     box(c0,mul(d,0.0095),mul(s,0.0021),mul(nrm(cross(d,s)),0.00045),M,mo);
+     for(let j=0;j<4;j++)box(add(add(p,mul(d,0.0015+j*0.0022)),mul(u,-sg*0.0001)),mul(d,0.0005),mul(s,0.0021),mul(u,0.0004),"#9ea4ab",mo)}   // ząbki
+    cyl(add(add(p,mul(k,0.0175)),mul(s,-0.0028)),add(add(p,mul(k,0.0175)),mul(s,0.0028)),0.0013,"#8f959c",{n:8,metal:40});
+    for(const sg of[-1,1])box(add(add(p,mul(k,0.022)),mul(u,sg*0.0028)),mul(k,0.0045),mul(s,0.0026),mul(u,0.0006),M,mo);   // uchwyty do naciskania
+    cyl(add(p,mul(k,0.019)),add(p,mul(k,0.036)),0.0052,kolor,{n:12,r1:0.0029,amb:0.5,spec:0.35});
+    cyl(add(p,mul(k,0.036)),add(p,mul(k,0.04)),0.0029,kolor,{n:10,amb:0.5,spec:0.3});return add(p,mul(k,0.04))}
    cyl(p,add(p,mul(k,0.004)),0.0017,"#b9bec4",{n:8,metal:40,spec:0.6,caps:false});cyl(add(p,mul(k,0.004)),add(p,mul(k,0.026)),0.0042,kolor,{n:12,amb:0.5,spec:0.35,r1:0.0034});return add(p,mul(k,0.026))};
   const A=wt(a,kA,wtykA),B=wt(b,kB,wtykB);
   // przez: punkty, którymi ma biec przewód (np. wzdłuż ramienia i pręta statywu, po stole za statywem). Odcinki proste, narożniki łagodnie zaokrąglone — bez pętli i „lewitowania”; nigdy pod blatem
