@@ -2,7 +2,7 @@
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.62";
+const VERSION="0.63";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -124,8 +124,7 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
    `<section><h3>Wyposażenie</h3>${ul(Z.sprzet,"tzs")}</section>`+
    `<section><h3>Zadanie do wykonania</h3><ul class="tzz">${Z.zadania.map(([l,t])=>`<li${l?"":' class="solo"'}>${l?`<b>${l}</b>`:""}<span>${t}</span></li>`).join("")}</ul>${Z.dane&&Z.dane.length?`<div class="tzd"><b>Dane i założenia</b>${ul(Z.dane,"")}</div>`:""}</section>`+
    (Z.uwagi&&Z.uwagi.length?`<aside class="tzu ost"><b>Uwaga</b>${ul(Z.uwagi,"")}</aside>`:"")+
-   (Z.pomiar&&Z.pomiar.length?`<aside class="tzu"><b>Wskazówka pomiarowa</b>${ul(Z.pomiar,"")}</aside>`:"")+
-   (Z.sym?`<p class="tzsym"><b>W symulatorze:</b> ${Z.sym}</p>`:"")
+   (Z.pomiar&&Z.pomiar.length?`<aside class="tzu"><b>Wskazówka pomiarowa</b>${ul(Z.pomiar,"")}</aside>`:"")
   :`<div class="tzold">${T.taskHtml||""}</div>`)+
   `<div class="tzf"><span class="tzset">Zestaw nr <b>${seed}</b> · <button class="lnk" id="cpT">Kopiuj link do zestawu</button></span><button class="btn sp" id="taskX">Przejdź do układu</button></div>`);
  let pendToast=null;try{pendToast=sessionStorage.getItem("lab-toast");sessionStorage.removeItem("lab-toast")}catch(e){}   // komunikat po losowaniu pokazujemy, gdy uczeń wejdzie do układu
@@ -135,7 +134,7 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
  const newSet=t=>{let ns;do ns=1000+Math.floor(Math.random()*899000);while(ns===seed);try{localStorage.removeItem("lab-"+T.id+"-"+ns+"-state");if(t)sessionStorage.setItem("lab-toast","Wylosowano nowy zestaw parametrów")}catch(e){}location.hash="#"+T.id+"/"+ns};
  // link do tego samego zestawu (te same ukryte parametry) — do wysłania komuś; stan układu nie jest w linku
  const setLink=()=>location.origin+location.pathname+"#"+T.id+"/"+seed;
- const copyLink=()=>{const u=setLink(),ok=()=>toast("Skopiowano link do zestawu nr "+seed),fb=()=>{const t=document.createElement("textarea");t.value=u;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();let r=false;try{r=document.execCommand("copy")}catch(e){}t.remove();r?ok():toast("Skopiuj adres z paska przeglądarki: "+u,5000)};
+ const copyLink=e=>{const btn=e&&e.currentTarget,u=setLink(),ok=()=>{toast("Skopiowano link do zestawu nr "+seed);if(btn){const t0=btn.dataset.t||btn.textContent;btn.dataset.t=t0;btn.textContent="✓ Skopiowano";btn.classList.add("ok");clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.textContent=t0;btn.classList.remove("ok")},2200)}},fb=()=>{const t=document.createElement("textarea");t.value=u;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();let r=false;try{r=document.execCommand("copy")}catch(e){}t.remove();r?ok():toast("Skopiuj adres z paska przeglądarki: "+u,5000)};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(ok,fb);else fb()};
  $("cpS").onclick=copyLink;$("cpT").onclick=copyLink;
  // zacznij od nowa: ten sam zestaw, układ w stanie początkowym (zapis usunięty, bez ponownego zapisu przed przeładowaniem)

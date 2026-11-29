@@ -288,7 +288,7 @@ table.cmpt{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}.
 @media(min-width:900px){#nbp.on{width:min(420px,36vw)}}
 .seg{display:inline-flex;gap:0;margin-right:6px}.seg .pill{border-radius:0}.seg .pill:first-child{border-radius:999px 0 0 999px}.seg .pill:last-child{border-radius:0 999px 999px 0}
 #status:empty{display:none}
-#toast{position:absolute;top:58px;left:50%;transform:translate(-50%,-6px);z-index:7;background:#1f3d63;color:#fff;font-size:13px;padding:8px 14px;border-radius:8px;box-shadow:0 4px 16px rgba(23,33,44,.22);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;max-width:calc(100% - 24px)}#toast.on{opacity:1;transform:translate(-50%,0)}@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+#toast{position:fixed;top:72px;left:50%;transform:translate(-50%,-6px);z-index:40;background:#1f3d63;color:#fff;font-size:13px;padding:8px 14px;border-radius:8px;box-shadow:0 4px 16px rgba(23,33,44,.22);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;max-width:calc(100% - 24px)}#toast.on{opacity:1;transform:translate(-50%,0)}@media (prefers-reduced-motion:reduce){#toast{transition:none}}
 #help{position:absolute;top:56px;right:12px;z-index:6;width:360px;max-width:calc(100% - 24px);max-height:calc(100% - 70px);overflow:auto;background:#fff;border:1px solid #d5dbe1;border-radius:10px;box-shadow:0 10px 30px rgba(23,33,44,.16);padding:0;font-size:12.5px;color:#17212c;display:none}#help.on{display:block}
 #help .hh{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 8px 16px;border-bottom:1px solid #e6e9ed}#help .hh b{font-size:13.5px;font-weight:600}
 #help .hx{width:28px;height:28px;border:0;background:none;border-radius:6px;font:400 19px/1 system-ui;color:#6b7684;cursor:pointer}#help .hx:hover{background:#eef1f4;color:#17212c}
@@ -328,6 +328,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 #tour .tn{font-size:12.5px;color:#6b7684}
 #tour h3{font-size:19px;margin:2px 0 8px;line-height:1.25}
 .ttxt{line-height:1.55;color:#2c3744}.ttxt p{margin:0 0 8px}.ttxt .katex-display{margin:6px 0 10px}.ttxt .katex{font-size:1.08em}.tres .katex{font-size:1.05em}#tour h3 .katex{font-size:1em}.ttxt .fx{font-family:"STIX Two Text",Cambria,serif;font-style:italic;font-size:1.12em;white-space:nowrap}
+.ttxt .twhy{margin:10px 0 4px;padding:8px 10px;background:#f6f7f9;border:1px solid #e6e9ed;border-radius:6px;font-size:.93em;color:#3c4653}.ttxt .twhy b{color:#1f3d63}
 .ttxt .tres{display:block;margin:8px 0;padding:8px 10px;background:#eef3f9;border-left:3px solid #1f3d63;border-radius:4px}
 .tact{display:flex;align-items:center;gap:12px;margin:14px 0 4px}.tact .btn{flex:1;min-height:44px;font-weight:600}.tact .btn[disabled]{opacity:.6;cursor:default}
 .tok{color:#22663a;font-weight:600;font-size:13.5px}
@@ -373,7 +374,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 #startOv .btn.sl{background:none;border:0;color:#1f3d63;padding:0 10px}#startOv .btn.sl:hover{text-decoration:underline}
 #startOv .btn:focus-visible{outline:2px solid #1e5aa8;outline-offset:2px}
 #startOv .smeta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin:18px 0 0;padding-top:12px;border-top:1px solid #e6e9ed;font-size:12.5px;color:#6b7684}#startOv .smeta b{font-weight:600;color:#3c4653}
-.lnk{border:0;background:none;padding:0;font:inherit;color:#1f3d63;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.lnk:hover{color:#28507f}.lnk:focus-visible{outline:2px solid #1e5aa8;outline-offset:2px;border-radius:2px}
+.lnk{border:0;background:none;padding:0;font:inherit;color:#1f3d63;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.lnk:hover{color:#28507f}.lnk.ok{color:#1f7a3a;text-decoration:none;font-weight:600}.lnk:focus-visible{outline:2px solid #1e5aa8;outline-offset:2px;border-radius:2px}
 /* okno „Treść zadania” */
 :is(#taskOv,#hintOv) .box{max-width:640px;padding:0;border-radius:10px;border:1px solid rgba(0,0,0,.08);background:#fff;box-shadow:0 18px 50px rgba(12,15,22,.28);font:400 14.5px/1.6 "Archivo",system-ui,sans-serif;color:#17212c}
 :is(#taskOv,#hintOv) .tzh{position:sticky;top:0;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 16px 14px 26px;background:#fff;border-bottom:1px solid #e6e9ed}
@@ -466,7 +467,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.62";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.62";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.63";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.63";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");
