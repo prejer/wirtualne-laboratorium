@@ -20,7 +20,7 @@ function step(dt){if(!B)return;const G=geo();
  if(B.ph==="ramp"){B.v+=B.a*dt;B.s-=B.v*dt;if(B.s<=0){const p=ballOnBoard(0),v=mul(G.u,-B.v);B={ph:"fly",p,v,t:0};}st.ball=B.ph;return}
  if(B.ph==="fly"){B.v=add(B.v,V(0,0,-g*dt));B.p=add(B.p,mul(B.v,dt));
   if(B.p.z<=r()){const f=(r()-B.p.z)/Math.max(1e-6,-B.v.z);const hit=add(B.p,mul(B.v,-f));B.p=V(hit.x,hit.y,r());
-   if(st.kalka&&hit.x>st.papX&&hit.x<st.papX+0.21)st.marks.push({x:hit.x,y:hit.y});B.v=V(B.v.x*0.75,0,-B.v.z*0.3);B.ph="bounce";B.n=0}st.ball=B.ph;return}
+   if(st.kalka&&hit.x>st.papX&&hit.x<st.papX+0.21)st.marks.push({u:hit.x-st.papX,y:hit.y});B.v=V(B.v.x*0.75,0,-B.v.z*0.3);B.ph="bounce";B.n=0}st.ball=B.ph;return}
  if(B.ph==="bounce"){B.v=add(B.v,V(0,0,-g*dt));B.p=add(B.p,mul(B.v,dt));if(B.p.z<=r()){B.p=V(B.p.x,B.p.y,r());B.v=V(B.v.x,0,-B.v.z*0.3);if(++B.n>3||Math.abs(B.v.z)<0.05)B.ph="roll"}}
  else if(B.ph==="roll"){const vx=Math.max(0,B.v.x-0.25*dt);B.v=V(vx,0,0);B.p=add(B.p,mul(B.v,dt));if(vx<=0)B.ph="stop"}
  if(B.p.x>TB.x1-0.04){B.p=V(TB.x1-0.04,B.p.y,r());B.v=V(0,0,0);B.ph="stop"}
@@ -35,7 +35,7 @@ function draw(D){const G=geo();
  const rc=add(c0,mul(G.n,TH+RUB/2));D.box(rc,mul(G.u,LB/2),V(0,BW/2-0.003,0),mul(G.n,RUB/2),"#2b2d31",{amb:0.45,spec:0.1});
  // papier milimetrowy z kalką na stole
  const px=st.papX;S.papierMm({x0:px,x1:px+0.21,y0:-0.07,y1:0.07});
- for(const m of st.marks)if(!st.kalka)D.stripNow(V(m.x-0.0007,m.y,0),V(m.x+0.0007,m.y,0),0.0016,"rgba(25,25,60,.85)",3);
+ for(const m of st.marks)if(!st.kalka){const x=px+m.u;D.stripNow(V(x-0.0007,m.y,0),V(x+0.0007,m.y,0),0.0016,"rgba(25,25,60,.85)",3)}
  if(st.kalka)S.kartka({x0:px+0.005,x1:px+0.205,y0:-0.06,y1:0.06,kolor:"#1d2333",warstwa:3});
  else S.kartka({x0:px+0.02,x1:px+0.22,y0:0.09,y1:0.21,kolor:"#1d2333",warstwa:1});
  // w zestawie nie ma linijki — odległości mierzy się paskami papieru milimetrowego (jak w rozwiązaniu Komitetu); co 1 cm dopisane ołówkiem
@@ -59,8 +59,10 @@ function landX(){const G=geo(),ac=g*(Math.sin(G.al)-(P.k/r())*Math.cos(G.al))/(1
  const a=g/2,b=-vv.z,c=-(p0.z-r()),t=(-b+Math.sqrt(b*b-4*a*c))/(2*a);return p0.x+vv.x*t}
 const TR={ph:"wstep",rows:[],cur:null,rr:null};
 // odczyty jak u ucznia (mm): różnica wysokości końców deski na odcinku 400 mm, l, h, d — wszystkie dalsze rachunki z tych zaokrąglonych liczb
-function readings(){const G=geo(),m=st.marks[st.marks.length-1];if(!m)return null;
- const dz=r05(st.dz*1000),tg=dz/(SUP*1000),c=1/Math.sqrt(1+tg*tg),l=Math.round(st.s*1000),h=Math.round(G.topEnd.z*1000),d=r05((m.x-G.topEnd.x)*1000);
+// ślady zapisane względem kartki (u od jej lewego brzegu) — przesuwają się razem z papierem
+const lastX=()=>{const m=st.marks[st.marks.length-1];return m?st.papX+m.u:null};
+function readings(){const G=geo(),mx=lastX();if(mx==null)return null;
+ const dz=r05(st.dz*1000),tg=dz/(SUP*1000),c=1/Math.sqrt(1+tg*tg),l=Math.round(st.s*1000),h=Math.round(G.topEnd.z*1000),d=r05((mx-G.topEnd.x)*1000);
  const v2=g*(d/1000)**2/(2*c*c*(h/1000-(d/1000)*tg)),y=v2/(2*g*(l/1000)*c);return{dz,tg,c,l,h,d,v2,y}}
 const fit=P2=>{const n=P2.length;if(n<2)return null;const mx=P2.reduce((s,p)=>s+p[0],0)/n,my=P2.reduce((s,p)=>s+p[1],0)/n;let a=0,b=0;for(const[x,y]of P2){a+=(x-mx)*(y-my);b+=(x-mx)**2}const k=a/b;return{a:k,b:my-k*mx}};
 const lineFit=()=>{const f=fit(TR.rows.map(q=>[q.tg,q.y]));if(!f)return null;const p=f.a,q=-f.b/f.a;return{p,q,beta:1/p-1}};
@@ -71,12 +73,12 @@ const TGS=[0.035,0.05,0.065,0.08,0.1,0.12,0.14];
 const camAll=()=>({t:V(-0.08,0,0.13),yaw:0.55,pitch:0.32,dist:1.05});
 const camSide=()=>({t:V(-0.03,0,0.14),yaw:0,pitch:0.08,dist:0.85});
 const camEnd=()=>({t:add(geo().topEnd,V(0.04,0,-0.11)),yaw:0.02,pitch:0.08,dist:0.42});
-const camHD=()=>{const m=st.marks[st.marks.length-1],x1=m?m.x:geo().topEnd.x+0.12;return{t:V((geo().topEnd.x+x1)/2+0.02,0,0.11),yaw:0.55,pitch:0.32,dist:0.62}};
+const camHD=()=>{const m=lastX(),x1=m!=null?m:geo().topEnd.x+0.12;return{t:V((geo().topEnd.x+x1)/2+0.02,0,0.11),yaw:0.55,pitch:0.32,dist:0.62}};
 const camKalka=()=>({t:V(st.papX+0.08,0,0),yaw:0,pitch:1.45,dist:0.34});
 const camPlast=()=>({t:V(-SUP+0.02,0,HB+0.02),yaw:0.15,pitch:0.2,dist:0.22});
 function showTg(D,c,viz){const G=geo(),a=V(-SUP,-0.03,HB),b=V(-SUP,-0.03,HB+st.dz);viz.dim(c,D,a,b,"Δz = "+F(r05(st.dz*1000),1)+" mm","#c8372d");viz.dim(c,D,V(-SUP,-0.06,HB),V(0,-0.06,HB),"400 mm","#1f3d63");viz.ring(c,D,G.piv,"krawędź pudła","#1f3d63",8)}
 function showL(D,c,viz){const G=geo(),a=add(ballOnBoard(st.s),mul(G.n,-r())),b=G.topEnd;viz.dim(c,D,add(a,V(0,-0.03,0)),add(b,V(0,-0.03,0)),"l = "+Math.round(st.s*1000)+" mm","#c8372d")}
-function showHD(D,c,viz){const G=geo(),m=st.marks[st.marks.length-1],e=V(G.topEnd.x,0,0);viz.dim(c,D,V(G.topEnd.x,0.03,0),V(G.topEnd.x,0.03,G.topEnd.z),"h = "+Math.round(G.topEnd.z*1000)+" mm","#1f3d63");
+function showHD(D,c,viz){const G=geo(),m0=st.marks[st.marks.length-1],m=m0&&{x:st.papX+m0.u,y:m0.y},e=V(G.topEnd.x,0,0);viz.dim(c,D,V(G.topEnd.x,0.03,0),V(G.topEnd.x,0.03,G.topEnd.z),"h = "+Math.round(G.topEnd.z*1000)+" mm","#1f3d63");
  if(m){viz.dim(c,D,V(e.x,m.y,0.001),V(m.x,m.y,0.001),"d = "+F(r05((m.x-G.topEnd.x)*1000),1)+" mm","#c8372d");viz.ring(c,D,V(m.x,m.y,0),"ślad kulki","#c8372d",7)}}
 const TOURDEF={exit(){},
  snap:()=>({st:{...st,marks:st.marks.slice()},TR:{ph:TR.ph,rows:TR.rows.slice(),cur:TR.cur,rr:TR.rr}}),restore(o){Object.assign(st,o.st);Object.assign(TR,o.TR);B=null;TR.seq=null},
@@ -147,5 +149,5 @@ LAB.defineTask({id:"of65-2-kulka",hasTimeScale:true,tour:TOURDEF,
  ,init(env){P=env.P;gauss=env.gauss||gauss;window.OF65_TEST={TR:()=>TR,throwStart,thrown,readings,lineFit,obwod,SUP,take:()=>{B=null},st,P:()=>P,release,step,geo,ballOnBoard,B:()=>B,r}},
  update(dt){simT+=dt;const n=Math.ceil(dt/0.0005);for(let i=0;i<n;i++)step(dt/n)},
  status(){return""},
- getState:()=>({...st,bp:B?[B.ph,ballPos().x,ballPos().z]:0}),setState(o){Object.assign(st,o);delete st.bp;B=null}});
+ getState:()=>({...st,bp:B?[B.ph,ballPos().x,ballPos().z]:0}),setState(o){Object.assign(st,o);st.marks=(st.marks||[]).filter(m=>m.u!=null);delete st.bp;B=null}});
 })();

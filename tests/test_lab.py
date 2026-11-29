@@ -32,7 +32,7 @@ ELEK = r"""(()=>{const T=window.ELEK_TEST,st=T.st,P=T.P();st.podl=true;st.spalon
 
 OF65 = r"""(()=>{const T=window.OF65_TEST,st=T.st,P=T.P(),g=9.81;const out=[];
 for(const dz of[0.01,0.03,0.05]){st.dz=dz;st.s=0.33;st.marks=[];st.kalka=true;st.papX=0.0;let sum=0,n=0;
- for(let k=0;k<6;k++){T.take();T.release();for(let i=0;i<40000&&T.B()&&T.B().ph!=="stop";i++)T.step(0.0005);const m=st.marks[st.marks.length-1];if(m){sum+=m.x-T.geo().topEnd.x;n++}}
+ for(let k=0;k<6;k++){T.take();T.release();for(let i=0;i<40000&&T.B()&&T.B().ph!=="stop";i++)T.step(0.0005);const m=st.marks[st.marks.length-1];if(m){sum+=st.papX+m.u-T.geo().topEnd.x;n++}}
  const G=T.geo(),R=T.r(),al=G.al,h=G.topEnd.z,a=g*(Math.sin(al)-(P.k/R)*Math.cos(al))/(1+P.beta),v2=2*a*0.33,A=g/(2*v2*Math.cos(al)**2),Bq=Math.tan(al);
  out.push({tg:Bq,d:sum/n,pred:(-Bq+Math.sqrt(Bq*Bq+4*A*h))/(2*A)})}return out})()"""
 
