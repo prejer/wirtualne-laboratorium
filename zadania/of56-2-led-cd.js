@@ -36,10 +36,11 @@ function glow(Pp,E,I,da){da=da||0.044;const c=cdC(),gv=sub(V(Pp.x,Pp.y,0),V(c.x,
  a*=wt*amp;if(a<0.02)return null;const n=Math.max(R,G,B)||1;return{a,c:`rgba(${Math.round(R/n*255)},${Math.round(G/n*255)},${Math.round(B/n*255)},${Math.min(1,a).toFixed(3)})`}}
 function draw(D){const e=diode(),d=DIODY[st.dioda],L=LED(),c=cdC();
  // statyw z łapą trzymającą diodę świecącą w dół
- D.box(V(0,0.17,0.005),V(0.06,0,0),V(0,0.05,0),V(0,0,0.005),"#30343a",{metal:15,spec:0.3});D.cyl(V(0,0.17,0.01),V(0,0.17,0.48),0.005,"#a9b0b8",{n:12,metal:40,spec:0.6});D.cyl(V(0,0.17,0.48),V(0,0.17,0.483),0.0055,"#30343a",{n:12});   // drąg statywu ma stałą długość — przesuwa się tylko łapa
- D.box(V(0,0.17,st.H+0.012),V(0.012,0,0),V(0,0.012,0),V(0,0,0.012),"#26292e",{metal:15});D.cyl(V(0,0.165,st.H+0.012),V(0,0.007,st.H+0.012),0.004,"#a9b0b8",{n:10,metal:40});
+ D.box(V(0,0.17,0.005),V(0.06,0,0),V(0,0.05,0),V(0,0,0.005),"#30343a",{metal:15,spec:0.3});D.cyl(V(0,0.17,0.01),V(0,0.17,0.48),0.005,"#a9b0b8",{n:28,metal:40,spec:0.6});D.cyl(V(0,0.17,0.48),V(0,0.17,0.483),0.0055,"#30343a",{n:28});   // drąg statywu ma stałą długość — przesuwa się tylko łapa
+ D.box(V(0,0.17,st.H+0.012),V(0.012,0,0),V(0,0.012,0),V(0,0,0.012),"#26292e",{metal:15});D.cyl(V(0,0.165,st.H+0.012),V(0,0.007,st.H+0.012),0.004,"#a9b0b8",{n:24,metal:40});
  // dioda przyklejona papierową taśmą do końca ramienia (taśma owinięta wokół korpusu i pręta)
- D.box(V(0,0.0045,st.H+0.0115),V(0.0047,0,0),V(0,0.0078,0),V(0,0,0.0042),"#e8e4d2",{amb:0.75,spec:0.05});
+ const tp={n:28,amb:0.75,spec:0.05,caps:false};D.cyl(V(0,0,st.H+0.0095),V(0,0,st.H+0.0145),0.00315,"#e8e4d2",tp);D.cyl(V(0,0.0028,st.H+0.012),V(0,0.0105,st.H+0.012),0.00425,"#e8e4d2",tp);
+ D.box(V(0,0.0021,st.H+0.012),V(0.0031,0,0),V(0,0.0009,0),V(0,0,0.0025),"#e8e4d2",{amb:0.75,spec:0.05});   // cienki pasek taśmy: opasuje korpus diody i koniec pręta
  // nóżki diody: z korpusu do góry, potem rozchylone na boki — anoda (−x) dłuższa; krokodylki łapią ich końce
  for(const[sx,top]of[[-1,0.042],[1,0.038]]){const p0=V(sx*0.00127,0,st.H+0.02),p1=V(sx*0.00127,0,st.H+0.026),p2=V(sx*0.006,0,st.H+0.03),p3=V(sx*0.006,0,st.H+top);for(const[a,b]of[[p0,p1],[p1,p2],[p2,p3]])D.cyl(a,b,0.00025,"#c9ced4",{n:5,metal:45,caps:false})}
  const lit=Math.min(1,e.I/0.006),o={n:16,amb:0.45+0.55*lit,spec:0.5,alpha:0.88};D.cyl(V(0,0,st.H+0.02),V(0,0,st.H+0.012),0.0029,d.kol,o);D.cyl(V(0,0,st.H+0.012),V(0,0,st.H+0.0045),0.0025,d.kol,o);D.cyl(V(0,0,st.H+0.0045),V(0,0,st.H+0.0027),0.0025,d.kol,{...o,r1:0.0008});
