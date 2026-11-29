@@ -215,9 +215,14 @@ function draw(){GLSTAT.frames++;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,
 function keepCamAbove(){const tb=T.table;
  const lift=m=>{if(cam.t.z<m-0.02)cam.t=V(cam.t.x,cam.t.y,m-0.02);const need=(m-cam.t.z)/cam.dist;if(need>=0.98){cam.t=V(cam.t.x,cam.t.y,m-0.98*cam.dist);return}if(Math.sin(cam.pitch)<need)cam.pitch=Math.asin(need)};
  if(T.camMinZ!=null)lift(T.camMinZ);
- if(tb){const top=0.004,cp=Math.cos(cam.pitch),e=add(cam.t,V(cam.dist*cp*Math.sin(cam.yaw),-cam.dist*cp*Math.cos(cam.yaw),cam.dist*Math.sin(cam.pitch))),on=p=>p.x>tb.x0-0.04&&p.x<tb.x1+0.04&&p.y>tb.y0-0.04&&p.y<tb.y1+0.04;
-  if(on(cam.t)&&cam.t.z<top&&cam.t.z>(tb.floor??-0.75)+0.3)cam.t=V(cam.t.x,cam.t.y,top);
-  if(on(e)&&e.z<top){const need=(top-cam.t.z)/cam.dist;if(need>=0.98)cam.t=V(cam.t.x,cam.t.y,top-0.98*cam.dist+0.0001);else if(Math.sin(cam.pitch)<need)cam.pitch=Math.asin(Math.max(-1,need))}}}
+ // stół: kamera może latać nad blatem i pod nim (jak w prawdziwym pokoju), nie może tylko wejść w sam blat — zostaje po tej stronie, z której przyszła
+ if(tb){const top=0.004,bot=-(tb.th||0.028)-0.006,fl=(tb.floor??-0.75)+0.04,cp=Math.cos(cam.pitch),e=add(cam.t,V(cam.dist*cp*Math.sin(cam.yaw),-cam.dist*cp*Math.cos(cam.yaw),cam.dist*Math.sin(cam.pitch))),on=p=>p.x>tb.x0-0.04&&p.x<tb.x1+0.04&&p.y>tb.y0-0.04&&p.y<tb.y1+0.04;
+  const setEyeZ=z=>{const need=(z-cam.t.z)/cam.dist;if(need>=0.98)cam.t=V(cam.t.x,cam.t.y,z-0.98*cam.dist);else if(need<=-0.98)cam.t=V(cam.t.x,cam.t.y,z+0.98*cam.dist);else cam.pitch=Math.asin(need)};
+  if(e.z<fl)setEyeZ(fl);   // nie pod podłogę
+  else if(on(e)&&e.z<top&&e.z>bot){if(camSide<0)setEyeZ(bot);else setEyeZ(top)}
+  else if(on(e))camSide=e.z>=top?1:-1;
+  else camSide=e.z>=(top+bot)/2?1:-1}}
+let camSide=1;   // po której stronie blatu jest kamera (1 — nad, −1 — pod)
 function goCam(v,d){camAnim={t0:performance.now(),d:d||900,a:{t:cam.t,yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist},b:v}}
 
 // ---------- wejście: kamera swobodna + chwytanie przedmiotów ----------
@@ -278,7 +283,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.11";
+const VERSION="0.99.12";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
