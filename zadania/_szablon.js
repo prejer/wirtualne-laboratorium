@@ -7,7 +7,7 @@ LAB.defineTask({id:"szablon",hasTimeScale:true,   // false dla układów statycz
  
  meta:{kicker:"Szablon",title:"Nowe doświadczenie",desc:"Opis układu."},
  // treść = tylko wyposażenie i polecenie (+ dane, uwagi); teoria i podpowiedzi → hints, pełne rozwiązanie → przewodnik 3D; wzory w LaTeX między $…$ (w stringach JS podwajaj ukośniki: "$\\lambda_g$")
- task:{sprzet:["…"],zadania:[["A)","…"],["B)","…"]],dane:[],uwagi:[],pomiar:[]},
+ task:{sprzet:["…"],zadania:[["A)","…"],["B)","…"]],dane:[]},
  params:{m:{min:0.09,max:0.11}},
  scene:{draw,shadowArea:[V(-0.5,-0.4,0),V(0.6,-0.4,0),V(0.6,0.4,0),V(-0.5,0.4,0)]},
  views:[{label:"3D",cam:()=>({t:V(0.05,0,0.05),yaw:0.6,pitch:0.4,dist:0.8})}],
