@@ -286,7 +286,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.41";
+const VERSION="0.99.42";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -503,7 +503,7 @@ function edycja(t){const k=t.kicker||"";if(grupaOf(t)==="lo"){const m=k.match(/(
 function card(t){const p=progressOf(t.id),g=grupaOf(t);
  return`<li class="kc" data-g="${g}" data-dz="${(t.dzial||[]).join(" ")}"><button class="kcb" data-id="${t.id}"><span class="kimg"><img src="img/zadania/${t.id}.jpg?v=${VERSION}" alt="" loading="lazy" width="960" height="600"></span>
   <span class="kbody"><span class="kgr ${g}">${GRUPY[g].n}</span><span class="ktit">${esc(t.title)}</span><span class="kmeta">${esc(edycja(t))}</span><span class="kdesc">${esc(t.desc)}</span>
-  <span class="kfoot">${t.przewodnik?PRZ:""}${(t.dzial||[]).map(d=>`<i>${d}</i>`).join("")}${p?`<i class="prog">rozpoczęte</i>`:""}</span></span></button></li>`}
+  <span class="kfoot">${(t.dzial||[]).map(d=>`<i>${d}</i>`).join("")}</span></span></button></li>`}
 const odm=n=>{const d=n%10,dd=n%100;return n===1?"doświadczenie":d>=2&&d<=4&&!(dd>=12&&dd<=14)?"doświadczenia":"doświadczeń"};
 const PRZ='<i class="prz" title="To doświadczenie ma przewodnik 3D krok po kroku"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z"/></svg>Przewodnik 3D</i>';
 // karty „Wkrótce”: daty i tematy do aktualizowania tutaj (to zapowiedź dla odwiedzających — trzymaj się terminów albo je przesuń)
@@ -529,7 +529,7 @@ const norm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""
 function row(t){const p=progressOf(t.id),g=grupaOf(t);
  return`<li class="kr" data-g="${g}" data-dz="${(t.dzial||[]).join(" ")}"><button class="krb" data-id="${t.id}"><span class="rimg"><img src="img/zadania/${t.id}.jpg?v=${VERSION}" alt="" loading="lazy" width="960" height="600"></span>
   <span class="rmain"><span class="ktit">${esc(t.title)}</span><span class="kmeta"><span class="kgr ${g}">${GRUPY[g].n}</span>${esc(edycja(t))}</span></span>
-  <span class="rdz">${t.przewodnik?PRZ:""}${(t.dzial||[]).map(d=>`<i>${d}</i>`).join("")}${p?`<i class="prog">rozpoczęte</i>`:""}</span><span class="rgo">Otwórz</span></button></li>`}
+  <span class="rdz">${(t.dzial||[]).map(d=>`<i>${d}</i>`).join("")}</span><span class="rgo">Otwórz</span></button></li>`}
 const STRONY=[["home","Strona główna",""],["zadania","Doświadczenia","#zadania"],["szkoly","Dla szkół","#szkoly"],["o-projekcie","O projekcie","#o-projekcie"],["kontakt","Kontakt","#kontakt"]];
 const href=k=>(STRONY.find(x=>x[0]===k)||[,,""])[2]||"#";
 function navHTML(cur,page){return`<header class="nav"><div class="wrap navin"><a class="brand" href="#" data-p="home"><img src="icons/icon-192.png" alt="" width="32" height="32"><span>Wirtualne Laboratorium</span></a>
@@ -609,7 +609,7 @@ function kontaktHTML(tasks,cur){return`<div class="site">${navHTML(cur,"kontakt"
   <aside class="kside"><div class="tile"><h3>Pokaz dla szkoły lub firmy</h3><p>W wiadomości podaj, ilu uczniów i jakie zajęcia planujesz — przygotujemy pokaz dopasowany do programu.</p></div>
   ${KONTAKT?`<div class="tile"><h3>E-mail</h3><p><a href="mailto:${KONTAKT}">${KONTAKT}</a></p></div>`:""}</aside></div></section>
  ${footHTML()}</div>`}
-let VIEW="kafelki";try{VIEW=localStorage.getItem("lab-widok")||"kafelki"}catch(e){}
+let VIEW="kafelki";try{VIEW=localStorage.getItem("lab-widok2")||"kafelki"}catch(e){}   // nowy klucz: domyślnie siatka także u tych, którzy wcześniej wybrali listę
 function zadHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;
  return`<div class="site">${navHTML(cur,"zadania")}
  <section class="zhead"><div class="wrap">${cur?`<button class="back" id="catX">← Wróć do otwartego doświadczenia</button>`:""}<h1>Doświadczenia</h1><p>Zadania doświadczalne II etapu Olimpiady Fizycznej, odtworzone według rozwiązań Komitetu Głównego, oraz doświadczenia wymagane w podstawie programowej z fizyki dla zakresu rozszerzonego.</p>
@@ -621,7 +621,7 @@ function zadHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,
   <div class="dz" role="group" aria-label="Dział fizyki"><span>Dział</span>${["",...DZIALY].map(d=>`<button aria-pressed="${d?"false":"true"}" data-d="${d}">${d?d:"każdy"}</button>`).join("")}</div>
   <p class="zcnt" aria-live="polite"></p><ul class="grid" id="zg"></ul><ul class="list" id="zl"></ul>
   <div class="empty" hidden><p>Nie ma doświadczeń pasujących do wyszukiwania.</p><button class="b b2" id="clr">Wyczyść filtry</button></div>
-  <div class="soonh" id="soonh"><h2>Wkrótce</h2><p>Nowe doświadczenia dodajemy co tydzień.</p></div><ul class="grid soong" id="sg"></ul><ul class="list" id="sl"></ul>
+  <p class="nextup" id="soonh">Najbliższa aktualizacja bazy doświadczeń: <b>5 grudnia</b></p>
   ${nlHTML("Powiadomimy Cię o nowych doświadczeniach","Chcesz dostać wiadomość, gdy w grudniu dodamy kolejne doświadczenia? Wysyłamy tylko informacje o nowościach.","katalog")}</div></section>
  ${footHTML()}</div>`}
 let TASKHASH="";
@@ -644,12 +644,12 @@ function renderCatalog(tasks){const c=$("catalog");const cur=route&&tasks.some(t
   if(so==="az")L=[...L].sort((a,b)=>a.t.title.localeCompare(b.t.title,"pl"));else if(so==="rok")L=[...L].sort((a,b)=>rokOf(b.t)-rokOf(a.t));
   zg.innerHTML=VIEW==="kafelki"?L.map(o=>card(o.t)).join(""):"";zl.innerHTML=VIEW==="lista"?L.map(o=>row(o.t)).join(""):"";zg.hidden=VIEW!=="kafelki";zl.hidden=VIEW!=="lista";
   c.querySelector(".zcnt").textContent=L.length===tasks.length?`${L.length} ${odm(L.length)} dostępnych`:`${L.length} z ${tasks.length} dostępnych doświadczeń`;
-  const W=WKROTCE.filter(w=>!fg||w.g===fg),sh=!q&&!fd&&W.length>0;$("soonh").hidden=!sh;$("sg").innerHTML=sh&&VIEW==="kafelki"?W.map(soonCard).join(""):"";$("sl").innerHTML=sh&&VIEW==="lista"?W.map(soonRow).join(""):"";$("sg").hidden=!(sh&&VIEW==="kafelki");$("sl").hidden=!(sh&&VIEW==="lista");c.querySelector(".empty").hidden=L.length>0;
+  c.querySelector(".empty").hidden=L.length>0;
   c.querySelectorAll(".kcb,.krb").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(cur===id){c.classList.remove("on");return}location.hash="#"+id})};
  $("q").oninput=e=>{q=e.target.value;apply()};$("sort").onchange=e=>{so=e.target.value;apply()};
  c.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{fg=b.dataset.g;c.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));apply()});
  c.querySelectorAll(".dz button").forEach(b=>b.onclick=()=>{fd=b.dataset.d;c.querySelectorAll(".dz button").forEach(x=>x.setAttribute("aria-pressed",x===b));apply()});
- c.querySelectorAll(".vt button").forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;try{localStorage.setItem("lab-widok",VIEW)}catch(e){}c.querySelectorAll(".vt button").forEach(x=>x.setAttribute("aria-pressed",x===b));apply()});
+ c.querySelectorAll(".vt button").forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;try{localStorage.setItem("lab-widok2",VIEW)}catch(e){}c.querySelectorAll(".vt button").forEach(x=>x.setAttribute("aria-pressed",x===b));apply()});
  $("clr").onclick=()=>{q="";fg="";fd="";$("q").value="";c.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.g===""));c.querySelectorAll(".dz button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.d===""));apply()};
  apply()}
 // ukryte:true — zadanie znika z katalogu, strony głównej i liczników, ale działa z bezpośredniego linku (testy, praca nad nim)

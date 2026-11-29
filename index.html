@@ -458,6 +458,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 #gate{display:none;position:fixed;inset:0;z-index:100;background:#20262f;color:#e8ecf2;align-items:center;justify-content:center;padding:24px}
 #gate.on{display:flex}#gate .gbox{max-width:520px;text-align:center}#gate img{width:84px;height:84px;border-radius:20px;margin-bottom:14px}
 #gate h1{font:700 24px/1.25 Georgia,serif;margin:0 0 12px}#gate p{margin:0 0 10px;color:#b9c2d0;font-size:15px}#gate .soon{color:#f3b38a}#gate a{display:inline-block;margin-top:14px;color:#8fb4e8;font-size:13px}
+.nextup{margin:28px 0 8px;padding:12px 16px;border:1px solid #d5dbe1;border-radius:10px;background:#f6f8fa;font:500 14px "Archivo",system-ui,sans-serif;color:#3c4653;text-align:center}.nextup b{color:#1f3d63}
 </style>
 </head>
 <body>
@@ -478,7 +479,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.41";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.41";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.42";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.42";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");
