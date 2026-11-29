@@ -278,7 +278,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.4";
+const VERSION="0.99.5";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -685,7 +685,7 @@ const sprzet={
   if(przezroczysta){tapeNow(add(o,mul(n,h)),d,w,L,W,{color:"rgba(250,250,244,.72)",labelUp:pion?"d":undefined,...tm})}
   else{box(c,mul(d,(end-start)/2),mul(w,W/2),mul(n,h/2),col,{amb:0.55});tapeNow(add(o,mul(n,h)),d,w,L,W,{color:"#f7f6f0",...tm})}},
  // Taśma miernicza / krawiecka (miękka, cienka). Parametry jak w linijce.
- miarka({o,d=SX,w=SY,L=1.5,W=0.016}={}){tapeNow(o,d,w,L,W)},
+ miarka({o,d=SX,w=SY,L=1.5,W=0.016,m0=0,m1,flip=false}={}){tapeNow(o,d,w,L,W,{m0,m1,flip})},   // m0: kawałek taśmy przed zerem (cały napis „0”)
  // Tekturowy karton. c: środek podstawy (na stole), hx/hy/hz: połowy wymiarów; taśma pakowa na górze i zjazdy na ściany.
  karton({c,hx=0.15,hy=0.18,hz=0.225,kolor="#c4955f"}={}){const m=add(c,V(0,0,hz));
   box(m,mul(SX,hx),mul(SY,hy),mul(Z,hz),kolor,{amb:0.62,cols:["#c09366",kolor,kolor,kolor,"#c99c6c",kolor]});
@@ -722,7 +722,8 @@ const sprzet={
    for(let k=0;k<2;k++){const t0=a0+k*Math.PI/6,t1=t0+Math.PI/6,tm=(t0+t1)/2;face([hol(t0,-1),hol(t1,-1),hol(t1,1),hol(t0,1)],mul(add(mul(e1,Math.cos(tm)),mul(e2,Math.sin(tm))),-1),"#5d636a",{amb:0.5,shadow:false})}}},
  // Statyw oświetleniowy: trójnóg, kolumna teleskopowa z pokrętłem, złącze i poprzeczka wzdłuż osi Y.
  statyw({baza,H=0.6,belka=0.68,belkaY}={}){const by=belkaY??baza.y,blk="#26292e",sm={metal:14,spec:0.35},x=baza.x,y=baza.y;const hub=V(x,y,0.13);
-  for(const a of[Math.PI/2+0.35,Math.PI*7/6,Math.PI*11/6-0.35]){const ft=V(x+0.23*Math.cos(a),y+0.2*Math.sin(a),0.008);cyl(hub,ft,0.0065,blk,{n:8,...sm,caps:false});cyl(ft,add(ft,V(0,0,-0.008)),0.011,"#111",{n:8});
+  for(const a of[Math.PI/2,Math.PI*7/6,Math.PI*11/6]){const ft=V(x+0.22*Math.cos(a),y+0.22*Math.sin(a),0.008);   // stopy w wierzchołkach trójkąta równobocznego
+  cyl(hub,ft,0.0065,blk,{n:8,...sm,caps:false});cyl(ft,add(ft,V(0,0,-0.008)),0.011,"#111",{n:8});
    const mid=add(hub,mul(sub(ft,hub),0.55));cyl(V(x,y,0.06),mid,0.0035,blk,{n:6,caps:false})}
   cyl(V(x,y,0.05),V(x,y,0.14),0.017,"#1c1e22",{n:12,...sm});cyl(V(x,y,0.14),V(x,y,0.40),0.0125,blk,{n:12,...sm});
   cyl(V(x,y,0.395),V(x,y,0.425),0.016,"#1c1e22",{n:12});cyl(V(x,y+0.012,0.41),V(x,y+0.04,0.41),0.004,"#1c1e22",{n:6});cyl(V(x,y+0.04,0.41),V(x,y+0.046,0.41),0.012,"#1c1e22",{n:8});
@@ -731,10 +732,10 @@ const sprzet={
   cyl(V(x,by-belka/2,H),V(x,by+belka/2,H),0.0125,"#1a1c20",{n:14,seg:0.04,metal:18,spec:0.3,capCol:"#33373d"})},
  // Ścisk stolarski typu F na krawędzi blatu (krawędź y=0, blat z∈[−th,0]). x: położenie wzdłuż krawędzi,
  // zGora: wysokość dolnej powierzchni górnej szczęki (dociska przedmiot leżący na krawędzi).
- scisk({x,zGora=0.0186,th=0.028}={}){const by=0.034,zt=Math.max(0.026,zGora+0.0075),   // górne ramię zawsze nad dociskanym przedmiotem (nie wchodzi w klocek)
+ scisk({x,zGora=0.0186,th=0.028,sy=-0.012}={}){const by=0.034,zt=Math.max(0.026,zGora+0.0075),   // górne ramię zawsze nad dociskanym przedmiotem (nie wchodzi w klocek)
  zb=-0.064,st={metal:24,spec:0.5};
   // dolne ramię i śruba dociskowa między krawędzią blatu a oskrzynią stołu (oskrzynia zaczyna się ok. 4 cm od krawędzi) — nic nie wchodzi w drewno
-  const sy=-0.012;   // jedna oś dla górnej i dolnej śruby
+  // sy: jedna oś dla górnej i dolnej śruby (domyślnie między krawędzią blatu a oskrzynią; nad dociskanym przedmiotem — jego oś)
  box(V(x,(sy-0.01+by)/2,zb),mul(SX,0.008),mul(SY,(by-sy+0.01)/2),mul(Z,0.007),"#34383e",st);cyl(V(x,sy,zb+0.007),V(x,sy,-th-0.006),0.004,"#9aa1a9",{metal:30,n:8});
   cyl(V(x,sy,-th-0.006),V(x,sy,-th),0.011,"#1f2226",{n:12});cyl(V(x,sy,zb-0.008),V(x,sy,zb-0.06),0.011,"#c2342b",{n:10,r1:0.0095});
   cyl(V(x,by,zt+0.03),V(x,by,zb-0.012),0.006,"#a7adb5",{n:8,metal:30});box(V(x,(sy-0.01+by)/2,zt+0.004),mul(SX,0.009),mul(SY,(by-sy+0.01)/2),mul(Z,0.008),"#2a2e33",st);
