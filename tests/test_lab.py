@@ -78,6 +78,11 @@ OF72TXT = r"""(()=>{const T=window.OF72_TEST,st=T.st;let n=0,bad=0;const r1=v=>M
  for(let k=0;k<20;k++){st.psi=-(0.3+0.4*Math.random());const r=T.recAB();n++;if(Math.abs(r.beta-Math.atan(r.b/r.a)*180/Math.PI)>1e-9||r.a!==Math.round(r.a)||r.b!==Math.round(r.b))bad++}
  T.TR().pts=[[],[]];st.psi=0;st.x=0.09;st.y=0.06;st.dioda=0;return{n,bad}})()"""
 
+OF65TXT = r"""(()=>{const T=window.OF65_TEST,st=T.st;st.s=0.33;const rows=[];let bad=0;
+ for(const tg of[0.035,0.05,0.065,0.08,0.1,0.12,0.14]){st.dz=tg*T.SUP;T.throwStart();for(let i=0;i<8000&&!T.thrown();i++)T.step(0.0005);const q=T.readings();if(!q){bad++;continue}rows.push(q);
+  const c=1/Math.sqrt(1+q.tg*q.tg),v2=9.81*(q.d/1000)**2/(2*c*c*(q.h/1000-(q.d/1000)*q.tg));if(Math.abs(v2-q.v2)>1e-12||Math.abs(q.y-v2/(2*9.81*(q.l/1000)*c))>1e-12||q.d*2!==Math.round(q.d*2))bad++}
+ const TR=T.TR();TR.rows=rows;const f=T.lineFit();TR.rows=[];T.take();return{n:rows.length,bad,beta:f.beta,k:f.q*T.obwod()/(2*Math.PI)/1000,kt:T.P().k,bt:T.P().beta}})()"""
+
 OF56TXT = r"""(()=>{const T=window.OF56_TEST,st=T.st;let n=0,bad=0;const r1=v=>Math.round(v*10)/10;
  for(let d=0;d<3;d++)for(let k=0;k<40;k++){st.dioda=d;st.H=0.12+0.28*Math.random();st.x=T.xEdge()*(0.8+0.4*Math.random());T.recLam();const r=T.TR().res[d];n++;
   if(Math.abs(r1(r.b-r.a)-r.xc)>1e-9||Math.abs(r.lam-T.DTR*r.xc/100/Math.hypot(r.xc/100,r.Hc/100)*1e9)>1e-6||Math.abs(r1(r.b)-r.b)>1e-9)bad++}
@@ -135,6 +140,9 @@ with sync_playwright() as p:
         elif tid == "of65-2-kulka":
             for r in pg.evaluate(OF65):
                 check(f"OF65 zasięg d = wzór Komitetu (tgα={r['tg']:.3f})", abs(r["d"] - r["pred"]) < 0.004 + 0.03 * r["pred"], f"d={r['d']*1000:.1f} wzór={r['pred']*1000:.1f} mm")
+            r = pg.evaluate(OF65TXT)
+            check("OF65 przewodnik: odczyty co 0,5 mm, v² i y z tych samych liczb", r["bad"] == 0 and r["n"] == 7, f"{r['n']} rzutów, błędnych {r['bad']}")
+            check("OF65 przewodnik: I/(mr²) i k z prostej zgodne z ukrytymi", abs(r["beta"] - r["bt"]) < 0.08 and 0.4 < r["k"] / r["kt"] < 1.8, f"I/mr²={r['beta']:.3f} (ukryte {r['bt']:.3f}), k={r['k']*1e5:.1f}e-5 (ukryte {r['kt']*1e5:.1f}e-5)")
         elif tid == "of73-2-olowek":
             r = pg.evaluate(OF73)
             s = r["slip"]
