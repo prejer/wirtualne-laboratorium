@@ -4,12 +4,14 @@
    Uczeń sam mierzy: l (start → koniec deski), h (koniec deski → stół), d (ślad), tgα (wysokość podkładki / długość). */
 (()=>{const{V,add,sub,mul,dot,len,nrm,Z}=LAB;const S=LAB.sprzet;let P={},gauss=()=>0;
 const g=9.81,HB=0.25,BX0=-0.46,BX1=0,BY=0.11;             // pudło sięga za plastelinę (x = −0,40 m), więc podpórka stoi na nim             // pudło: x∈[BX0,BX1], wysokość HB
-const LB=0.46,TH=0.012,RUB=0.002,BW=0.05,OV=0.016,SUP=0.40; // deska: długość, grubość, guma, szerokość, wysunięcie za krawędź, rozstaw podparć
+const PW=0.297,PH=0.21;   // kartka A4 leżąca wzdłuż lotu, krótszym brzegiem przy ścianie pudła
+const LB=0.46,TH=0.012,RUB=0.002,BW=0.05,SUP=0.40; // deska: długość, grubość, guma, szerokość, wysunięcie za krawędź, rozstaw podparć
 const TB={x0:-0.55,x1:0.85,y0:-0.4,y1:0.4};
-const st={dz:0.03,s:0.33,obw:false,linD:false,cm:false,papX:0.03,kalka:true,ball:"rest",marks:[]};let B=null,fly=null,msg="";
-// geometria deski: krawędź pudła (x=0, z=HB) jest punktem podparcia, drugi koniec na plastelinie o wysokości dz w x=−SUP
+const st={dz:0.03,s:0.33,obw:false,linD:false,cm:false,papX:0,kalka:true,ball:"rest",marks:[]};let B=null,fly=null,msg="";
+// geometria deski: koniec deski oparty na pudle tuż przy jego krawędzi (x≈0, z=HB), drugi koniec na plastelinie o wysokości dz w x=−SUP
 function geo(){const al=Math.atan2(st.dz,SUP),u=V(-Math.cos(al),0,Math.sin(al)),n=V(Math.sin(al),0,Math.cos(al));   // u: w górę deski, n: normalna
- const piv=V(0,0,HB),endB=add(piv,mul(u,-OV)),topEnd=add(endB,mul(n,TH+RUB));return{al,u,n,piv,endB,topEnd}}
+ // górna krawędź końca deski równo ze ścianą pudła (x=0): dolny róg końca deski leży na pudle o (TH+RUB)·sinα za krawędzią
+ const e=(TH+RUB)*Math.sin(al),piv=V(-e,0,HB),endB=piv,topEnd=add(endB,mul(n,TH+RUB));return{al,u,n,piv,endB,topEnd}}
 const r=()=>P.r;
 function ballOnBoard(s){const G=geo();return add(add(G.topEnd,mul(G.u,s)),mul(G.n,r()))}   // s: odległość punktu styku od końca deski (wzdłuż)
 function release(){if(B)return;const G=geo();const kk=P.k*(1+0.08*gauss()),v0=Math.max(0,0.004*gauss());
@@ -20,7 +22,7 @@ function step(dt){if(!B)return;const G=geo();
  if(B.ph==="ramp"){B.v+=B.a*dt;B.s-=B.v*dt;if(B.s<=0){const p=ballOnBoard(0),v=mul(G.u,-B.v);B={ph:"fly",p,v,t:0};}st.ball=B.ph;return}
  if(B.ph==="fly"){B.v=add(B.v,V(0,0,-g*dt));B.p=add(B.p,mul(B.v,dt));
   if(B.p.z<=r()){const f=(r()-B.p.z)/Math.max(1e-6,-B.v.z);const hit=add(B.p,mul(B.v,-f));B.p=V(hit.x,hit.y,r());
-   if(st.kalka&&hit.x>st.papX&&hit.x<st.papX+0.21)st.marks.push({u:hit.x-st.papX,y:hit.y});B.v=V(B.v.x*0.75,0,-B.v.z*0.3);B.ph="bounce";B.n=0}st.ball=B.ph;return}
+   if(st.kalka&&hit.x>st.papX&&hit.x<st.papX+PW)st.marks.push({u:hit.x-st.papX,y:hit.y});B.v=V(B.v.x*0.75,0,-B.v.z*0.3);B.ph="bounce";B.n=0}st.ball=B.ph;return}
  if(B.ph==="bounce"){B.v=add(B.v,V(0,0,-g*dt));B.p=add(B.p,mul(B.v,dt));if(B.p.z<=r()){B.p=V(B.p.x,B.p.y,r());B.v=V(B.v.x,0,-B.v.z*0.3);if(++B.n>3||Math.abs(B.v.z)<0.05)B.ph="roll"}}
  else if(B.ph==="roll"){const vx=Math.max(0,B.v.x-0.25*dt);B.v=V(vx,0,0);B.p=add(B.p,mul(B.v,dt));if(vx<=0)B.ph="stop"}
  if(B.p.x>TB.x1-0.04){B.p=V(TB.x1-0.04,B.p.y,r());B.v=V(0,0,0);B.ph="stop"}
@@ -34,17 +36,16 @@ function draw(D){const G=geo();
  const c0=add(G.endB,mul(G.u,LB/2)),c=add(c0,mul(G.n,TH/2));D.box(c,mul(G.u,LB/2),V(0,BW/2,0),mul(G.n,TH/2),"#c9a06a",{amb:0.55,cols:["#b58c58","#b58c58","#c9a06a","#c9a06a","#c9a06a","#a8834f"]});
  const rc=add(c0,mul(G.n,TH+RUB/2));D.box(rc,mul(G.u,LB/2),V(0,BW/2-0.003,0),mul(G.n,RUB/2),"#2b2d31",{amb:0.45,spec:0.1});
  // papier milimetrowy z kalką na stole
- const px=st.papX;S.papierMm({x0:px,x1:px+0.21,y0:-0.07,y1:0.07});
+ const px=st.papX;S.papierMm({x0:px,x1:px+PW,y0:-PH/2,y1:PH/2});
  for(const m of st.marks)if(!st.kalka){const x=px+m.u;D.stripNow(V(x-0.0007,m.y,0),V(x+0.0007,m.y,0),0.0016,"rgba(25,25,60,.85)",3)}
- if(st.kalka)S.kartka({x0:px+0.005,x1:px+0.205,y0:-0.06,y1:0.06,kolor:"#1d2333",warstwa:3});
- else S.kartka({x0:px+0.005,x1:px+0.205,y0:0.0705,y1:0.1905,kolor:"#1d2333",warstwa:1}); // podniesiona kalka odchylona przez dalszy brzeg kartki, jak na zawiasie z taśmy
+ if(st.kalka)S.kartka({x0:px+0.004,x1:px+PW-0.004,y0:-PH/2+0.006,y1:PH/2-0.006,kolor:"#1d2333",warstwa:3});
+ else S.kartka({x0:px+0.004,x1:px+PW-0.004,y0:PH/2+0.0005,y1:1.5*PH-0.0115,kolor:"#1d2333",warstwa:1}); // podniesiona kalka odchylona przez dalszy brzeg kartki, jak na zawiasie z taśmy
  // w zestawie nie ma linijki — odległości mierzy się paskami papieru milimetrowego (jak w rozwiązaniu Komitetu); co 1 cm dopisane ołówkiem
  // pasek pionowy przyklejony do ściany pudła pod końcem deski, obok taśmy pakowej kartonu — odczyt h
- const yv=-0.052,xv=0.0006,X=V(1,0,0);S.papierMmNa([V(xv,yv-0.01,HB),V(xv,yv+0.01,HB),V(xv,yv+0.01,0),V(xv,yv-0.01,0)],0.02,HB,2);S.tasma({c:V(xv+0.0002,yv,HB-0.012),n:X,u:Z,dl:0.022,szer:0.026});
- if(st.cm)for(let k=1;k<HB*100;k++){const z=k*0.01,w=k>9?0.0042:0.0024,y0=yv+0.0095-w;S.napis([V(xv+0.0003,y0,z+0.0045),V(xv+0.0003,y0+w,z+0.0045),V(xv+0.0003,y0+w,z+0.0005),V(xv+0.0003,y0,z+0.0005)],String(k),"#55575c")}
- // pasek poziomy na stole od ściany pudła — odczyt d
- const yh=-0.095;S.papierMm({x0:0,x1:0.3,y0:yh-0.01,y1:yh+0.01,warstwa:2});S.tasma({c:V(0.29,yh,0),u:V(0,1,0),dl:0.026,szer:0.02});
- if(st.cm)for(let k=1;k<=28;k++){const x=k*0.01,w=k>9?0.0042:0.0024,y=yh-0.0095;S.napis([V(x+0.0005,y+0.004,0.0004),V(x+0.0005+w,y+0.004,0.0004),V(x+0.0005+w,y,0.0004),V(x+0.0005,y,0.0004)],String(k),"#55575c")}
+ const yv=-0.052,xv=0.0006,X=V(1,0,0);const HS=HB+0.025;S.papierMmNa([V(xv,yv-0.01,HS),V(xv,yv+0.01,HS),V(xv,yv+0.01,0),V(xv,yv-0.01,0)],0.02,HS,2);S.tasma({c:V(xv+0.0002,yv,HB-0.016),n:X,u:Z,dl:0.022,szer:0.026});
+ if(st.cm)for(let k=1;k<HS*100;k++){const z=k*0.01,w=k>9?0.0042:0.0024,y0=yv+0.0095-w;S.napis([V(xv+0.0003,y0,z+0.0045),V(xv+0.0003,y0+w,z+0.0045),V(xv+0.0003,y0+w,z+0.0005),V(xv+0.0003,y0,z+0.0005)],String(k),"#55575c")}
+ // numery centymetrów wzdłuż bliższego brzegu kartki (kartka przyłożona do ściany pudła, zero przy ścianie)
+ if(st.cm&&!st.kalka)for(let k=1;k<PW*100;k++){const x=k*0.01,w=k>9?0.0042:0.0024,y=-PH/2+0.0015;S.napis([V(x-0.0005-w,y+0.004,0.0004),V(x-0.0005,y+0.004,0.0004),V(x-0.0005,y,0.0004),V(x-0.0005-w,y,0.0004)],String(k),"#55575c")}
  // pasek na desce przy jej brzegu, zerem przy dolnym końcu — odczyt l (przykładany przełącznikiem)
  if(st.linD){const o=add(add(G.topEnd,V(0,-BW/2+0.001,0)),mul(G.n,0.0002)),e=mul(G.u,0.42),w=V(0,0.016,0);S.papierMmNa([o,add(o,e),add(add(o,e),w),add(o,w)],0.42,0.016,2);
   if(st.cm)for(let k=1;k<=41;k++){const wd=k>9?0.0042:0.0024,p=add(add(o,mul(G.u,k*0.01-0.0005)),V(0,0.0155,0.0003));S.napis([p,add(p,mul(G.u,-wd)),add(add(p,mul(G.u,-wd)),V(0,-0.004,0)),add(p,V(0,-0.004,0))],String(k),"#55575c")}}
@@ -62,32 +63,32 @@ const TR={ph:"wstep",rows:[],cur:null,rr:null};
 // ślady zapisane względem kartki (u od jej lewego brzegu) — przesuwają się razem z papierem
 const lastX=()=>{const m=st.marks[st.marks.length-1];return m?st.papX+m.u:null};
 function readings(){const G=geo(),mx=lastX();if(mx==null)return null;
- const dz=r05(st.dz*1000),tg=dz/(SUP*1000),c=1/Math.sqrt(1+tg*tg),l=Math.round(st.s*1000),h=Math.round(G.topEnd.z*1000),d=r05((mx-G.topEnd.x)*1000);
+ const dz=r05(st.dz*1000),tg=dz/(SUP*1000),c=1/Math.sqrt(1+tg*tg),l=Math.round(st.s*1000),h=Math.round(G.topEnd.z*1000),d=r05(mx*1000);
  const v2=g*(d/1000)**2/(2*c*c*(h/1000-(d/1000)*tg)),y=v2/(2*g*(l/1000)*c);return{dz,tg,c,l,h,d,v2,y}}
 const fit=P2=>{const n=P2.length;if(n<2)return null;const mx=P2.reduce((s,p)=>s+p[0],0)/n,my=P2.reduce((s,p)=>s+p[1],0)/n;let a=0,b=0;for(const[x,y]of P2){a+=(x-mx)*(y-my);b+=(x-mx)**2}const k=a/b;return{a:k,b:my-k*mx}};
 const lineFit=()=>{const f=fit(TR.rows.map(q=>[q.tg,q.y]));if(!f)return null;const p=f.a,q=-f.b/f.a;return{p,q,beta:1/p-1}};
 const obwod=()=>r05(2*Math.PI*r()*1000);   // obwód kulki zmierzony paskiem papieru milimetrowego
-function throwStart(){B=null;st.ball="rest";st.marks=[];st.kalka=true;const lx=landX();if(lx!=null)st.papX=Math.max(0,lx-0.1);release()}
+function throwStart(){B=null;st.ball="rest";st.marks=[];st.kalka=true;release()}
 const thrown=()=>B&&(B.ph==="roll"||B.ph==="stop");
 const TGS=[0.035,0.05,0.065,0.08,0.1,0.12,0.14];
 const camAll=()=>({t:V(-0.08,0,0.13),yaw:0.55,pitch:0.32,dist:1.05});
 const camSide=()=>({t:V(-0.03,0,0.14),yaw:0,pitch:0.08,dist:0.85});
 const camEnd=()=>({t:add(geo().topEnd,V(0.04,0,-0.11)),yaw:0.02,pitch:0.08,dist:0.42});
 const camHD=()=>{const m=lastX(),x1=m!=null?m:geo().topEnd.x+0.12;return{t:V((geo().topEnd.x+x1)/2+0.02,0,0.11),yaw:0.55,pitch:0.32,dist:0.62}};
-const camKalka=()=>({t:V(st.papX+0.08,0,0),yaw:0,pitch:1.45,dist:0.34});
+const camKalka=()=>({t:V(0.12,0,0),yaw:0,pitch:1.45,dist:0.34});
 const camPlast=()=>({t:V(-SUP+0.02,0,HB+0.02),yaw:0.15,pitch:0.2,dist:0.22});
 function showTg(D,c,viz){const G=geo(),a=V(-SUP,-0.03,HB),b=V(-SUP,-0.03,HB+st.dz);viz.dim(c,D,a,b,"Δz = "+F(r05(st.dz*1000),1)+" mm","#c8372d");viz.dim(c,D,V(-SUP,-0.06,HB),V(0,-0.06,HB),"400 mm","#1f3d63");viz.ring(c,D,G.piv,"krawędź pudła","#1f3d63",8)}
 function showL(D,c,viz){const G=geo(),a=add(ballOnBoard(st.s),mul(G.n,-r())),b=G.topEnd;viz.dim(c,D,add(a,V(0,-0.03,0)),add(b,V(0,-0.03,0)),"l = "+Math.round(st.s*1000)+" mm","#c8372d")}
-function showHD(D,c,viz){const G=geo(),m0=st.marks[st.marks.length-1],m=m0&&{x:st.papX+m0.u,y:m0.y},e=V(G.topEnd.x,0,0);viz.dim(c,D,V(G.topEnd.x,0.03,0),V(G.topEnd.x,0.03,G.topEnd.z),"h = "+Math.round(G.topEnd.z*1000)+" mm","#1f3d63");
- if(m){viz.dim(c,D,V(e.x,m.y,0.001),V(m.x,m.y,0.001),"d = "+F(r05((m.x-G.topEnd.x)*1000),1)+" mm","#c8372d");viz.ring(c,D,V(m.x,m.y,0),"ślad kulki","#c8372d",7)}}
+function showHD(D,c,viz){const G=geo(),m0=st.marks[st.marks.length-1],m=m0&&{x:st.papX+m0.u,y:m0.y},e=V(0,0,0);viz.dim(c,D,V(G.topEnd.x,0.03,0),V(G.topEnd.x,0.03,G.topEnd.z),"h = "+Math.round(G.topEnd.z*1000)+" mm","#1f3d63");
+ if(m){viz.dim(c,D,V(e.x,m.y,0.001),V(m.x,m.y,0.001),"d = "+F(r05(m.x*1000),1)+" mm","#c8372d");viz.ring(c,D,V(m.x,m.y,0),"ślad kulki","#c8372d",7)}}
 const TOURDEF={exit(){},
  snap:()=>({st:{...st,marks:st.marks.slice()},TR:{ph:TR.ph,rows:TR.rows.slice(),cur:TR.cur,rr:TR.rr}}),restore(o){Object.assign(st,o.st);Object.assign(TR,o.TR);B=null;TR.seq=null},
  table:{cols:()=>["$\\operatorname{tg}\\alpha$","$d$ [mm]","$v^2$ [m²/s²]","$y$"],rows:()=>TR.rows.map(q=>[F(q.tg,4),F(q.d,1),F(q.v2,3),F(q.y,4)])},
  plot:()=>{const P2=TR.rows.map(q=>[q.tg,q.y]);return{pts:P2,fit:fit(P2),xl:"tg α",yl:"y"}},
  steps:[
- {title:"Układ pomiarowy",cam:camAll,enter(){st.linD=false;st.cm=false;TR.ph="wstep";TR.rows=[];TR.cur=null;TR.rr=null;B=null;st.ball="rest";st.s=0.33;st.dz=0.024;st.marks=[];st.kalka=true;st.papX=Math.max(0,(landX()||0.1)-0.1)},
-  pokaz(D,c,viz){const G=geo();viz.ring(c,D,add(G.piv,mul(G.u,0.2)),"deska z gumą","#1f3d63",14);viz.ring(c,D,V(-SUP,0,HB+st.dz/2),"plastelina","#1f3d63",10);viz.ring(c,D,V(-0.2,-BY,HB/2),"pudło","#1f3d63",14);viz.ring(c,D,V(st.papX+0.1,0,0),"papier z kalką","#1f3d63",14)},
-  text:`<p>Deska pokryta gumą leży na kartonowym pudle. Jednym końcem opiera się o krawędź pudła, drugi podpieramy plasteliną — tak ustawiamy niewielkie nachylenie.</p><p>Kulka stacza się po gumie, spada z końca deski i uderza w stół. W miejscu upadku leży papier milimetrowy przykryty kalką: kulka zostawia na nim ślad.</p>`},
+ {title:"Układ pomiarowy",cam:camAll,enter(){st.linD=false;st.cm=false;TR.ph="wstep";TR.rows=[];TR.cur=null;TR.rr=null;B=null;st.ball="rest";st.s=0.33;st.dz=0.024;st.marks=[];st.kalka=true},
+  pokaz(D,c,viz){const G=geo();viz.ring(c,D,add(G.piv,mul(G.u,0.2)),"deska z gumą","#1f3d63",14);viz.ring(c,D,V(-SUP,0,HB+st.dz/2),"plastelina","#1f3d63",10);viz.ring(c,D,V(-0.2,-BY,HB/2),"pudło","#1f3d63",14);viz.ring(c,D,V(0.2,0,0),"papier z kalką","#1f3d63",14)},
+  text:`<p>Deska pokryta gumą leży na kartonowym pudle. Jednym końcem opiera się o krawędź pudła, drugi podpieramy plasteliną — tak ustawiamy niewielkie nachylenie.</p><p>Kulka stacza się po gumie, spada z końca deski i uderza w stół. Na stole, brzegiem przy ścianie pudła, leży papier milimetrowy przykryty kalką: kulka zostawia na nim ślad.</p>`},
  {title:"Nachylenie deski",cam:camPlast,pokaz:showTg,enter(){B=null;st.ball="rest"},
   text:()=>`<p>Mierzymy, o ile końce deski różnią się wysokością na odcinku między podparciami:</p><span class="tres">$\\Delta z = ${FM(r05(st.dz*1000),1)}\\ \\mathrm{mm}$ na $400\\ \\mathrm{mm}$</span>$$\\operatorname{tg}\\alpha=\\frac{${FM(r05(st.dz*1000),1)}}{400}=${FM(r05(st.dz*1000)/400,4)}$$<p>Nachylenie zmieniamy, dociskając plastelinę albo ją dokładając.</p>`},
  {title:"Długość drogi l",cam:()=>({t:add(geo().topEnd,add(mul(geo().u,st.s/2),V(-0.09,0,0))),yaw:0.0,pitch:0.85,dist:0.62}),pokaz(D,c,viz){if(st.linD)showL(D,c,viz)},enter(){B=null;st.ball="rest";st.linD=false;st.cm=true},
@@ -99,8 +100,8 @@ const TOURDEF={exit(){},
   reka:"Suwakiem „Kulka” ustaw start na desce, potem kliknij „Puść kulkę”. Kartkę z kalką przesuń tam, gdzie spada kulka.",
   text:()=>`<p>Puszczamy kulkę bez popychania. Stacza się po gumie, spada z końca deski i uderza w kalkę.</p><p class="twhy"><b>Dlaczego kulka przyspiesza wolniej niż ciało zsuwające się bez tarcia?</b> Część energii idzie na obracanie kulki (stąd $I/mr^2$ w mianowniku), a guma przy toczeniu trochę hamuje — to tarcie toczne:</p>$$a=\\frac{g\\left(\\sin\\alpha-\\frac{k}{r}\\cos\\alpha\\right)}{1+\\frac{I}{mr^2}}$$`},
  {title:"Ślad na kalce: h i d",cam:camHD,pokaz:showHD,enter(){if(!st.marks.length){throwStart();for(let i=0;i<4000&&!thrown();i++)step(0.0005)}st.kalka=false;st.cm=true;TR.cur=readings()},
-  reka:"Podnieś kalkę (przełącznik) i odczytaj na papierze, jak daleko od końca deski jest ślad. Wysokość końca deski nad stołem odczytaj z pionowego paska papieru na ściance pudła.",
-  text:()=>{const q=TR.cur;if(!q)return"<p>Brak śladu — puść kulkę jeszcze raz (krok wcześniej).</p>";return`<p>Podnosimy kalkę — na papierze jest ciemny ślad uderzenia. Mierzymy odległość $d$ od pionu pod końcem deski do śladu i wysokość $h$ końca deski nad stołem:</p><span class="tres">$h = ${q.h}\\ \\mathrm{mm}\\qquad d = ${FM(q.d,1)}\\ \\mathrm{mm}$</span>`}},
+  reka:"Podnieś kalkę (przełącznik) i odczytaj na papierze, jak daleko od ściany pudła jest ślad — kartka leży brzegiem przy ścianie, pod końcem deski. Wysokość końca deski nad stołem odczytaj z pionowego paska papieru na ściance pudła.",
+  text:()=>{const q=TR.cur;if(!q)return"<p>Brak śladu — puść kulkę jeszcze raz (krok wcześniej).</p>";return`<p>Podnosimy kalkę — na papierze jest ciemny ślad uderzenia. Kartka leży krótszym brzegiem przy ścianie pudła, a koniec deski jest równo ze ścianą, więc odległość $d$ od pionu pod końcem deski do śladu czytamy wprost z kratek i wysokość $h$ końca deski nad stołem:</p><span class="tres">$h = ${q.h}\\ \\mathrm{mm}\\qquad d = ${FM(q.d,1)}\\ \\mathrm{mm}$</span>`}},
  {title:"Prędkość z rzutu ukośnego",cam:camHD,pokaz:showHD,enter(){TR.cur=TR.cur||readings()},
   text:()=>{const q=TR.cur;if(!q)return"<p>Brak pomiaru — wróć krok wcześniej.</p>";return`<p>Po zjechaniu z deski kulka leci rzutem ukośnym: prędkość $v$ skierowana w dół pod kątem $\\alpha$. Z równań ruchu ($h = vt\\sin\\alpha+\\tfrac{gt^2}{2}$, $d = vt\\cos\\alpha$) wychodzi</p>$$v^2=\\frac{g\\,d^2}{2\\cos^2\\alpha\\,(h-d\\operatorname{tg}\\alpha)}$$<span class="tres">$v^2 = ${FM(q.v2,3)}\\ \\mathrm{m^2/s^2}$</span><p class="twhy"><b>Po co to?</b> Prędkości nie zmierzymy stoperem — kulka jest za szybka. Zasięg rzutu mierzymy za to dokładnie: kalka zostawia wyraźny ślad.</p>`}},
  {title:"Seria dla różnych nachyleń",cam:camAll,enter(){TR.ph="seria";st.kalka=true},
@@ -126,12 +127,10 @@ LAB.defineTask({id:"of65-2-kulka",hasTimeScale:true,tour:TOURDEF,
  // panel z boku: suwaki (Przemieszczanie) i przełączniki zamiast dolnego paska
  sliders:[{label:"Kulka (start na desce)",min:0.02,max:0.40,step:0.0005,get:()=>st.s,onStart:()=>{B=null;st.ball="rest"},set:v=>{B=null;st.ball="rest";st.s=v}},
   {label:"Plastelina (nachylenie)",min:0.004,max:0.07,step:0.0002,get:()=>st.dz,set:v=>{st.dz=v;if(!B)st.ball="rest"}},
-  {label:"Papier z kalką",min:0,max:0.55,step:0.001,get:()=>st.papX,set:v=>{st.papX=v}},
 ],
  movables:[
   {id:"ball",label:"Kulka",hint:"ustaw miejsce startu na desce",grab:()=>({p:ballOnBoard(st.s),r:0.014,axis:geo().u,onStart:()=>{B=null;st.ball="rest"},onMove:ds=>{st.s=Math.max(0.02,Math.min(0.40,st.s+ds))}})},
-  {id:"plast",label:"Plastelina",hint:"dociśnij lub dołóż — zmienia nachylenie",grab:()=>({p:V(-SUP,-0.014,HB+st.dz/2),r:0.015,axis:Z,onMove:ds=>{st.dz=Math.max(0.004,Math.min(0.07,st.dz+ds));if(!B)st.ball="rest"}})},
-  {id:"paper",label:"Papier z kalką",hint:"przesuń tam, gdzie spada kulka",grab:()=>({p:V(st.papX+0.19,0.05,0.001),r:0.014,axis:V(1,0,0),onMove:ds=>{st.papX=Math.max(0,Math.min(0.55,st.papX+ds))}})}],
+  {id:"plast",label:"Plastelina",hint:"dociśnij lub dołóż — zmienia nachylenie",grab:()=>({p:V(-SUP,-0.014,HB+st.dz/2),r:0.015,axis:Z,onMove:ds=>{st.dz=Math.max(0.004,Math.min(0.07,st.dz+ds));if(!B)st.ball="rest"}})}],
  actions:[
   {icon:"release",label:"Puść kulkę",tip:"Puść kulkę z bieżącego miejsca na desce",run:()=>{B=null;release()}},
   {icon:"hand",label:"Weź kulkę",tip:"Odłóż kulkę z powrotem na start",run:()=>{B=null;st.ball="rest"}},
@@ -149,5 +148,5 @@ LAB.defineTask({id:"of65-2-kulka",hasTimeScale:true,tour:TOURDEF,
  ,init(env){P=env.P;gauss=env.gauss||gauss;window.OF65_TEST={TR:()=>TR,throwStart,thrown,readings,lineFit,obwod,SUP,take:()=>{B=null},st,P:()=>P,release,step,geo,ballOnBoard,B:()=>B,r}},
  update(dt){simT+=dt;const n=Math.ceil(dt/0.0005);for(let i=0;i<n;i++)step(dt/n)},
  status(){return""},
- getState:()=>({...st,bp:B?[B.ph,ballPos().x,ballPos().z]:0}),setState(o){Object.assign(st,o);st.marks=(st.marks||[]).filter(m=>m.u!=null);delete st.bp;B=null}});
+ getState:()=>({...st,bp:B?[B.ph,ballPos().x,ballPos().z]:0}),setState(o){Object.assign(st,o);st.papX=0;st.marks=(st.marks||[]).filter(m=>m.u!=null);delete st.bp;B=null}});
 })();
