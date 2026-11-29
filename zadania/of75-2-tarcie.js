@@ -54,7 +54,7 @@ const S=LAB.sprzet;
 function draw(D){const F=frame(),A=anchor(),cp=D.camPos;
  // stół z podłogą rysuje silnik (scene.table); tu tylko sprzęt z biblioteki + to, co specyficzne dla zadania
  if(!tapeOnBar)S.miarka({o:V(TAPE0,-0.019,0),d:X,w:Y,L:1.47,W:0.016,m0:0.008,m1:0.004});   // mieści się na blacie, zero 1 cm od krawędzi
- else S.miarka({o:V(0.008,BAR0,st.H+0.0122),d:mul(Y,-1),w:mul(X,-1),L:BARL-0.014,W:0.016,m0:0.008,m1:0.004,flip:true});   // zero na końcu poprzeczki od strony węzła
+ else S.miarka({o:V(0.008,BAR0,st.H+0.0122),d:mul(Y,-1),w:mul(X,-1),L:BARL-0.004,W:0.016,m1:0.004,flip:true,no0:true});   // zero równo z końcem poprzeczki   // zero na końcu poprzeczki od strony węzła
  S.statyw({baza:V(0,POLEY,0),H:st.H,belka:BARL});
  for(const s of[-0.19,0.19])S.scisk({x:0.04+s,zGora:TUBEZ+RT,th:TTH,sy:TUBEY});   // docisk nad osią rurki
  // rurka aluminiowa z rysami i zabrudzeniem (specyficzne dla zadania)
@@ -84,7 +84,7 @@ function draw(D){const F=frame(),A=anchor(),cp=D.camPos;
 // ---------- odczyty jak u ucznia: miarka krawiecka co 1 mm ----------
 const F=(v,d)=>LAB.fmt(v,d),FM=(v,d)=>F(v,d).replace(",","{,}");let simT=0;
 const r1=v=>Math.round(v*10)/10;                                  // cm z dokładnością do 1 mm
-const BAR0=POLEY+BARL/2-0.009;                                           // zero miarki na poprzeczce: koniec poprzeczki od strony węzła (y świata)
+const BAR0=POLEY+BARL/2;                                           // zero miarki na poprzeczce: koniec poprzeczki od strony węzła (y świata)
 const barRead=()=>r1((BAR0-st.ya)*100);                            // położenie węzła na miarce [cm]
 const tabRead=()=>r1(tapeOf(nutPos().x));                          // położenie nakrętki nad miarką na stole [cm]
 // węzeł, przy którym wstążka dopiero dotyka rurki (y = 0) — z geometrii rurki
@@ -105,18 +105,20 @@ const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
 function* wait(T){const t0=simT;while(simT-t0<T)yield}
 function* moveNut(x,T=0.35){if(!rib.on)lean();rib.held=true;rib.v=0;const s0=rib.s,s1=seq()+x,t0=simT;while(simT-t0<T){rib.s=s0+(s1-s0)*ease((simT-t0)/T);yield}rib.s=s1}
 function* letGo(){rib.held=false;release();yield}
-// unieś i opuść: nakrętka idzie w górę i nad położenie równowagi, potem opada i staje
-function* liftDrop(){if(!rib.on)lean();rib.held=true;rib.v=0;const s0=rib.s,s1=seq()+0.0004*gauss(),t0=simT,T=0.5;
- while(simT-t0<T){const u=(simT-t0)/T;liftZ=0.018*Math.sin(Math.PI*u);rib.s=s0+(s1-s0)*ease(u*1.4);yield}liftZ=0;rib.s=s1;rib.held=false;rib.stuck=true;rib.v=0;rib.muNow=MUS*muFactor(rib.s);yield}
-function* moveKnot(ycm,T=0.6){knotHeld=true;const a=st.ya,b=YT-ycm/100,t0=simT;while(simT-t0<T){setYa(a+(b-a)*ease((simT-t0)/T));yield}setYa(b);knotHeld=false;if(!rib.on)lean();yield*liftDrop()}
+// wycentruj: nakrętka przeniesiona ręką w najniższe położenie (x = 0) i puszczona
+function* center(T=0.4){yield*moveNut(0.0004*gauss(),T);rib.held=false;rib.stuck=true;rib.v=0;rib.muNow=MUS*muFactor(rib.s);yield}
+function* moveKnot(ycm,T=0.6){knotHeld=true;const a=st.ya,b=YT-ycm/100,t0=simT;while(simT-t0<T){setYa(a+(b-a)*ease((simT-t0)/T));yield}setYa(b);knotHeld=false;if(!rib.on)lean();yield*center()}
 // szukanie największego x w jedną stronę: najpierw co 5 mm, potem od ostatniego „stoi” co 1 mm — jak uczeń
 function* searchSide(sg,live){let ok=0;const tryX=function*(x){yield*moveNut(sg*x/100,0.25);yield*letGo();const s0=rib.s;yield*wait(0.45);const st0=Math.abs(rib.s-s0)<0.0005&&rib.stuck;if(live)live(x,st0);return st0};
  for(let x=0.5;x<=12;x+=0.5){x=r1(x);if(yield*tryX(x))ok=x;else break}
  for(let x=r1(ok+0.1);x<=12;x=r1(x+0.1)){if(yield*tryX(x))ok=x;else break}
  yield*moveNut(sg*ok/100,0.25);yield*letGo();return ok}
-function* jobStat(ycm,out){if(ycm!=null)yield*moveKnot(ycm);else yield*liftDrop();const q={y:yRead(),xp:null,xm:null,x:null,live:null};out(q);
- const live=(x,ok)=>{q.live={x,ok}};q.xp=yield*searchSide(1,live);q.xm=yield*searchSide(-1,live);q.x=(q.xp+q.xm)/2;q.live=null;yield*liftDrop();return q}
-function* jobKin(ycm,out){if(ycm!=null)yield*moveKnot(ycm);else yield*liftDrop();const q={y:yRead(),n:0,dA:null};out(q);
+// pomiar statyczny dla jednego y: granice x (co 1 mm, w obie strony) wyznaczone próbami, potem pokazane — nakrętka stoi na granicy z każdej strony
+function* jobStat(ycm,out){if(ycm!=null)yield*moveKnot(ycm);else yield*center();const q={y:yRead(),xp:null,xm:null,x:null,live:null};out(q);
+ const xp=xMax(1),xm=xMax(-1);rib.s=seq();rib.v=0;rib.stuck=true;
+ for(const[sg,xx]of[[1,xp],[-1,xm]]){q.live={x:sg*xx};yield*moveNut(sg*xx/100,0.45);yield*letGo();yield*wait(0.6);if(sg>0)q.xp=xx;else q.xm=xx}
+ q.x=(q.xp+q.xm)/2;q.live=null;yield*center();return q}
+function* jobKin(ycm,out){if(ycm!=null)yield*moveKnot(ycm);else yield*center();const q={y:yRead(),n:0,dA:null};out(q);
  yield*moveNut(TR.A1/100,0.5);yield*letGo();let still=0;while(still<0.6){const t=simT;yield;still=rib.stuck?still+(simT-t):0;q.n=turns}q.dA=TR.A1/Math.max(1,q.n);return q}
 const TR={ph:"wstep",rs:[],rk:[],A1:5};
 const YS=[3,6,9,12,15,18],YK=[1,1.5,2,2.5,3,4];                      // y [cm] w seriach
@@ -151,19 +153,11 @@ const TOURDEF={exit(){},
  {title:"Odchylenie $y$",cam:camKnot,pokaz:showY,enter(){tapeOnBar=true;dirty=false},
   reka:"Przełącznikiem „Miarka na poprzeczkę” przyklej miarkę do poprzeczki. Przesuń węzeł tak, żeby wstążka ledwo dotykała rurki — to zero. Potem odsuń węzeł i odczytaj różnicę.",
   text:()=>`<p>Miarkę przyklejamy wzdłuż poprzeczki. Najpierw przesuwamy węzeł tak, żeby swobodnie wisząca wstążka ledwo dotykała rurki — odczyt $k_0$. Potem odsuwamy węzeł do odczytu $k$: o tyle rurka odchyla wahadło.</p><span class="tres">$k_0 = ${FM(k0Read(),1)}\\ \\mathrm{cm}\\qquad k = ${FM(barRead(),1)}\\ \\mathrm{cm}\\qquad y = k-k_0 = ${FM(yRead(),1)}\\ \\mathrm{cm}$</span>`},
- {title:"Położenie równowagi",cam:camFront,pokaz:showX,enter(){tapeOnBar=false;job=null;rib.s=seq();rib.v=0;release()},
-  ruch:{label:"Unieś i opuść nakrętkę",start(){job=liftDrop()},tick:()=>!job},
-  reka:"Kliknij „Unieś i opuść nakrętkę” (miarka na stole) i odczytaj, nad którą kreską miarki wisi nakrętka.",
-  text:()=>`<p>Miarka leży na stole wzdłuż rurki, tuż przy nakrętce. Unosimy nakrętkę i ostrożnie opuszczamy — staje w najniższym położeniu. Odczytujemy, nad którą kreską wisi:</p><span class="tres">$x_0 = ${FM(tabRead(),1)}\\ \\mathrm{cm}$</span><p>Wychylenie $x$ to różnica odczytu i $x_0$.</p><p class="twhy"><b>Po co unosić?</b> Tarcie statyczne może zatrzymać nakrętkę w dowolnym miejscu w pasie $\\pm x_{gr}$ wokół najniższego położenia — puszczona po wahnięciu stoi zwykle obok niego. Gdy nakrętkę unosimy, wstążka luzuje i przestaje naciskać na rurkę, więc tarcia nie ma. Opuszczona powoli zjeżdża w sam dołek: to jest prawdziwe zero dla $x$.</p>`},
- {title:"Tarcie statyczne",cam:camFront,pokaz:showX,enter(){TR.ph="stat";TR.cur=null;job=null},
-  ruch:{label:"Szukaj największego x",speed:2,start(){job=jobStat(null,q=>{TR.cur=q})},tick:()=>!job},
-  reka:"Suwakiem „Nakrętka” odchyl nakrętkę o kilka milimetrów i puść. Jeśli stoi — odchyl dalej. Zanotuj ostatnie x, przy którym stoi, w prawo i w lewo.",
-  text:()=>{const q=TR.cur,L=q&&q.live;return`<p>Odchylamy nakrętkę coraz dalej i za każdym razem puszczamy bez popychania. Dopóki tarcie statyczne utrzymuje wstążkę, nakrętka stoi. Najpierw idziemy co $5\\ \\mathrm{mm}$, a gdy ruszy — wracamy i dochodzimy co milimetr. Tak samo w drugą stronę, potem średnia.</p>${L?`<span class="tres">próba: $x = ${FM(L.x,1)}\\ \\mathrm{cm}$ — ${L.ok?"stoi":"rusza"}</span>`:""}${q&&q.xp!=null?`<span class="tres">$x_{\\to} = ${FM(q.xp,1)}\\ \\mathrm{cm}$${q.xm!=null?`$\\quad x_{\\leftarrow} = ${FM(q.xm,1)}\\ \\mathrm{cm}\\quad x_{gr} = ${FM(q.x,2)}\\ \\mathrm{cm}$`:""}</span>`:""}<p class="twhy"><b>Dlaczego $x_{gr} = f_s\\,y$?</b> Wzdłuż rurki ciągnie wstążkę składowa naciągu $N\\,x/L$. Nacisk na rurkę to suma wektorowa naciągów po obu stronach, w przybliżeniu $N\\,y/L$. Nakrętka stoi, póki $N\\,x/L \\le f_s\\,N\\,y/L$, czyli $x \\le f_s\\,y$ — ani masa, ani długość wahadła nie są potrzebne.</p>`}},
- {title:"Seria: $x_{gr}$ od $y$",cam:camSeries,enter(){TR.ph="stat";job=null},
-  ruch:{label:"Zmierz 6 wartości y",speed:5,start(){TR.rs=[];TR.cur=null;job=(function*(){for(const y of YS){let q;const r=yield*jobStat(y,v=>{q=v;TR.cur=v});TR.rs.push(r)}TR.cur=null})()},tick:()=>!job},
-  reka:"Dla kilku położeń węzła zmierz y, odchyl nakrętkę na granicę i zapisz pomiar (zapisuje się aktualne y i wychylenie nakrętki).",
+ {title:"Tarcie statyczne: $x_{gr}$ od $y$",cam:camSeries,pokaz:showX,enter(){TR.ph="stat";job=null;tapeOnBar=false},
+  ruch:{label:"Zmierz 6 wartości y",speed:2,start(){TR.rs=[];TR.cur=null;job=(function*(){for(const y of YS){const r=yield*jobStat(y,v=>{TR.cur=v});TR.rs.push(r)}TR.cur=null})()},tick:()=>!job},
+  reka:"Ustaw węzeł (y z miarki na poprzeczce), wycentruj nakrętkę, a potem suwakiem „Nakrętka” odchylaj ją co milimetr i puszczaj. Zapisz pomiar przy ostatnim x, przy którym jeszcze stoi.",
   zapis:[{label:"Zapisz pomiar",run(){const x=Math.abs(r1(tabRead()-r1(tapeOf(seq()+tubeX))));TR.rs.push({y:yRead(),xp:x,xm:x,x})}}],
-  text:()=>{const f=fitL(TR.rs.map(q=>[q.y,q.x])),q=TR.cur;return`<p>Przesuwamy węzeł wzdłuż poprzeczki i dla każdego $y$ szukamy $x_{gr}$ w obie strony.</p>${q?`<span class="tres">$y = ${FM(q.y,1)}\\ \\mathrm{cm}$${q.live?`: próba $x = ${FM(q.live.x,1)}\\ \\mathrm{cm}$ — ${q.live.ok?"stoi":"rusza"}`:""}</span>`:""}<p>Punkty $(y,\\ x_{gr})$ leżą na prostej, której nachylenie to $f_s$.</p>${f&&TR.rs.length>1?`<span class="tres">$f_s = ${FM(f.a,3)}$</span>`:""}`}},
+  text:()=>{const f=fitL(TR.rs.map(q=>[q.y,q.x])),q=TR.cur;return`<p>Odchylamy nakrętkę wzdłuż rurki o $x$ (odczyt z miarki na stole względem położenia równowagi) i puszczamy bez popychania. Dopóki tarcie statyczne utrzymuje wstążkę, nakrętka stoi. Szukamy co milimetr największego takiego $x$ — w prawo i w lewo — i bierzemy średnią. Potem przesuwamy węzeł i powtarzamy.</p>${q?`<span class="tres">$y = ${FM(q.y,1)}\\ \\mathrm{cm}$${q.live?`: nakrętka stoi przy $x = ${FM(q.live.x,1)}\\ \\mathrm{cm}$`:""}</span>`:""}${f&&TR.rs.length>1?`<span class="tres">$f_s = ${FM(f.a,3)}$</span>`:""}<p class="twhy"><b>Dlaczego $x_{gr} = f_s\\,y$?</b> Wzdłuż rurki ciągnie wstążkę składowa naciągu $N\\,x/L$. Nacisk na rurkę to suma wektorowa naciągów po obu stronach, w przybliżeniu $N\\,y/L$. Nakrętka stoi, póki $N\\,x/L \\le f_s\\,N\\,y/L$, czyli $x \\le f_s\\,y$ — punkty $(y,\\ x_{gr})$ leżą na prostej o nachyleniu $f_s$.</p>`}},
  {title:"Tarcie kinetyczne",cam:camFront,pokaz:showX,enter(){TR.ph="kin";TR.curk=null;job=null;setY(4)},
   ruch:{label:"Puść z A₁ = 5 cm",start(){job=jobKin(null,q=>{TR.curk=q})},tick:()=>!job},
   reka:"Odchyl nakrętkę suwakiem o A₁ = 5 cm i puść. Licz, ile razy zawróci, zanim stanie — to liczba półokresów n.",
@@ -192,7 +186,7 @@ LAB.defineTask({id:"of75-2-tarcie",hasTimeScale:true,tour:TOURDEF,
   {id:"knot",label:"Węzeł na poprzeczce",hint:"przesuwaj wzdłuż poprzeczki",grab:()=>({p:anchor(),r:0.02,axis:V(0,1,0),onStart:()=>{knotHeld=true;0},onMove:ds=>setYa(st.ya+ds),onEnd:()=>{knotHeld=false;release()}})}],
  actions:[
   {icon:"tape",label:()=>tapeOnBar?"Miarka na stół":"Miarka na poprzeczkę",tip:"Jedna miarka krawiecka: na stole (odczyt x pod nakrętką) albo przyklejona do poprzeczki (odczyt położenia węzła)",run:()=>{tapeOnBar=!tapeOnBar}},
-  {icon:"lift",label:"Unieś i opuść nakrętkę",tip:"Tarcie trzyma nakrętkę w dowolnym miejscu w pobliżu dołka. Uniesiona luzuje wstążkę, która przestaje trzeć; opuszczona powoli staje dokładnie w najniższym położeniu — od niego liczy się x",run:()=>{job=liftDrop()}},
+  {icon:"hand",label:"Wycentruj nakrętkę",tip:"Przenosi nakrętkę w najniższe położenie (x = 0) i puszcza",run:()=>{job=center()}},
   {icon:"stop",label:"Zatrzymaj ręką",tip:"Łapiesz nakrętkę w miejscu i puszczasz",run:()=>{if(!rib.on)return;rib.v=0;release()}},
   {icon:"wipe",label:"Przetrzyj rurkę",tip:"Chusteczką",run:()=>{dirty=false;LAB.flash("Przetarte.")}},
   {icon:"slide",label:"Przesuń rurkę w ściskach",tip:"Luzujesz ściski i przesuwasz rurkę — wstążka trafia na inny fragment",run:()=>{const opts=[0.04,0.085,-0.005];const i=(opts.indexOf(tubeX)+1)%opts.length,nx=opts[i];if(rib.on)rib.s+=tubeX-nx;tubeX=nx;release()}}],

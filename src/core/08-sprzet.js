@@ -11,7 +11,7 @@ const sprzet={
   if(przezroczysta){tapeNow(add(o,mul(n,h)),d,w,L,W,{color:"rgba(250,250,244,.72)",labelUp:pion?"d":undefined,...tm})}
   else{box(c,mul(d,(end-start)/2),mul(w,W/2),mul(n,h/2),col,{amb:0.55});tapeNow(add(o,mul(n,h)),d,w,L,W,{color:"#f7f6f0",...tm})}},
  // Taśma miernicza / krawiecka (miękka, cienka). Parametry jak w linijce.
- miarka({o,d=SX,w=SY,L=1.5,W=0.016,m0=0,m1,flip=false}={}){tapeNow(o,d,w,L,W,{m0,m1,flip})},   // m0: kawałek taśmy przed zerem (cały napis „0”)
+ miarka({o,d=SX,w=SY,L=1.5,W=0.016,m0=0,m1,flip=false,no0=false}={}){tapeNow(o,d,w,L,W,{m0,m1,flip,no0})},   // m0: kawałek taśmy przed zerem (cały napis „0”)
  // Tekturowy karton. c: środek podstawy (na stole), hx/hy/hz: połowy wymiarów; taśma pakowa na górze i zjazdy na ściany.
  karton({c,hx=0.15,hy=0.18,hz=0.225,kolor="#c4955f"}={}){const m=add(c,V(0,0,hz));
   box(m,mul(SX,hx),mul(SY,hy),mul(Z,hz),kolor,{amb:0.62,cols:["#c09366",kolor,kolor,kolor,"#c99c6c",kolor]});
@@ -48,8 +48,8 @@ const sprzet={
    for(let k=0;k<2;k++){const t0=a0+k*Math.PI/6,t1=t0+Math.PI/6,tm=(t0+t1)/2;face([hol(t0,-1),hol(t1,-1),hol(t1,1),hol(t0,1)],mul(add(mul(e1,Math.cos(tm)),mul(e2,Math.sin(tm))),-1),"#5d636a",{amb:0.5,shadow:false})}}},
  // Statyw oświetleniowy: trójnóg, kolumna teleskopowa z pokrętłem, złącze i poprzeczka wzdłuż osi Y.
  statyw({baza,H=0.6,belka=0.68,belkaY}={}){const by=belkaY??baza.y,blk="#26292e",sm={metal:14,spec:0.35},x=baza.x,y=baza.y;const hub=V(x,y,0.13);
-  for(const a of[Math.PI/2,Math.PI*7/6,Math.PI*11/6]){const ft=V(x+0.22*Math.cos(a),y+0.22*Math.sin(a),0.008);   // stopy w wierzchołkach trójkąta równobocznego
-  cyl(hub,ft,0.0065,blk,{n:8,...sm,caps:false});cyl(ft,add(ft,V(0,0,-0.008)),0.011,"#111",{n:8});
+  for(const a of[Math.PI/2,Math.PI*7/6,Math.PI*11/6]){const ft=V(x+0.22*Math.cos(a),y+0.22*Math.sin(a),0.006);   // stopy w wierzchołkach trójkąta równobocznego
+  cyl(hub,ft,0.0065,blk,{n:12,...sm,caps:false});cyl(V(ft.x,ft.y,0),V(ft.x,ft.y,0.011),0.0105,"#15171a",{n:16,r1:0.0085});   // noga kończy się wewnątrz stopki
    const mid=add(hub,mul(sub(ft,hub),0.55));cyl(V(x,y,0.06),mid,0.0035,blk,{n:6,caps:false})}
   cyl(V(x,y,0.05),V(x,y,0.14),0.017,"#1c1e22",{n:12,...sm});cyl(V(x,y,0.14),V(x,y,0.40),0.0125,blk,{n:12,...sm});
   cyl(V(x,y,0.395),V(x,y,0.425),0.016,"#1c1e22",{n:12});cyl(V(x,y+0.012,0.41),V(x,y+0.04,0.41),0.004,"#1c1e22",{n:6});cyl(V(x,y+0.04,0.41),V(x,y+0.046,0.41),0.012,"#1c1e22",{n:8});
