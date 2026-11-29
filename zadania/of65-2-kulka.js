@@ -39,7 +39,7 @@ function draw(D){const G=geo();
  const px=st.papX;S.papierMm({x0:px,x1:px+PW,y0:-PH/2,y1:PH/2});
  for(const m of st.marks)if(!st.kalka){const x=px+m.u;D.stripNow(V(x-0.0007,m.y,0),V(x+0.0007,m.y,0),0.0016,"rgba(25,25,60,.85)",3)}
  if(st.kalka)S.kartka({x0:px+0.004,x1:px+PW-0.004,y0:-PH/2+0.006,y1:PH/2-0.006,kolor:"#1d2333",warstwa:3});
- else S.kartka({x0:px+0.004,x1:px+PW-0.004,y0:PH/2+0.0005,y1:1.5*PH-0.0115,kolor:"#1d2333",warstwa:1}); // podniesiona kalka odchylona przez dalszy brzeg kartki, jak na zawiasie z taśmy
+ else S.kartka({x0:px+0.012,x1:px+PW-0.004+0.008,y0:PH/2+0.015,y1:1.5*PH+0.003,kolor:"#1d2333",warstwa:1}); // podniesiona kalka odłożona obok kartki, z odstępem ok. 1,5 cm
  // w zestawie nie ma linijki — odległości mierzy się paskami papieru milimetrowego (jak w rozwiązaniu Komitetu); co 1 cm dopisane ołówkiem
  // pasek pionowy przyklejony do ściany pudła pod końcem deski, obok taśmy pakowej kartonu — odczyt h
  const yv=-0.052,xv=0.0006,X=V(1,0,0);const HS=HB+0.025;S.papierMmNa([V(xv,yv-0.01,HS),V(xv,yv+0.01,HS),V(xv,yv+0.01,0),V(xv,yv-0.01,0)],0.02,HS,2);S.tasma({c:V(xv+0.0002,yv,HB-0.016),n:X,u:Z,dl:0.022,szer:0.026});
@@ -133,7 +133,7 @@ LAB.defineTask({id:"of65-2-kulka",hasTimeScale:true,tour:TOURDEF,
   {id:"plast",label:"Plastelina",hint:"dociśnij lub dołóż — zmienia nachylenie",grab:()=>({p:V(-SUP,-0.014,HB+st.dz/2),r:0.015,axis:Z,onMove:ds=>{st.dz=Math.max(0.004,Math.min(0.07,st.dz+ds));if(!B)st.ball="rest"}})}],
  actions:[
   {icon:"release",label:"Puść kulkę",tip:"Puść kulkę z bieżącego miejsca na desce",run:()=>{B=null;release()}},
-  {icon:"hand",label:"Weź kulkę",tip:"Odłóż kulkę z powrotem na start",run:()=>{B=null;st.ball="rest"}},
+  {icon:"hand",label:"Połóż kulkę na desce",tip:"Kulka wraca na miejsce startu na desce",run:()=>{B=null;st.ball="rest"}},
   {icon:"paper",label:()=>st.kalka?"Podnieś kalkę":"Połóż kalkę",tip:"Pod kalką są ślady uderzeń",run:()=>{st.kalka=!st.kalka}},
   {icon:"slide",label:()=>st.linD?"Pasek papieru: zdejmij z deski":"Pasek papieru: przyłóż do deski",tip:"Pasek papieru milimetrowego na desce zerem przy jej dolnym końcu — odczyt l",run:()=>{st.linD=!st.linD}},
   {icon:"pencil",label:()=>st.cm?"Ukryj podpisy cm":"Pokaż podpisy cm",tip:"Centymetry dopisane ołówkiem na paskach papieru milimetrowego",run:()=>{st.cm=!st.cm}},
