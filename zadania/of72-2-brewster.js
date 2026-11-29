@@ -50,13 +50,13 @@ function draw(D){const d=DIODY[st.dioda],L=LEDp(),dir=nrm(sub(C0,L));
  for(const[a,b]of[[[-0.025,-0.015],[0.025,-0.015]],[[0.025,-0.015],[0.025,0.015]],[[0.025,0.015],[-0.025,0.015]],[[-0.025,0.015],[-0.025,-0.015]]])D.lineNow(pp(...a),pp(...b),0.0005,"#2a2d33");
  // (rysowany po polaryzatorze: przyciemnienie przez folię jest już w liczonej jasności I)
  // odblask: mała, jasna plamka na płytce z miękką poświatą (kilka nakładających się półprzezroczystych kół — jasny środek, łagodne brzegi).
- // Dioda jest bardzo jasna, więc nawet 1% odbitego światła widać wyraźnie — jasność rysujemy w skali logarytmicznej (jak widzi oko).
- const g=glint(D.camPos);if(g){const cam=D.camPos,f=nrm(sub(cam,g.Pp)),h=nrm(cross(Z,f)),v=cross(f,h),vis=Math.max(0,Math.min(1,(Math.log10(Math.max(g.I,1e-6))+2.9)/1.6));
+ // Jasność rysujemy w skali logarytmicznej (jak widzi oko) względem odblasku bez polaryzatora — cały zakres od 100% do wygaszenia jest rozróżnialny.
+ const g=glint(D.camPos);if(g){const cam=D.camPos,f=nrm(sub(cam,g.Pp)),h=nrm(cross(Z,f)),v=cross(f,h),rel=g.I/((g.F.Rs+g.F.Rp)/2),vis=Math.max(0,Math.min(1,(Math.log10(Math.max(rel,1e-5))+2.4)/2.4));   // względem odblasku bez polaryzatora: 100% → 1, 10% → 0,58, 1% → 0,17, 0,4% → 0
   if(vis>0.01){const red=d.kol==="#e3261c",N=12;let Rm=0.0065,c0=add(g.Pp,mul(f,0.0006));
    // patrząc przez polaryzator: plamkę rysujemy tuż przed folią na tym samym promieniu (wygląda identycznie), żeby folia nie przyciemniała jej drugi raz
    if(g.through){const pn=eyeDir(),dd=dot(sub(cam,g.Pp),pn);if(Math.abs(dd)>1e-6){const t=dot(sub(polC(),g.Pp),pn)/dd,L0=len(sub(cam,g.Pp)),q=add(g.Pp,mul(sub(cam,g.Pp),t)),q2=add(q,mul(f,0.002)),k2=len(sub(cam,q2))/L0;if(t>0&&t<1){c0=q2;Rm*=k2}}}
    for(let k=N;k>=1;k--){const r=Rm*(k/N)**1.6,w=(1-k/N)*vis,col=red?[255,Math.round(60+180*w),Math.round(45+170*w)]:[Math.round(70+170*w),Math.round(130+110*w),255],pts=[];
-    for(let i2=0;i2<18;i2++){const t=i2/18*2*Math.PI;pts.push(add(c0,add(mul(h,r*Math.cos(t)),mul(v,r*Math.sin(t)))))}D.quadNow(pts,`rgba(${col.join(",")},${(vis*0.2).toFixed(3)})`)}}}
+    for(let i2=0;i2<18;i2++){const t=i2/18*2*Math.PI;pts.push(add(c0,add(mul(h,r*Math.cos(t)),mul(v,r*Math.sin(t)))))}D.quadNow(pts,`rgba(${col.join(",")},${(vis*vis*0.3+vis*0.06).toFixed(3)})`)}}}
  // kartka papieru milimetrowego obok polaryzatora (w jego płaszczyźnie) — odniesienie poziomu/pionu do pomiaru kąta krawędzi
  // kartka papieru milimetrowego obok polaryzatora: zagięta w literę L, stoi na stole (odniesienie poziomu i pionu do pomiaru nachylenia krawędzi)
  const bb=V(pc.x+h.x*0.06,pc.y+h.y*0.06,0),W2=0.022,HH=0.05;
