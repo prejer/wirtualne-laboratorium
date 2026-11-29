@@ -54,8 +54,10 @@ function draw(D){const d=DIODY[st.dioda],L=LEDp(),dir=nrm(sub(C0,L));
  // kartka papieru milimetrowego obok polaryzatora (w jego płaszczyźnie) — odniesienie poziomu/pionu do pomiaru kąta krawędzi
  // kartka papieru milimetrowego obok polaryzatora: zagięta w literę L, stoi na stole (odniesienie poziomu i pionu do pomiaru nachylenia krawędzi)
  const bb=V(pc.x+h.x*0.06,pc.y+h.y*0.06,0),W2=0.022,HH=0.05;
- S.papierMmNa([add(bb,add(mul(h,-W2),V(0,0,HH))),add(bb,add(mul(h,W2),V(0,0,HH))),add(bb,add(mul(h,W2),V(0,0,0.0004))),add(bb,add(mul(h,-W2),V(0,0,0.0004)))].map(q=>add(q,mul(pn,0.0005))),0.044,0.05,1);
- S.papierMmNa([add(bb,add(mul(h,-W2),V(0,0,0.0004))),add(bb,add(mul(h,W2),V(0,0,0.0004))),add(add(bb,mul(pn,-0.015)),add(mul(h,W2),V(0,0,0.0004))),add(add(bb,mul(pn,-0.015)),add(mul(h,-W2),V(0,0,0.0004)))],0.044,0.015,2)}
+ const T2=0.00025,FT=0.015,pk={amb:0.75,spec:0.05};
+ D.box(add(bb,V(0,0,HH/2)),mul(h,W2),mul(pn,T2),V(0,0,HH/2),"#fdfcf6",pk);D.box(add(bb,add(mul(pn,-FT/2),V(0,0,T2))),mul(h,W2),mul(pn,FT/2+T2),V(0,0,T2),"#fdfcf6",pk);
+ S.papierMmNa([add(bb,add(mul(h,-W2),V(0,0,HH))),add(bb,add(mul(h,W2),V(0,0,HH))),add(bb,add(mul(h,W2),V(0,0,0))),add(bb,add(mul(h,-W2),V(0,0,0)))].map(q=>add(q,mul(pn,T2+0.0001))),0.044,0.05,2);
+ S.papierMmNa([add(bb,add(mul(h,-W2),V(0,0,2*T2+0.0001))),add(bb,add(mul(h,W2),V(0,0,2*T2+0.0001))),add(add(bb,mul(pn,-FT)),add(mul(h,W2),V(0,0,2*T2+0.0001))),add(add(bb,mul(pn,-FT)),add(mul(h,-W2),V(0,0,2*T2+0.0001)))],0.044,FT,2)}
 // ---------- przewodnik 3D ----------
 const F=(v,d)=>LAB.fmt(v,d),FM=(v,d)=>F(v,d).replace(",","{,}");let simT=0;
 const r1=v=>Math.round(v*10)/10;   // odczyt z papieru milimetrowego co 1 mm (w cm z jednym miejscem po przecinku); dalsze rachunki tylko z tych liczb
@@ -78,8 +80,12 @@ function rec(){const xc=r1(st.x*100),yc=r1(st.y*100);const row={xc,yc,n:xc/yc};T
 const fit=P2=>{const n=P2.length;if(n<2)return null;const mx=P2.reduce((s,p)=>s+p[0],0)/n,my=P2.reduce((s,p)=>s+p[1],0)/n;let a=0,b=0;for(const[x,y]of P2){a+=(x-mx)*(y-my);b+=(x-mx)**2}const k=a/b;return{a:k,b:my-k*mx}};
 const nFit=d=>{const f=fit(TR.pts[d].map(r=>[r.yc,r.xc]));return f?f.a:null};
 const YS=[0.015,0.02,0.025,0.03,0.035,0.04];
-function seria(){return{start(){TR.pts[st.dioda]=[];TR.seq={i:0,t:simT-1,ph:0}},speed:1.5,tick(){const S=TR.seq;if(S.i>=YS.length){TR.n[st.dioda]=nFit(st.dioda);return true}
- if(S.ph===0&&simT-S.t>0.3){animTo({y:YS[S.i],x:xB(YS[S.i])+gauss()*0.0015},0.9);S.ph=1}else if(S.ph===1&&animStep()){rec();S.i++;S.ph=0;S.t=simT}return false}}}
+// seria: dla każdej odległości y od płytki (1) ustawiamy diodę bliżej płytki niż trzeba, (2) przesuwamy ją wzdłuż płytki, aż odblask przez polaryzator zgaśnie, (3) odczytujemy x i y
+function seria(){return{start(){TR.pts[st.dioda]=[];TR.seq={i:0,t:simT-1,ph:0}},tick(){const S=TR.seq;if(S.i>=YS.length){TR.n[st.dioda]=nFit(st.dioda);TR.seq=null;return true}
+ if(S.ph===0&&simT-S.t>0.5){animTo({y:YS[S.i],x:xB(YS[S.i])*0.72},0.8);S.ph=1}
+ else if(S.ph===1&&animStep()){animTo({x:xB(YS[S.i])+gauss()*0.0015},1.8);S.ph=2}
+ else if(S.ph===2&&animStep()){rec();S.i++;S.ph=0;S.t=simT}return false}}}
+const seriaTxt=()=>{const S=TR.seq;if(!S)return"";const i=Math.min(S.i+1,YS.length);return`<span class="tres">pomiar ${i} z ${YS.length}: ${S.ph===1?"nowa odległość od płytki":S.ph===2?"szukam wygaszenia — "+jasTxt():"odczyt x i y"}</span>`};
 function showXY(D,c,viz){const L=LEDp(),q=V(L.x,L.y,0);viz.line(c,D,V(-0.03,0,0.0008),V(0.03,0,0.0008),"#1f3d63");viz.ring(c,D,V(0,0,0.0008),"środek płytki","#1f3d63",8);
  viz.dim(c,D,V(L.x,0.003,0.001),V(0,0.003,0.001),"x = "+F(r1(st.x*100),1)+" cm","#c8372d");viz.dim(c,D,V(L.x-0.004,L.y,0.001),V(L.x-0.004,0,0.001),"y = "+F(r1(st.y*100),1)+" cm","#c8372d");viz.ring(c,D,q,"dioda","#c8372d",8)}
 function showRays(D,c,viz){const L=LEDp(),Rf=add(C0,mul(eyeDir(),0.12)),a=Math.atan2(st.x,st.y);viz.line(c,D,L,C0,"rgba(230,120,40,.95)");viz.line(c,D,C0,Rf,"rgba(230,120,40,.95)");
@@ -119,13 +125,13 @@ const TOURDEF={exit(){TR.anim=null;TR.follow=null},
   ruch:{label:"Zmierz 6 położeń",...seria()},
   reka:"Zmieniaj odległość diody od płytki y, za każdym razem znajdź wygaszenie i zapisz $(x,\\,y)$. Zrób co najmniej 5 pomiarów.",
   zapis:[{label:"Zapisz $(x,\\,y)$",run(){rec();TR.n[0]=nFit(0)}}],
-  text:()=>{const n=nFit(0);return`<p>Powtarzamy pomiar dla kilku odległości $y$. Punkty $(y,\\,x)$ powinny leżeć na prostej przechodzącej przez zero:</p>$$x=n\\,y$$${n!=null?`<span class="tres">$n_\\text{czerw} = ${FM(n,2)}$</span><p>To nachylenie prostej dopasowanej do wszystkich punktów — dokładniejsze niż pojedynczy iloraz.</p>`:""}`}},
+  text:()=>{const n=nFit(0);return`<p>Jeden punkt to za mało, więc powtarzamy pomiar dla sześciu odległości $y$ diody od płytki. Polaryzatora już nie ruszamy — jego oś zostaje pozioma.</p><p>Za każdym razem: ustawiamy diodę w nowej odległości $y$, przesuwamy ją wzdłuż płytki, aż odblask przez polaryzator zgaśnie, i odczytujemy z kratki $x$ i $y$.</p>${seriaTxt()}<p>Punkty $(y,\\,x)$ powinny leżeć na prostej przechodzącej przez zero:</p>$$x=n\\,y$$${n!=null&&!TR.seq?`<span class="tres">$n_\\text{czerw} = ${FM(n,2)}$</span><p>To nachylenie prostej dopasowanej do wszystkich punktów — dokładniejsze niż pojedynczy iloraz.</p>`:""}`}},
  {title:"Seria: dioda niebieska",cam:camTop,enter(){TR.follow=camTop;TR.ph="nieb";st.dioda=1;st.psi=psiB();st.y=0.03;st.x=xB(0.03)},
   ruch:{label:"Zmierz 6 położeń",...seria()},
   reka:"Zamień diodę na niebieską i powtórz serię pomiarów.",
   zapis:[{label:"Zapisz $(x,\\,y)$",run(){rec();TR.n[1]=nFit(1)}}],
   pokaz(D,c,viz){if(!TR.seq||TR.seq.i>=YS.length)showXY(D,c,viz)},
-  text:()=>{const n=nFit(1);return`<p>Zamieniamy diodę na niebieską. Dla krótszej fali krzem ma większy współczynnik załamania, więc kąt Brewstera jest większy — diodę trzeba odsunąć dalej wzdłuż płytki.</p>${n!=null?`<span class="tres">$n_\\text{nieb} = ${FM(n,2)}$</span>`:""}`}},
+  text:()=>{const n=nFit(1);return`<p>Zamieniamy diodę na niebieską i powtarzamy całą serię. Dla krótszej fali krzem ma większy współczynnik załamania, więc kąt Brewstera jest większy — wygaszenie wypada dalej wzdłuż płytki.</p>${seriaTxt()}${n!=null&&!TR.seq?`<span class="tres">$n_\\text{nieb} = ${FM(n,2)}$</span>`:""}`}},
  {title:"Oś polaryzatora",cam:camPol,pokaz:showPol,enter(){TR.follow=null;TR.ph="beta";st.psi=psiB();recAB()},
   zapis:[{label:"Zapisz $a$ i $b$",run(){recAB()}}],reka:"Przy najmocniejszym wygaszeniu odczytaj na kratce, jak bardzo dłuższa krawędź polaryzatora jest nachylona do poziomu.",
   text:()=>{const r=TR.ab;return`<p>Przy wygaszeniu oś polaryzatora jest pozioma. Wystarczy więc zmierzyć nachylenie jego dłuższej krawędzi: na kawałku papieru milimetrowego odczytujemy przyprostokątne $a$ (poziomo) i $b$ (pionowo).</p><span class="tres">$a = ${r.a}\\ \\mathrm{mm}\\qquad b = ${r.b}\\ \\mathrm{mm}$</span>$$\\operatorname{tg}\\beta=\\frac{b}{a}=\\frac{${r.b}}{${r.a}}\\quad\\Rightarrow\\quad\\beta=${FM(r.beta,1)}^\\circ$$`}},
