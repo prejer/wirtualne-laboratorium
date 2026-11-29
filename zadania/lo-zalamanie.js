@@ -95,7 +95,11 @@ LAB.defineTask({id:"lo-zalamanie",hasTimeScale:false,tour:TOURDEF,
  learn(D,c,viz){const R=rays(),n=R.n,ag=Math.asin(1/n)*180/Math.PI;const be=R.beta,al=R.alpha;
   viz.panel(c,[["kąt padania α",LAB.fmt(al,1)+"°"],["kąt załamania β",be==null?"— (całkowite odbicie)":LAB.fmt(be,1)+"°"],["kierunek",R.fromGlass?"szkło → powietrze":"powietrze → szkło"],["n = sin(kąt w powietrzu) / sin(kąt w szkle)",be&&al>0.5?LAB.fmt(R.fromGlass?Math.sin(be*Math.PI/180)/Math.sin(al*Math.PI/180):Math.sin(al*Math.PI/180)/Math.sin(be*Math.PI/180),4):"—"],
    ["n pleksi (ukryte)",LAB.fmt(n,4)],["kąt graniczny (ukryte)",LAB.fmt(ag,2)+"°"],["odbite / załamane",Math.round(100*R.f.R)+"% / "+Math.round(100*R.f.T)+"%"]]);
-  const zz=V(0,0,ZB+0.022),Oz=add(O,zz);viz.line(c,D,add(Oz,V(0,-0.13,0)),add(Oz,V(0,0.13,0)),"rgba(0,0,0,.4)",true)}
+  // normalna i kąty: padania (strona lasera), odbicia i załamania — łuki nad pleksi, żeby było je widać
+  const Oz=V(0,0,ZB+HB+0.001);viz.line(c,D,add(Oz,V(0,-0.13,0)),add(Oz,V(0,0.13,0)),"rgba(0,0,0,.45)",true);
+  const d=dirA(st.phi),ang=(dir,deg,r,lab,col)=>{if(deg<0.3)return;viz.arc(c,D,Oz,V(0,Math.sign(dir.y)||-1,0),V(Math.sign(dir.x)||1,0,0),deg*Math.PI/180,r,lab,col)};
+  ang(d,al,0.06,"α = "+LAB.fmt(al,1)+"°","#c8372d");ang(R.refl,al,0.04,"α′","#8e44ad");
+  if(R.out)ang(R.out,be,0.07,"β = "+LAB.fmt(be,1)+"°","#1f6fb2")}
  ,init(env){P=env.P;window.LOZ_TEST={st,P:()=>P,rays}},update(dt){simT+=dt;if(job&&job.next().done)job=null},status(){return""},
  getState:()=>({...st}),setState(o){Object.assign(st,o)}});
 })();
