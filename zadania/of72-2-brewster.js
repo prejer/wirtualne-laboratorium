@@ -52,7 +52,10 @@ function draw(D){const d=DIODY[st.dioda],L=LEDp(),dir=nrm(sub(C0,L));
  const pp=(u,v)=>add(pc,add(mul(eu,u),mul(ev,v)));D.quadNow([pp(-0.025,-0.015),pp(0.025,-0.015),pp(0.025,0.015),pp(-0.025,0.015)],"rgba(55,58,64,.5)");
  for(const[a,b]of[[[-0.025,-0.015],[0.025,-0.015]],[[0.025,-0.015],[0.025,0.015]],[[0.025,0.015],[-0.025,0.015]],[[-0.025,0.015],[-0.025,-0.015]]])D.lineNow(pp(...a),pp(...b),0.0005,"#2a2d33");
  // kartka papieru milimetrowego obok polaryzatora (w jego płaszczyźnie) — odniesienie poziomu/pionu do pomiaru kąta krawędzi
- const bb=add(pc,mul(h,0.055));S.papierMmNa([add(bb,add(mul(h,-0.02),V(0,0,0.02))),add(bb,add(mul(h,0.02),V(0,0,0.02))),add(bb,add(mul(h,0.02),V(0,0,-0.02))),add(bb,add(mul(h,-0.02),V(0,0,-0.02)))].map(q=>add(q,mul(pn,0.0005))),0.04,0.04,1)}
+ // kartka papieru milimetrowego obok polaryzatora: zagięta w literę L, stoi na stole (odniesienie poziomu i pionu do pomiaru nachylenia krawędzi)
+ const bb=V(pc.x+h.x*0.06,pc.y+h.y*0.06,0),W2=0.022,HH=0.05;
+ S.papierMmNa([add(bb,add(mul(h,-W2),V(0,0,HH))),add(bb,add(mul(h,W2),V(0,0,HH))),add(bb,add(mul(h,W2),V(0,0,0.0004))),add(bb,add(mul(h,-W2),V(0,0,0.0004)))].map(q=>add(q,mul(pn,0.0005))),0.044,0.05,1);
+ S.papierMmNa([add(bb,add(mul(h,-W2),V(0,0,0.0004))),add(bb,add(mul(h,W2),V(0,0,0.0004))),add(add(bb,mul(pn,-0.015)),add(mul(h,W2),V(0,0,0.0004))),add(add(bb,mul(pn,-0.015)),add(mul(h,-W2),V(0,0,0.0004)))],0.044,0.015,2)}
 // ---------- przewodnik 3D ----------
 const F=(v,d)=>LAB.fmt(v,d),FM=(v,d)=>F(v,d).replace(",","{,}");let simT=0;
 const r1=v=>Math.round(v*10)/10;   // odczyt z papieru milimetrowego co 1 mm (w cm z jednym miejscem po przecinku); dalsze rachunki tylko z tych liczb
@@ -79,8 +82,10 @@ function seria(){return{start(){TR.pts[st.dioda]=[];TR.seq={i:0,t:simT-1,ph:0}},
  if(S.ph===0&&simT-S.t>0.3){animTo({y:YS[S.i],x:xB(YS[S.i])+gauss()*0.0015},0.9);S.ph=1}else if(S.ph===1&&animStep()){rec();S.i++;S.ph=0;S.t=simT}return false}}}
 function showXY(D,c,viz){const L=LEDp(),q=V(L.x,L.y,0);viz.line(c,D,V(-0.03,0,0.0008),V(0.03,0,0.0008),"#1f3d63");viz.ring(c,D,V(0,0,0.0008),"środek płytki","#1f3d63",8);
  viz.dim(c,D,V(L.x,0.003,0.001),V(0,0.003,0.001),"x = "+F(r1(st.x*100),1)+" cm","#c8372d");viz.dim(c,D,V(L.x-0.004,L.y,0.001),V(L.x-0.004,0,0.001),"y = "+F(r1(st.y*100),1)+" cm","#c8372d");viz.ring(c,D,q,"dioda","#c8372d",8)}
-function showRays(D,c,viz){const L=LEDp(),Rf=add(C0,mul(eyeDir(),0.12));viz.line(c,D,L,C0,"rgba(230,120,40,.95)");viz.line(c,D,C0,Rf,"rgba(230,120,40,.95)");viz.line(c,D,C0,add(C0,V(0,-0.07,0)),"#777",true);
- viz.ring(c,D,add(C0,V(-0.012,-0.03,0)),"α","#c8372d",6);viz.ring(c,D,polC(),"polaryzator","#1f3d63",14)}
+function showRays(D,c,viz){const L=LEDp(),Rf=add(C0,mul(eyeDir(),0.12)),a=Math.atan2(st.x,st.y);viz.line(c,D,L,C0,"rgba(230,120,40,.95)");viz.line(c,D,C0,Rf,"rgba(230,120,40,.95)");
+ viz.line(c,D,C0,add(C0,V(0,-0.075,0)),"#555",true);viz.ring(c,D,add(C0,V(0,-0.075,0)),"normalna","#555",3);
+ viz.arc(c,D,C0,V(0,-1,0),V(-1,0,0),a,0.022,"α","#c8372d");viz.arc(c,D,C0,V(0,-1,0),V(1,0,0),a,0.018,"α","#c8372d");
+ const q=V(L.x,L.y,H0);viz.dim(c,D,V(L.x,-0.004,H0),V(0,-0.004,H0),"x","#1f3d63");viz.dim(c,D,q,V(L.x,0,H0),"y","#1f3d63");viz.ring(c,D,polC(),"polaryzator","#1f3d63",14)}
 function showPol(D,c,viz){const pc=polC(),pn=eyeDir(),h=nrm(cross(Z,pn)),cs=Math.cos(st.psi),sn=Math.sin(st.psi),eu=add(mul(h,cs),mul(Z,sn)),ev=add(mul(h,-sn),mul(Z,cs)),pp=(u,v)=>add(add(pc,mul(pn,0.002)),add(mul(eu,u),mul(ev,v)));
  const A=pp(-0.025,-0.015),B=pp(0.025,-0.015),C=V(B.x,B.y,A.z),ab=TR.ab;viz.line(c,D,A,B,"#c8372d");viz.dim(c,D,A,C,"a"+(ab?" = "+ab.a+" mm":""),"#1f3d63");viz.dim(c,D,C,B,"b"+(ab?" = "+ab.b+" mm":""),"#1f3d63")}
 function recAB(){const L=50,a=Math.round(L*Math.cos(st.psi)),b=Math.round(L*Math.abs(Math.sin(st.psi)));TR.ab={a,b,beta:Math.atan(b/a)*180/Math.PI};return TR.ab}
@@ -140,7 +145,9 @@ LAB.defineTask({id:"of72-2-brewster",hasTimeScale:false,tour:TOURDEF,
  movables:[
   {id:"dx",label:"Dioda wzdłuż płytki",hint:"zmienia x",grab:()=>({p:add(LEDp(),V(0,0,0.012)),r:0.012,axis:V(-1,0,0),onMove:ds=>{st.x=Math.max(0.01,Math.min(0.21,st.x+ds))}})},
   {id:"dy",label:"Dioda od płytki",hint:"zmienia y",grab:()=>({p:add(LEDp(),V(0,-0.03,0.0)),r:0.012,axis:V(0,-1,0),onMove:ds=>{st.y=Math.max(0.02,Math.min(0.2,st.y+ds))}})},
-  {id:"pol",label:"Obrót polaryzatora",hint:"obróć folię",grab:()=>{const pc=polC(),pn=eyeDir(),h=nrm(cross(Z,pn));return{p:add(pc,add(mul(h,0.025*Math.cos(st.psi)),V(0,0,0.025*Math.sin(st.psi)))),r:0.01,axis:Z,onMove:ds=>{st.psi=Math.max(-Math.PI/2,Math.min(Math.PI/2,st.psi+ds*12))}}}}],
+  // polaryzator obraca się „po okręgu” wokół swojego środka (przeciągnij róg dookoła) — bez ograniczenia kąta
+  {id:"pol",label:"Obrót polaryzatora",hint:"przeciągnij dookoła",grab:()=>{const pc=polC(),pn=eyeDir(),h=nrm(cross(Z,pn)),c=Math.cos(st.psi),sn=Math.sin(st.psi),eu=add(mul(h,c),mul(Z,sn)),ev=add(mul(h,-sn),mul(Z,c));
+   return{p:add(pc,add(mul(eu,0.025),mul(ev,0.015))),r:0.012,axis:add(mul(eu,-0.5),ev),rot:{c:pc,n:pn},onMove:d=>{st.psi=Math.atan2(Math.sin(st.psi+d),Math.cos(st.psi+d))}}}}],
  actions:[{icon:"pencil",label:()=>"Dioda: "+DIODY[st.dioda].n,tip:"Zamień diodę",run:()=>{st.dioda=(st.dioda+1)%2}},
   {icon:"slide",label:"Polaryzator poziomo",tip:"Ustaw dłuższą krawędź poziomo",run:()=>{st.psi=0}}],
  learn(D,c,viz){const g=glint(D.camPos),L=LEDp(),d=DIODY[st.dioda],nB=P[d.nk],aB=Math.atan(nB);
