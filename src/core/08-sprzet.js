@@ -57,7 +57,8 @@ const sprzet={
   cyl(V(x,by-belka/2,H),V(x,by+belka/2,H),0.0125,"#1a1c20",{n:14,seg:0.04,metal:18,spec:0.3,capCol:"#33373d"})},
  // Ścisk stolarski typu F na krawędzi blatu (krawędź y=0, blat z∈[−th,0]). x: położenie wzdłuż krawędzi,
  // zGora: wysokość dolnej powierzchni górnej szczęki (dociska przedmiot leżący na krawędzi).
- scisk({x,zGora=0.0186,th=0.028}={}){const by=0.034,zt=0.026,zb=-0.064,st={metal:24,spec:0.5};
+ scisk({x,zGora=0.0186,th=0.028}={}){const by=0.034,zt=Math.max(0.026,zGora+0.0075),   // górne ramię zawsze nad dociskanym przedmiotem (nie wchodzi w klocek)
+ zb=-0.064,st={metal:24,spec:0.5};
   box(V(x,-0.03,zb),mul(SX,0.008),mul(SY,0.032),mul(Z,0.007),"#34383e",st);cyl(V(x,-0.045,zb+0.007),V(x,-0.045,-th-0.006),0.004,"#9aa1a9",{metal:30,n:8});
   cyl(V(x,-0.045,-th-0.006),V(x,-0.045,-th),0.011,"#1f2226",{n:12});cyl(V(x,-0.045,zb-0.008),V(x,-0.045,zb-0.06),0.011,"#c2342b",{n:10,r1:0.0095});
   cyl(V(x,by,zt+0.03),V(x,by,zb-0.012),0.006,"#a7adb5",{n:8,metal:30});box(V(x,0.012,zt+0.004),mul(SX,0.009),mul(SY,0.026),mul(Z,0.008),"#2a2e33",st);

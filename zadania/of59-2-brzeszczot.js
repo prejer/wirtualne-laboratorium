@@ -48,7 +48,7 @@ function draw(D){const M=mech(),hh=Math.max(P.h/2,0.00035),top=2*hh;
  const xs=-0.0345;D.box(V(xs-0.0004,0.2,-0.03),V(0.0004,0,0),V(0,0.12,0),V(0,0,0.075),"#fdfcf6",{amb:0.75,spec:0.05});S.papierMmNa([V(xs,0.08,0.045),V(xs,0.32,0.045),V(xs,0.32,-0.105),V(xs,0.08,-0.105)],0.24,0.15,2);
  S.tasma({c:V(xs+0.0003,0.11,-0.09),n:V(1,0,0),u:Z,dl:0.04,szer:0.02});S.tasma({c:V(xs+0.0003,0.29,-0.09),n:V(1,0,0),u:Z,dl:0.04,szer:0.02});
  // linijka na stole (do L)
- S.linijka({o:V(0.04,-0.30,0),d:V(0,1,0),w:V(1,0,0),L:0.30});
+ S.linijka({o:V(0.062,-0.31,0),d:V(0,1,0),w:V(1,0,0),L:0.30});   // obok klocka, nie pod nim
  if(TR.ruler)S.linijka({o:V(BX+BW/2+0.0015,YC,top+0.0004),d:V(0,1,0),w:V(1,0,0),L:0.30,W:0.03})}   // w pokazie: linijka przyłożona do brzeszczotu, zero przy krawędzi klocka
 // ---------- pokaz rozwiązania ----------
 const TR={rows:[],seq:null,ruler:false,t0:0};const F=(v,d)=>LAB.fmt(v,d);
