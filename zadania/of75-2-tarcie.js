@@ -29,7 +29,7 @@ const seq=()=>-tubeX; // położenie równowagi: pod zaczepem (x = 0)
 function nutPos(){if(rib.on){const g=geom(rib.s);if(g)return g.nut}const A=anchor();return V(A.x,A.y,A.z-st.Lr)}
 function lean(){const s=seq();if(geom(s)){rib={on:true,s,v:0,stuck:true,held:false,muNow:MUS*muFactor(s)};return true}return false}
 function autoLen(){if(rib.on){const g=geom(rib.s);if(g)st.Lr-=g.hang-0.045}else st.Lr=st.H-TUBEZ+0.045}
-function setYa(v){st.ya=Math.max(-0.25,Math.min(0.06,v));autoLen()}
+function setYa(v){st.ya=Math.max(-0.25,Math.min(0.035,v));autoLen()}
 function U(s){const g=geom(s);return g?MNUT*G*g.nut.z:null}
 function step(dt){if(!rib.on){lean();return}
  if(Math.abs(rib.s)>LT/2-0.003){rib.on=false;return}
@@ -76,18 +76,93 @@ function draw(D){const F=frame(),A=anchor(),cp=D.camPos;
 }
 // podpisy uchwytów w widoku głównym
 
-LAB.defineTask({id:"of75-2-tarcie",hasTimeScale:true,
+
+// ---------- odczyty jak u ucznia: miarka krawiecka co 1 mm ----------
+const F=(v,d)=>LAB.fmt(v,d),FM=(v,d)=>F(v,d).replace(",","{,}");let simT=0;
+const r1=v=>Math.round(v*10)/10;                                  // cm z dokładnością do 1 mm
+const BAR0=POLEY-BARL/2;                                           // zero miarki przyklejonej do poprzeczki (y świata)
+const barRead=()=>r1((st.ya-BAR0)*100);                            // położenie węzła na miarce [cm]
+const tabRead=()=>r1(tapeOf(nutPos().x));                          // położenie nakrętki nad miarką na stole [cm]
+// węzeł, przy którym wstążka dopiero dotyka rurki (y = 0) — z geometrii rurki
+const YT=TUBEY+RT+0.0004,k0Read=()=>r1((YT-BAR0)*100);
+const yOfYa=ya=>YT-ya;
+function settle(T){const n=Math.ceil(T/0.0008);for(let i=0;i<n;i++)step(0.0008)}
+// próba „czy stoi”: odchyl o x (wzdłuż rurki) i puść; stoi, jeśli po 0,4 s nie przesunęła się o więcej niż 0,5 mm
+function holds(x){rib.s=seq()+x;rib.v=0;rib.held=false;release();const s0=rib.s;settle(0.4);return Math.abs(rib.s-s0)<0.0005}
+// największe x (co 1 mm), przy którym nakrętka stoi — w jedną stronę
+function xMax(sg){let last=0;for(let k=1;k<=120;k++){const x=sg*k*0.001;if(!holds(x))break;last=k*0.1}rib.s=seq()+sg*last/100;release();return last}
+// wahnięcia: puść z A1, licz półokresy do zatrzymania
+function swings(A1){rib.s=seq()+A1;rib.v=0;rib.held=false;release();turns=0;let still=0;for(let i=0;i<60000&&still<1500;i++){step(0.0008);still=rib.stuck?still+1:0}return turns}
+const fitL=P2=>{const n=P2.length;if(n<2)return null;const mx=P2.reduce((s,p)=>s+p[0],0)/n,my=P2.reduce((s,p)=>s+p[1],0)/n;let a=0,b=0;for(const[x,y]of P2){a+=(x-mx)*(y-my);b+=(x-mx)**2}const k=a/b;return{a:k,b:my-k*mx}};
+const TR={ph:"wstep",rs:[],rk:[],A1:5};
+const YS=[3,6,9,12,15,18],YK=[1,1.5,2,2.5,3,4];                      // y [cm] w seriach
+function setY(ycm){setYa(YT-ycm/100);lean();autoLen();rib.held=false;release()}
+// rurka ustawiona tak, by pod wstążką nie było rys (najmniejsze odchyłki tarcia na odcinku ±6 cm)
+function bestTube(){let best=tubeX,bv=1e9;for(const nx of[0.04,0.085,-0.005]){let v=0;for(let x=-0.06;x<=0.06;x+=0.004){const f=1;let m=1;for(const c of scratches){const d=(-nx+x-c.s)/c.w;m*=1+(c.f-1)*Math.exp(-d*d)}v+=Math.abs(m-f)}if(v<bv){bv=v;best=nx}}
+ if(rib.on)rib.s+=tubeX-best;tubeX=best;release()}
+function pomiarS(ycm){setY(ycm);const kz=barRead(),k0=k0Read(),y=r1(k0-kz);const x0=r1(tabRead());const xp=xMax(1),xm=xMax(-1);rib.s=seq()+xp/100;release();return{y,kz,xp,xm,x:(xp+xm)/2,x0}}
+function pomiarK(ycm){setY(ycm);const kz=barRead(),y=r1(k0Read()-kz);const n=swings(TR.A1/100);return{y,kz,n,dA:TR.A1/Math.max(1,n)}}
+const camAll=VIEW0;
+const camFront=()=>({t:V(0.0,-0.005,0.0),yaw:Math.PI,pitch:1.0,dist:0.36});   // z góry, od strony nakrętki: nakrętka na tle miarki
+const camSide=()=>({t:V(0,-0.02,0.3),yaw:-Math.PI/2,pitch:0.06,dist:0.95});
+const camKnot=()=>({t:anchor(),yaw:Math.PI-0.35,pitch:0.35,dist:0.3});
+const camTube=()=>({t:V(tubeX,0,0.01),yaw:Math.PI-0.25,pitch:0.45,dist:0.5});
+function showX(D,c,viz){const np=nutPos(),z=np.z-0.03;viz.dim(c,D,V(0,np.y+0.02,z),V(np.x,np.y+0.02,z),"x","#c8372d");viz.line(c,D,V(0,np.y,0.0),V(0,np.y,z-0.01),"rgba(0,0,0,.45)",true)}
+function showY(D,c,viz){const A=anchor(),q=V(A.x,YT,A.z);viz.dim(c,D,add(A,V(0,0,0.03)),add(q,V(0,0,0.03)),"y = "+F(r1(k0Read()-barRead()),1)+" cm","#c8372d");viz.line(c,D,q,V(q.x,q.y,TUBEZ+RT),"rgba(0,0,0,.45)",true)}
+const TOURDEF={exit(){},
+ snap:()=>({ya:st.ya,s:rib.s,dirty,tubeX,tapeOnBar,TR:{ph:TR.ph,rs:TR.rs.slice(),rk:TR.rk.slice(),A1:TR.A1}}),
+ restore(o){st.ya=o.ya;dirty=o.dirty;tubeX=o.tubeX;tapeOnBar=o.tapeOnBar;Object.assign(TR,o.TR);TR.seq=null;lean();autoLen();rib.s=o.s;release()},
+ table:{cols:()=>TR.ph==="kin"||TR.ph==="wyn"&&TR.rk.length?["$y$ [cm]","$n$","$\\Delta A=A_1/n$ [cm]"]:["$y$ [cm]","$x_{gr}$ w prawo [cm]","w lewo [cm]","$x_{gr}$ [cm]"],
+  rows:()=>TR.ph==="kin"||TR.ph==="wyn"&&TR.rk.length?TR.rk.map(q=>[F(q.y,1),String(q.n),F(q.dA,2)]):TR.rs.map(q=>[F(q.y,1),F(q.xp,1),F(q.xm,1),F(q.x,2)])},
+ plot:()=>{if(TR.ph==="kin"||TR.ph==="wyn"&&TR.rk.length){const P2=TR.rk.map(q=>[q.y,q.dA]);return{pts:P2,fit:fitL(P2),xl:"y [cm]",yl:"ΔA [cm]"}}const P2=TR.rs.map(q=>[q.y,q.x]);return{pts:P2,fit:fitL(P2),xl:"y [cm]",yl:"x_gr [cm]"}},
+ steps:[
+ {title:"Układ pomiarowy",cam:camAll,enter(){TR.ph="wstep";TR.rs=[];TR.rk=[];tapeOnBar=false;setY(4.8)},
+  pokaz(D,c,viz){viz.ring(c,D,add(anchor(),V(0,0,0.02)),"węzeł na poprzeczce","#1f3d63",10);viz.ring(c,D,V(tubeX+0.15,TUBEY,TUBEZ),"rurka w ściskach","#1f3d63",12);viz.ring(c,D,nutPos(),"nakrętka","#1f3d63",12);viz.ring(c,D,V(0.3,-0.019,0),"miarka","#1f3d63",10)},
+  text:`<p>Wstążka z nakrętką na końcu to wahadło przywiązane do poprzeczki statywu. Rurkę mocujemy ściskami przy krawędzi stołu tak, żeby wstążka opierała się o nią tuż nad nakrętką — rurka odchyla wahadło w bok o $y$.</p><p>Wychylamy nakrętkę wzdłuż rurki o $x$: wstążka trze wtedy o rurkę. Z tego, przy jakim $x$ nakrętka jeszcze stoi i jak szybko gasną wahnięcia, wyznaczymy oba współczynniki tarcia.</p>`},
+ {title:"Czysta rurka bez rys",cam:camTube,enter(){dirty=true},
+  ruch:{label:"Przetrzyj i przesuń rurkę",start(){dirty=false;bestTube()},tick:()=>true},
+  reka:"Kliknij „Przetrzyj rurkę”. Jeśli wstążka trafia na rysy, użyj „Przesuń rurkę w ściskach”.",
+  text:()=>`<p>Przecieramy rurkę chusteczką i ustawiamy ją w ściskach tak, żeby wstążka ocierała się o fragment bez rys.</p><p class="twhy"><b>Dlaczego?</b> Brud i rysy zmieniają tarcie z miejsca na miejsce — wynik zależałby od tego, gdzie akurat trze wstążka, a nie od samej pary materiałów.</p>`},
+ {title:"Odchylenie $y$",cam:camKnot,pokaz:showY,enter(){tapeOnBar=true;dirty=false},
+  reka:"Przełącznikiem „Miarka na poprzeczkę” przyklej miarkę do poprzeczki. Przesuń węzeł tak, żeby wstążka ledwo dotykała rurki — to zero. Potem odsuń węzeł i odczytaj różnicę.",
+  text:()=>`<p>Miarkę przyklejamy wzdłuż poprzeczki. Najpierw przesuwamy węzeł tak, żeby swobodnie wisząca wstążka ledwo dotykała rurki — odczyt $k_0$. Potem odsuwamy węzeł do odczytu $k$: o tyle rurka odchyla wahadło.</p><span class="tres">$k_0 = ${FM(k0Read(),1)}\\ \\mathrm{cm}\\qquad k = ${FM(barRead(),1)}\\ \\mathrm{cm}\\qquad y = k_0-k = ${FM(r1(k0Read()-barRead()),1)}\\ \\mathrm{cm}$</span>`},
+ {title:"Położenie równowagi",cam:camFront,pokaz:showX,enter(){tapeOnBar=false;rib.s=seq();rib.v=0;release()},
+  ruch:{label:"Unieś i opuść nakrętkę",start(){rib.s=seq();rib.v=0;release()},tick:()=>true},
+  reka:"Kliknij „Unieś i opuść nakrętkę” (miarka z powrotem na stole) i odczytaj, nad którą kreską miarki wisi nakrętka.",
+  text:()=>`<p>Miarka leży na stole wzdłuż rurki. Unosimy nakrętkę i ostrożnie opuszczamy — staje w najniższym położeniu. Odczytujemy, nad którą kreską wisi:</p><span class="tres">$x_0 = ${FM(tabRead(),1)}\\ \\mathrm{cm}$</span><p>Wychylenie $x$ to różnica odczytu i $x_0$.</p>`},
+ {title:"Tarcie statyczne",cam:camFront,pokaz:showX,enter(){TR.ph="stat";TR.cur=null},
+  ruch:{label:"Szukaj największego x",speed:1,start(){TR.cur=pomiarS(r1(k0Read()-barRead()))},tick:()=>true},
+  reka:"Suwakiem „Nakrętka” odchyl nakrętkę o kilka milimetrów i puść. Jeśli stoi — odchyl dalej. Zanotuj ostatnie x, przy którym stoi, w prawo i w lewo.",
+  text:()=>{const q=TR.cur;return`<p>Odchylamy nakrętkę o kolejne milimetry i puszczamy bez popychania. Dopóki tarcie statyczne utrzymuje wstążkę, nakrętka stoi. Szukamy największego $x$ w prawo i w lewo i bierzemy średnią.</p>${q?`<span class="tres">$x_{\\to} = ${FM(q.xp,1)}\\ \\mathrm{cm}\\quad x_{\\leftarrow} = ${FM(q.xm,1)}\\ \\mathrm{cm}\\quad x_{gr} = ${FM(q.x,2)}\\ \\mathrm{cm}$</span>`:""}<p class="twhy"><b>Dlaczego $x_{gr} = f_s\\,y$?</b> Wzdłuż rurki ciągnie wstążkę składowa naciągu $N\\,x/L$. Nacisk na rurkę to suma wektorowa naciągów po obu stronach, w przybliżeniu $N\\,y/L$. Nakrętka stoi, póki $N\\,x/L \\le f_s\\,N\\,y/L$, czyli $x \\le f_s\\,y$ — ani masa, ani długość wahadła nie są potrzebne.</p>`}},
+ {title:"Seria: $x_{gr}$ od $y$",cam:camAll,enter(){TR.ph="stat"},
+  ruch:{label:"Zmierz 6 wartości y",speed:1,start(){TR.rs=[];TR.seq={i:0,t:simT}},tick(){const S=TR.seq;if(!S)return true;if(simT-S.t<0.5)return false;if(S.i>=YS.length){TR.seq=null;return true}TR.rs.push(pomiarS(YS[S.i]));S.i++;S.t=simT;return false}},
+  reka:"Dla kilku położeń węzła zmierz y i największe x w obie strony. Zapisz każdy pomiar.",
+  zapis:[{label:"Zapisz pomiar",run(){TR.rs.push(pomiarS(r1(k0Read()-barRead())))}}],
+  text:()=>{const f=fitL(TR.rs.map(q=>[q.y,q.x]));return`<p>Powtarzamy dla kilku $y$, przesuwając węzeł wzdłuż poprzeczki. Punkty $(y,\\ x_{gr})$ leżą na prostej, której nachylenie to $f_s$.</p>${f?`<span class="tres">$f_s = ${FM(f.a,3)}$</span>`:""}`}},
+ {title:"Tarcie kinetyczne",cam:camFront,pokaz:showX,enter(){TR.ph="kin";TR.curk=null;setY(4)},
+  ruch:{label:"Puść z A₁ = 5 cm",start(){TR.curk={y:r1(k0Read()-barRead()),n:0};rib.s=seq()+TR.A1/100;rib.v=0;rib.held=false;release();turns=0;TR.t0=simT;TR.still=0},
+   tick(){TR.still=rib.stuck?TR.still+1:0;TR.curk.n=turns;if(TR.still>40){TR.curk.dA=TR.A1/Math.max(1,turns);return true}return false}},
+  reka:"Odchyl nakrętkę suwakiem o A₁ = 5 cm i puść. Licz, ile razy zawróci, zanim stanie — to liczba półokresów n.",
+  text:()=>{const q=TR.curk;return`<p>Odchylamy nakrętkę o $A_1 = ${TR.A1}\\ \\mathrm{cm}$ i puszczamy. Tarcie kinetyczne zabiera przy każdym wahnięciu tyle samo amplitudy, więc wahadło staje po kilku półokresach. Liczymy je:</p>${q?`<span class="tres">$n = ${q.n}$${q.dA?`$\\qquad \\Delta A = \\dfrac{A_1}{n} = ${FM(q.dA,2)}\\ \\mathrm{cm}$`:""}</span>`:""}<p class="twhy"><b>Skąd $\\Delta A = 2f_k\\,y$?</b> Energia wahadła przy wychyleniu $A$ to $mgA^2/2L$, a siła tarcia $f_k\\,mg\\,y/L$ działa na drodze $A_1+A_2$. Bilans: $\\tfrac{mg}{2L}(A_1^2-A_2^2) = f_k\\,\\tfrac{mg\\,y}{L}(A_1+A_2)$, stąd $A_1-A_2 = 2f_k\\,y$.</p>`}},
+ {title:"Seria: $\\Delta A$ od $y$",cam:camAll,enter(){TR.ph="kin"},
+  ruch:{label:"Zmierz 6 wartości y",speed:1,start(){TR.rk=[];TR.seq={i:0,t:simT}},tick(){const S=TR.seq;if(!S)return true;if(simT-S.t<0.5)return false;if(S.i>=YK.length){TR.seq=null;return true}TR.rk.push(pomiarK(YK[S.i]));S.i++;S.t=simT;return false}},
+  reka:"Dla kilku y puszczaj nakrętkę zawsze z tego samego A₁ i licz półokresy. Zapisz każdy pomiar.",
+  zapis:[{label:"Zapisz pomiar",run(){TR.rk.push(pomiarK(r1(k0Read()-barRead())))}}],
+  text:()=>{const f=fitL(TR.rk.map(q=>[q.y,q.dA]));return`<p>Zawsze z tego samego $A_1$, dla kilku $y$. Punkty $(y,\\ \\Delta A)$ leżą na prostej o nachyleniu $2f_k$.</p>${f?`<span class="tres">$2f_k = ${FM(f.a,3)}\\quad\\Rightarrow\\quad f_k = ${FM(f.a/2,3)}$</span>`:""}<p class="twhy"><b>Dlaczego małe $y$ daje dużo wahnięć?</b> Przy małym $y$ wstążka słabo naciska na rurkę, więc tarcie zabiera mało amplitudy na półokres.</p>`}},
+ {title:"Wyniki",cam:camAll,enter(){TR.ph="wyn";if(TR.rs.length<2)TR.rs=YS.map(pomiarS);if(TR.rk.length<2)TR.rk=YK.map(pomiarK)},
+  text:()=>{const a=fitL(TR.rs.map(q=>[q.y,q.x])),b=fitL(TR.rk.map(q=>[q.y,q.dA]));if(!a||!b)return"<p>Potrzebne są obie serie.</p>";return`<p>Z nachyleń obu prostych:</p><span class="tres">$f_s = ${FM(a.a,3)}\\qquad f_k = ${FM(b.a/2,3)}$</span><p>Tarcie kinetyczne wychodzi mniejsze od statycznego, jak być powinno. Największą niepewność ma $x_{gr}$: najmniejsze drgnięcie stołu zamienia spoczynek w ruch — dlatego mierzymy w obie strony i uśredniamy.</p>`}}]};
+LAB.defineTask({id:"of75-2-tarcie",hasTimeScale:true,tour:TOURDEF,
  meta:{kicker:"LXXV Olimpiada Fizyczna · zawody II stopnia · część doświadczalna · 15.02.2026",title:"Tarcie wstążki o rurkę",
   desc:"Wyznacz współczynniki tarcia statycznego i kinetycznego między aluminiową rurką a wstążką, mając statyw, ściski, rurkę, wstążkę, nakrętkę i miarkę krawiecką.",start:"Wejdź do laboratorium"},
  task:{"sprzet": ["statyw z poprzeczką", "dwa ściski stolarskie", "rurka aluminiowa: $50\\ \\mathrm{cm}$, średnica $2\\ \\mathrm{cm}$", "wstążka: ok. $1\\ \\mathrm{m}$, szerokość $6\\ \\mathrm{mm}$", "stalowa nakrętka M24 ($90\\ \\mathrm{g}$)", "miarka krawiecka ($150\\ \\mathrm{cm}$)", "chusteczki"], "zadania": [["", "Zmierz oba współczynniki tarcia wstążki o aluminiową rurkę: statyczny i kinetyczny."]], "dane": ["Gdy wstążka obejmuje walec pod małym kątem $\\alpha$, siłę nacisku na walec możesz przybliżyć sumą wektorową obu sił naciągu.", "Dla $|x| \\ll 1$: $\\ (1+x)^a \\approx 1+ax$, $\\ \\sin x \\approx x$, $\\ \\cos x \\approx 1$, $\\ \\operatorname{tg} x \\approx x$."]},
- hints:[{"title": "Układ z rozwiązania", "html": "Wahadło (wstążka + nakrętka) przywiązane do poprzeczki; rurka zamocowana ściskami przy krawędzi stołu odpycha wstążkę tuż nad nakrętką o $y$. Wahadło wychyla się wzdłuż rurki o $x$. Tarcie statyczne: największe $x$, przy którym puszczone wahadło stoi. Kinetyczne: zanik amplitudy kolejnych wahnięć. $y$ zmieniasz, przesuwając miejsce przywiązania wzdłuż poprzeczki."}, {"title": "Teoria", "html": "Spoczynek: $mg\\,\\dfrac{x}{L} \\le f_s\\,mg\\,\\dfrac{y}{L}\\ \\Rightarrow\\ x_{gr} = f_s\\,y$, więc $f_s$ to nachylenie prostej $x_{gr}(y)$. Ruch: $\\dfrac{mg\\,(A_1^2 - A_2^2)}{2L} = f_k\\,\\dfrac{mg\\,y}{L}\\,(A_1 + A_2)\\ \\Rightarrow\\ \\Delta A = A_1 - A_2 = 2f_k\\,y$ — stały spadek na półokres. Licząc $n$ półokresów do zatrzymania z $A_1$: $\\Delta A \\approx A_1/n$, a $f_k$ to połowa nachylenia $\\Delta A(y)$. Ani $m$, ani $L$ nie są potrzebne."}],
+ hints:["Zrób wahadło ze wstążki i nakrętki, a rurkę ustaw tak, żeby wstążka się o nią opierała. Przy wychyleniu wzdłuż rurki wstążka trze wtedy o rurkę.", "Przy małym kącie owinięcia nacisk wstążki na rurkę to w przybliżeniu $N\\,y/L$: $y$ — o ile rurka odchyla wahadło, $L$ — odległość od zaczepu do rurki.", "Statyczne: szukaj największego wychylenia, przy którym puszczona nakrętka jeszcze stoi. Kinetyczne: z bilansu energii policz, o ile maleje amplituda w każdym półokresie."],
  // ukryte parametry — losowane z numeru zestawu
  params:{fs:{min:0.16,max:0.32},kRatio:{min:0.72,max:0.90}},
  scene:{table:{x0:TX0,x1:TX1,y0:TY0,y1:0,th:TTH,floor:FLOOR},draw},
- views:[{label:"3D",cam:()=>({t:V(0.03,-0.05,0.2),yaw:Math.PI-0.6,pitch:0.22,dist:1.45})},{label:"Przód",cam:()=>({t:V(0.02,0,0.2),yaw:Math.PI,pitch:0.04,dist:1.35})},{label:"Bok",cam:()=>({t:V(0,-0.12,0.28),yaw:-Math.PI/2,pitch:0.08,dist:1.35})},{label:"Góra",cam:()=>({t:V(0,-0.15,0),yaw:Math.PI,pitch:1.56,dist:1.5})}],
+ views:[{label:"Cały układ",cam:camAll},{label:"Nakrętka i miarka",cam:camFront},{label:"Z boku (y)",cam:camSide},{label:"Węzeł",cam:camKnot},{label:"Rurka",cam:camTube}],
  // panel z boku: suwaki (Przemieszczanie) i przełączniki zamiast dolnego paska
  sliders:[{label:"Nakrętka (odchyl i puść)",min:-LT/2+0.02,max:LT/2-0.02,step:0.0005,get:()=>rib.s,onStart:()=>{if(rib.on){rib.held=true;rib.v=0}},set:v=>{if(rib.on){rib.held=true;rib.v=0;rib.s=v}},onEnd:release},
-  {label:"Węzeł na poprzeczce",min:-0.25,max:0.06,step:0.0005,get:()=>st.ya,onStart:()=>{knotHeld=true},set:v=>setYa(v),onEnd:()=>{knotHeld=false;release()}}],
+  {label:"Węzeł na poprzeczce",min:-0.25,max:0.035,step:0.0005,get:()=>st.ya,onStart:()=>{knotHeld=true},set:v=>setYa(v),onEnd:()=>{knotHeld=false;release()}}],
  movables:[
   {id:"nut",label:"Nakrętka",hint:"odchyl wzdłuż rurki i puść",grab:()=>rib.on?{p:nutPos(),r:0.019,axis:V(1,0,0),onStart:()=>{rib.held=true;rib.v=0;0},onMove:ds=>{rib.s=Math.max(-LT/2+0.02,Math.min(LT/2-0.02,rib.s+ds))},onEnd:release}:null},
   {id:"knot",label:"Węzeł na poprzeczce",hint:"przesuwaj wzdłuż poprzeczki",grab:()=>({p:anchor(),r:0.02,axis:V(0,1,0),onStart:()=>{knotHeld=true;0},onMove:ds=>setYa(st.ya+ds),onEnd:()=>{knotHeld=false;release()}})}],
@@ -102,9 +177,8 @@ LAB.defineTask({id:"of75-2-tarcie",hasTimeScale:true,
   scratches=[-0.2,-0.075,0.15,0.21].map(s0=>({s:s0+(R0()-0.5)*0.03,w:0.008+R0()*0.008,f:1.3+R0()*0.35}));dirtPh=[R0()*6,R0()*6];lean();autoLen()},
  getState:()=>({ya:st.ya,H:st.H,s:rib.s,dirty,tubeX,tapeOnBar}),
  setState(o){if(isFinite(o.tubeX))tubeX=o.tubeX;tapeOnBar=!!o.tapeOnBar;if(isFinite(o.ya))st.ya=o.ya;if(isFinite(o.H))st.H=o.H;dirty=!!o.dirty;lean();autoLen();if(isFinite(o.s))rib.s=o.s;release()},
- start(resumed){LAB.goCam(VIEW0(),1800);if(!resumed)setTimeout(()=>LAB.showHint("Złap nakrętkę, odchyl ją wzdłuż rurki i puść.",9000),1900)},
- update(dt){const n=Math.ceil(dt/0.0008);for(let i=0;i<n;i++)step(dt/n)},
- status(){return rib.held?"trzymasz nakrętkę":knotHeld?"przesuwasz węzeł":""},
+ update(dt){simT+=dt;const n=Math.ceil(dt/0.0008);for(let i=0;i<n;i++)step(dt/n)},
+ status(){return""},
  learn(D,c,viz){if(!rib.on)return;const g=geom(rib.s);if(!g)return;const np=nutPos(),A=anchor(),T=MNUT*G,F=g.F;
   const Rv=add(mul(g.e1,T),mul(Z,-T)),Nv=sub(Rv,mul(F.u,dot(Rv,F.u))),N=len(Nv);
   const h=1e-5,Q=-(U(rib.s+h)-U(rib.s-h))/(2*h);const fr=rib.stuck||rib.held?-Q:-Math.sign(rib.v)*MUK*muFactor(rib.s)*N;
@@ -118,5 +192,5 @@ LAB.defineTask({id:"of75-2-tarcie",hasTimeScale:true,
    ["nacisk N",fmt(N*1000,0)+" mN"],["siła zwrotna wzdłuż rurki",fmt(Math.abs(Q)*1000,1)+" mN","#dc2626"],["max tarcie statyczne f<sub>s</sub>·N",fmt(lim*1000,1)+" mN"],
    ["f<sub>s</sub>, f<sub>k</sub> (w tym miejscu)",fmt(MUS*muFactor(rib.s),3)+", "+fmt(MUK*muFactor(rib.s),3)],["stan",rib.held?"trzymasz":rib.stuck?"spoczynek":"ruch"]])},
 });
-window.OF75_TEST={st,get rib(){return rib},geom,seq,step,muFactor,autoLen,get MUS(){return MUS},get MUK(){return MUK},setDirty:v=>{dirty=v},release};
+window.OF75_TEST={pomiarS,pomiarK,TR,bestTube,k0Read,barRead,setY,get tubeX(){return tubeX},st,get rib(){return rib},geom,seq,step,muFactor,autoLen,get MUS(){return MUS},get MUK(){return MUK},setDirty:v=>{dirty=v},release};
 })();
