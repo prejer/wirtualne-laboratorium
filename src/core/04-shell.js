@@ -2,7 +2,7 @@
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.66";
+const VERSION="0.67";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -47,6 +47,7 @@ function shellDOM(){const st=$("stage");st.insertAdjacentHTML("beforeend",`
    ${T.tour?'<dt>Instruktaż krok po kroku</dt><dd><span class="hk">▶ Przewodnik 3D</span></dd>':""}</dl>
   <div class="hq"><span>Jakość 3D</span><span class="seg2" role="group" aria-label="Jakość 3D"><button data-q="full">Wysoka</button><button data-q="low">Wydajna</button></span></div></div>
  <div id="toast" role="status" aria-live="polite"></div>
+ ${T.sliders?`<div id="sliders" aria-label="Suwaki">${T.sliders.map((q,i)=>`<label><span>${q.label}</span><input type="range" data-s="${i}" min="${q.min}" max="${q.max}" step="${q.step||(q.max-q.min)/500}"></label>`).join("")}</div>`:""}
  <aside id="learn" aria-hidden="true"></aside><aside id="tour" aria-live="polite"></aside>
  <div id="dock"><div class="dsec" id="dockMove"></div><div class="dsplit"></div><div class="dsec" id="dockAct"></div></div>
  <div id="hint"></div><div id="status"></div><div id="ver" title="Dotknij: diagnostyka">v${VERSION} · Wirtualne Laboratorium</div><pre id="diag"></pre>`)}
@@ -102,11 +103,13 @@ function defineTask(cfg){
  T={...cfg,draw:cfg.scene.draw,table:tb,light:cfg.scene.light,
   shadowArea:cfg.scene.shadowArea||(tb?[V(tb.x0,tb.y0,0),V(tb.x1,tb.y0,0),V(tb.x1,tb.y1,0),V(tb.x0,tb.y1,0)]:null),
   camMinZ:cfg.scene.camMinZ??(tb?(tb.floor??-0.75)+0.03:null),
-  movables,actions:cfg.actions||[],views:cfg.views,pip:cfg.pip||null,
+  movables,actions:cfg.actions||[],views:cfg.views,pip:cfg.pip||null,sliders:cfg.sliders||null,
   grabbables:()=>movables.map(m=>{const g=m.grab();return g?{...g,id:m.id,label:m.label,hint:g.hint||m.hint}:null}).filter(Boolean)};
  run()}
 
 let NOSAVE=false;
+// suwaki zadania (T.sliders): ustawiają wielkości bez chwytania w scenie; wartości odświeżane z modelu, gdy suwak nie jest przeciągany
+function syncSliders(){if(!T.sliders)return;document.querySelectorAll("#sliders input").forEach(el=>{if(el===document.activeElement&&el.matches(":active"))return;const v=T.sliders[+el.dataset.s].get();if(Math.abs(+el.value-v)>1e-9)el.value=v})}
 function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — Wirtualne Laboratorium";
  shellDOM();hintEl=$("hint");
  const SKEY="lab-"+T.id+"-"+seed+"-state";let saved=null;try{saved=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
@@ -162,6 +165,7 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
   `GPU: ${ri?g.getParameter(ri.UNMASKED_RENDERER_WEBGL):"?"} · głębia: ${g?g.getParameter(g.DEPTH_BITS):"?"} bit · grafika: ${LQ?"lżejsza":"pełna"}\nutraty: ${GLSTAT.lost} · odtworzenia: ${GLSTAT.remade} · próby: ${GLSTAT.retry||0} · klatki: ${GLSTAT.frames}\n`+
   `płótno 3D: ${glc?glc.width+"×"+glc.height:"-"} (gdpr ${gdpr})\nkamera: t=(${[cam.t.x,cam.t.y,cam.t.z].map(v=>v.toFixed(3))}) yaw=${cam.yaw.toFixed(2)} pitch=${cam.pitch.toFixed(2)} dist=${cam.dist.toFixed(3)}\n`+
   `błąd: ${GLSTAT.err||"-"}`},500);
+ if(T.sliders){document.querySelectorAll("#sliders input").forEach(el=>{const q=T.sliders[+el.dataset.s];el.value=q.get();el.addEventListener("input",()=>{q.set(+el.value)});el.addEventListener("keydown",e=>e.stopPropagation())});setInterval(syncSliders,200)}
  const help=$("help"),helpClose=()=>{if(!help.classList.contains("on"))return;help.classList.remove("on");try{localStorage.setItem("lab-help-seen","1")}catch(e){}};
  $("bHelp").onclick=()=>help.classList.contains("on")?helpClose():help.classList.add("on");$("helpX").onclick=helpClose;
  document.addEventListener("pointerdown",e=>{if(help.classList.contains("on")&&!help.contains(e.target)&&!$("bHelp").contains(e.target))helpClose()},true);
@@ -175,7 +179,7 @@ function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — W
  buildDock();resize();Object.assign(cam,T.views[0].cam());cam.dist*=2;cam.yaw-=0.6;
  let tPrev=performance.now();function loop(now){let dt=Math.min(0.05,(now-tPrev)/1000);tPrev=now;
   flyStep(dt);T.update(dt*speed*(TOUR?TOUR.k:1));tourTick(dt);
-  if(CAMVIEW&&CAMVIEW.track&&!camAnim){const v=CAMVIEW.cam(),dt3=sub(v.t,cam.t);if(dot(dt3,dt3)>1e-12)cam.t=v.t}
+  if(CAMVIEW&&CAMVIEW.track&&!camAnim){const v=CAMVIEW.cam(),dt3=sub(v.t,cam.t);if(dot(dt3,dt3)>1e-12)cam.t=v.t;if(CAMVIEW.track==="full"){cam.yaw=v.yaw;cam.pitch=v.pitch;cam.dist=v.dist}}   // track:"full" — kamera podąża też kierunkiem (np. oko na linii odbicia)
   // rysujemy tylko, gdy coś się zmieniło (kamera, stan układu, uchwyty, tryb) — mniej pracy GPU, mniej utrat grafiki na tabletach
   const key=frameKey();if(key!==lastKey||camAnim||grab||glLost){lastKey=key;learnRows=null;draw();renderLearn(mode==="nauka"?learnRows:null)}
   status();syncUI();requestAnimationFrame(loop)}
