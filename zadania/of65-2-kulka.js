@@ -23,7 +23,7 @@ function step(dt){if(!B)return;const G=geo();
    if(st.kalka&&hit.x>st.papX&&hit.x<st.papX+0.21)st.marks.push({x:hit.x,y:hit.y});B.v=V(B.v.x*0.75,0,-B.v.z*0.3);B.ph="bounce";B.n=0}st.ball=B.ph;return}
  if(B.ph==="bounce"){B.v=add(B.v,V(0,0,-g*dt));B.p=add(B.p,mul(B.v,dt));if(B.p.z<=r()){B.p=V(B.p.x,B.p.y,r());B.v=V(B.v.x,0,-B.v.z*0.3);if(++B.n>3||Math.abs(B.v.z)<0.05)B.ph="roll"}}
  else if(B.ph==="roll"){const vx=Math.max(0,B.v.x-0.25*dt);B.v=V(vx,0,0);B.p=add(B.p,mul(B.v,dt));if(vx<=0)B.ph="stop"}
- if(B.p.x>TB.x1-0.04){B.p=V(TB.x1-0.04,B.p.y,r());B.v=V(0,0,0);B.ph="stop";LAB.flash&&LAB.flash("Kulka zatrzymała się na książce przy krawędzi stołu")}
+ if(B.p.x>TB.x1-0.04){B.p=V(TB.x1-0.04,B.p.y,r());B.v=V(0,0,0);B.ph="stop"}
  st.ball=B.ph}
 function ballPos(){return B?(B.ph==="ramp"?ballOnBoard(B.s):B.p):ballOnBoard(st.s)}
 function draw(D){const G=geo();
@@ -43,7 +43,7 @@ function draw(D){const G=geo();
  S.linijka({o:V(0.0,-0.09,0),L:0.30});
  // kulka stalowa
  D.sphere(ballPos(),r(),"#c7ccd2",{metal:70,spec:0.9,amb:0.35});
- S.chusteczki({c:V(0.55,0.25,0)})}
+}
 // ---------- przewodnik 3D ----------
 const F=(v,d)=>LAB.fmt(v,d),FM=(v,d)=>F(v,d).replace(",","{,}");let simT=0;
 const r05=v=>Math.round(v*2)/2;   // odczyt z papieru milimetrowego co 0,5 mm
