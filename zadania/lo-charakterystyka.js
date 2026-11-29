@@ -35,12 +35,13 @@ function draw(D){solve();const zc=V(-0.32,0.12,0),ac=V(-0.16,-0.16,0),vc=V(0.2,-
  const nz=(x,d)=>x.toFixed(d).replace(/^-(0\.0*)$/,"$1");S.zasilacz({c:zc,U:nz(circ.Us,2),I:nz(circ.Isup,3),kU:st.U/12*5-2.5,kI:st.Ilim/0.5*5-2.5,cc:circ.cc});
  const e=st.el;let cA,cB,vA,vB;
  if(e===1){const lit=Math.max(0,Math.min(1,(st.T-850)/1700));S.zarowka({c:E,swieci:lit,kolor:bbColor(st.T)});
-  cA=V(E.x-0.019,E.y,0.0035);cB=V(E.x+0.019,E.y,0.0035);vA=V(E.x-0.015,E.y,0.0035);vB=V(E.x+0.015,E.y,0.0035)}   // krokodylki na blaszkach oprawki
+  const zr=S.zaciskiZarowki(E);cA=zr.a;cB=zr.b;vA=add(zr.a,V(0,0.0015,0));vB=add(zr.b,V(0,0.0015,0))}   // krokodylki na zaciskach śrubowych podstawki
  else{const a=V(E.x-0.03,E.y,0.0015),b=V(E.x+0.03,E.y,0.0015);
   if(e===0)S.opornik({a,b,paski:["#f2d21b","#8e44ad","#1b1b1b","#c9a64a"]});else S.opornik({a:st.odw?b:a,b:st.odw?a:b,paski:[null,null,null,"#d0d4d9"],korpus:"#1c1c1e"});
   cA=V(E.x-0.026,E.y,0.003);cB=V(E.x+0.026,E.y,0.003);vA=V(E.x-0.018,E.y,0.003);vB=V(E.x+0.018,E.y,0.003)}
  const zz=S.zaciskiZasilacza(zc),ga=S.gniazdaMultimetru(ac),gv=S.gniazdaMultimetru(vc);
- S.multimetr({c:ac,odczyt:st.dA,pokretlo:-1.2+st.zA*0.5});S.multimetr({c:vc,odczyt:st.dV,pokretlo:0.3+st.zV*0.5});
+ const D30=Math.PI/6,OP=[[-2*D30,"20"],[-D30,"200"],[-3*D30,"mA"],[D30,"2"],[2*D30,"20"],[3*D30,"V"]];   // położenia pokrętła na kreskach tarczy   // zakresy prądu (mA) i napięcia (V) na tarczy
+ S.multimetr({c:ac,odczyt:st.dA,pokretlo:(-2+st.zA)*D30,opisy:OP});S.multimetr({c:vc,odczyt:st.dV,pokretlo:(1+st.zV)*D30,opisy:OP});
  const up=(g,y)=>[V(g.x,y,T),V(g.x,y+0.02,0.05)];   // podejście do gniazda miernika od przodu, z góry
  // + zasilacza → element (lewy koniec)
  S.przewod({a:zz.plus,kA:V(0,-1,0),b:cA,kB:mul(X,-1),wtykB:"krokodyl",kolor:"#c0271d",przez:[V(zz.plus.x,-0.07,T),V(cA.x-0.06,-0.07,T),V(cA.x-0.06,cA.y,T)]});

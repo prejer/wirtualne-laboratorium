@@ -283,7 +283,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.28";
+const VERSION="0.99.29";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -767,7 +767,7 @@ Object.assign(sprzet,{
  RASTER,
  // Multimetr cyfrowy (typu 830): c środek podstawy. odczyt: tekst na LCD ("" = wyłączony), pokretlo: kąt pokrętła [rad].
  // Gniazda (do przewodów): multimetr.gniazda(c) → {com, v, a10}, wtyki wchodzą pionowo.
- multimetr({c,odczyt="",pokretlo=0}={}){const H=0.032,top=c.z+H;
+ multimetr({c,odczyt="",pokretlo=0,opisy=null}={}){const H=0.032,top=c.z+H;
   box(add(c,V(0,0,H/2)),mul(SX,0.039),mul(SY,0.072),mul(Z,H/2),"#e6b422",{amb:0.5,spec:0.2});
   box(add(c,V(0,0,H+0.0008)),mul(SX,0.033),mul(SY,0.066),mul(Z,0.0008),"#2a2e34",{amb:0.5,shadow:false});
   const z=top+0.0017;wyswietlacz([V(c.x-0.026,c.y+0.062,z),V(c.x+0.026,c.y+0.062,z),V(c.x+0.026,c.y+0.032,z),V(c.x-0.026,c.y+0.032,z)],odczyt);
@@ -775,6 +775,8 @@ Object.assign(sprzet,{
   cyl(add(kt,V(0.0075*Math.sin(pokretlo),-0.0075*Math.cos(pokretlo),0)),add(kt,V(-0.0075*Math.sin(pokretlo),0.0075*Math.cos(pokretlo),0)),0.0028,"#33373d",{n:6,amb:0.5});
   cyl(add(kt,V(0.012*Math.sin(pokretlo),-0.012*Math.cos(pokretlo),0.0001)),add(kt,V(0.016*Math.sin(pokretlo),-0.016*Math.cos(pokretlo),0.0001)),0.0009,"#f2f2f2",{n:5,amb:0.9,caps:false,shadow:false});
   for(let i=0;i<12;i++){const t=i/12*2*Math.PI;stripNow(add(k,V(0.021*Math.sin(t),-0.021*Math.cos(t),0)),add(k,V(0.024*Math.sin(t),-0.024*Math.cos(t),0)),0.0006,"#d9dde2",3)}
+  // opisy pokrętła: [kąt, tekst] — położenia wskazówki (kąt jak „pokretlo”), napis na zewnątrz kreski
+  if(opisy)for(const[t,tx]of opisy){const p=add(k,V(0.0285*Math.sin(t),-0.0285*Math.cos(t),0.0001)),w=0.0036,h=0.0036;sprzet.napis([V(p.x-w,p.y+h,p.z),V(p.x+w,p.y+h,p.z),V(p.x+w,p.y-h,p.z),V(p.x-w,p.y-h,p.z)],tx,"#e8ebee")}
   const g=sprzet.gniazdaMultimetru(c);for(const[n,p]of Object.entries(g)){cyl(p,add(p,V(0,0,-0.0001)),0.0042,n==="v"?"#b8231b":"#15171a",{n:14,amb:0.6,shadow:false});cyl(add(p,V(0,0,-0.0002)),add(p,V(0,0,-0.0003)),0.0022,"#060708",{n:10,shadow:false})}},
  gniazdaMultimetru(c){const z=c.z+0.0348;return{a10:V(c.x-0.022,c.y-0.052,z),com:V(c.x,c.y-0.052,z),v:V(c.x+0.022,c.y-0.052,z)}},
  // Zasilacz laboratoryjny: c środek podstawy, U i I — teksty na wyświetlaczach. Zaciski: zasilacz.zaciski(c) → {plus, minus} (wtyk wchodzi w −y).
@@ -853,12 +855,22 @@ Object.assign(sprzet,{
  // Magnes neodymowy (walec): c środek podstawy.
  magnes({c,r=0.006,h=0.003}={}){cyl(c,add(c,V(0,0,h)),r,"#c3c8ce",{n:24,metal:60,spec:0.8,amb:0.35})},
  // Żarówka 3,5 V w oprawce: c środek podstawy. swieci 0–1.
- zarowka({c,swieci=0,kolor="#ffe680"}={}){const lit=Math.max(0,Math.min(1,swieci));cyl(c,add(c,V(0,0,0.008)),0.012,"#2b2e33",{n:18,amb:0.45});
-  cyl(add(c,V(0,0,0.008)),add(c,V(0,0,0.016)),0.005,"#c9ced4",{n:14,metal:45,spec:0.6});
-  cyl(add(c,V(0,0,0.016)),add(c,V(0,0,0.019)),0.0042,"#f2f2ea",{n:16,r1:0.005,alpha:0.35,amb:0.6+0.4*lit,caps:false});sphere(add(c,V(0,0,0.0245)),0.0068,"#f2f2ea",{alpha:0.3,amb:0.6+0.4*lit,shadow:false,nl:10,n:18});
-  cyl(add(c,V(0,0,0.0215)),add(c,V(0,0,0.0225)),0.0016,lit>0.05?kolor:"#666",{n:6,amb:0.3+0.7*lit,shadow:false});
-  if(lit>0.05){sphere(add(c,V(0,0,0.0235)),0.009+0.008*lit,kolor,{alpha:0.10+0.12*lit,amb:1,shadow:false,nl:10,n:18});sphere(add(c,V(0,0,0.0225)),0.004,kolor,{alpha:0.35*lit,amb:1,shadow:false,nl:8,n:12})}
-  for(const s of[-1,1])box(add(c,V(s*0.0165,0,0.003)),mul(SX,0.0055),mul(SY,0.0035),mul(Z,0.0006),"#c9a64a",{metal:40,spec:0.6})}   /* dwie blaszki-zaciski oprawki, w bok (±x) — na nie zakłada się krokodylki */
+ // Żarówka w oprawce na podstawce (jak w szkolnym zestawie): podstawka, gwint oprawki, bańka z widocznym żarnikiem,
+ // dwa zaciski śrubowe po bokach podstawki (±x) — punkty styku: sprzet.zaciskiZarowki(c)
+ zarowka({c,swieci=0,kolor="#ffe680"}={}){const lit=Math.max(0,Math.min(1,swieci)),z0=c.z;
+  box(add(c,V(0,0,0.004)),mul(SX,0.028),mul(SY,0.016),mul(Z,0.004),"#3b4048",{amb:0.5,spec:0.25});
+  cyl(add(c,V(0,0,0.008)),add(c,V(0,0,0.017)),0.0075,"#2b2e33",{n:18,amb:0.45});
+  cyl(add(c,V(0,0,0.017)),add(c,V(0,0,0.022)),0.0052,"#c9ced4",{n:14,metal:45,spec:0.6});
+  // bańka: szyjka i kula, przezroczyste
+  cyl(add(c,V(0,0,0.022)),add(c,V(0,0,0.026)),0.0052,"#eef2f5",{n:16,r1:0.0075,alpha:0.3,amb:0.7+0.3*lit,caps:false,shadow:false});
+  sphere(add(c,V(0,0,0.033)),0.0095,"#eef2f5",{alpha:0.22,amb:0.7+0.3*lit,shadow:false,nl:12,n:20});
+  // druciki podtrzymujące i żarnik (poziomy)
+  const fc=lit>0.05?kolor:"#5a5a5a";for(const s of[-1,1])cyl(add(c,V(s*0.0022,0,0.022)),add(c,V(s*0.0022,0,0.033)),0.00025,"#9aa1a9",{n:4,caps:false,shadow:false});
+  cyl(add(c,V(-0.0024,0,0.033)),add(c,V(0.0024,0,0.033)),0.0006,fc,{n:6,amb:0.35+0.65*lit,shadow:false});
+  if(lit>0.05){sphere(add(c,V(0,0,0.033)),0.006+0.007*lit,kolor,{alpha:0.12+0.14*lit,amb:1,shadow:false,nl:10,n:18});sphere(add(c,V(0,0,0.033)),0.0025,kolor,{alpha:0.5*lit,amb:1,shadow:false,nl:8,n:12})}
+  // zaciski śrubowe (mosiężna śruba z radełkowaną nakrętką) — po bokach podstawki
+  for(const s of[-1,1]){const p=add(c,V(s*0.019,0,0.008));cyl(p,add(p,V(0,0,0.003)),0.0038,"#c9a64a",{n:12,metal:40,spec:0.6});cyl(add(p,V(0,0,0.003)),add(p,V(0,0,0.0065)),0.0016,"#c9a64a",{n:8,metal:40})}},
+ zaciskiZarowki(c){return{a:add(c,V(-0.019,0,0.0095)),b:add(c,V(0.019,0,0.0095))}}
 ,
  // Stoper elektroniczny leżący na stole: c środek podstawy, czas [s] — wyświetlany jak na prawdziwym stoperze (mm:ss.ss).
  // obrot: stoper obrócony o 180° (wyświetlacz czytelny od strony +y)
