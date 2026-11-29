@@ -124,8 +124,11 @@ const TR={ph:"wstep",rs:[],rk:[],A1:5};
 const YS=[3,6,9,12,15,18],YK=[1,1.5,2,2.5,3,4];                      // y [cm] w seriach
 function setY(ycm){setYa(YT-ycm/100);lean();rib.held=false;release()}
 // rurka ustawiona tak, by pod wstążką nie było rys (najmniejsze odchyłki tarcia na odcinku ±6 cm)
-function bestTube(){let best=tubeX,bv=1e9;for(const nx of[0.04,0.085,-0.005]){let v=0;for(let x=-0.06;x<=0.06;x+=0.004){const f=1;let m=1;for(const c of scratches){const d=(-nx+x-c.s)/c.w;m*=1+(c.f-1)*Math.exp(-d*d)}v+=Math.abs(m-f)}if(v<bv){bv=v;best=nx}}
- if(rib.on)rib.s+=tubeX-best;tubeX=best;release()}
+// rurka przesuwana w ściskach: oba końce muszą zostać w szczękach (ściski w x = −0,15 i 0,23 m)
+const TUBE0=-0.01,TUBE1=0.09;
+function setTube(nx){nx=Math.max(TUBE0,Math.min(TUBE1,nx));if(rib.on)rib.s+=tubeX-nx;tubeX=nx}
+function bestTube(){let best=tubeX,bv=1e9;for(let nx=TUBE0;nx<=TUBE1+1e-9;nx+=0.005){let v=0;for(let x=-0.06;x<=0.06;x+=0.004){const f=1;let m=1;for(const c of scratches){const d=(-nx+x-c.s)/c.w;m*=1+(c.f-1)*Math.exp(-d*d)}v+=Math.abs(m-f)}if(v<bv){bv=v;best=nx}}
+ setTube(best);release()}
 function pomiarS(ycm){setY(ycm);const kz=barRead(),k0=k0Read(),y=r1(kz-k0);const x0=r1(tabRead());const xp=xMax(1),xm=xMax(-1);rib.s=seq()+xp/100;release();return{y,kz,xp,xm,x:(xp+xm)/2,x0}}
 function pomiarK(ycm){setY(ycm);const kz=barRead(),y=r1(kz-k0Read());const n=swings(TR.A1/100);return{y,kz,n,dA:TR.A1/Math.max(1,n)}}
 const camAll=VIEW0;
@@ -148,7 +151,7 @@ const TOURDEF={exit(){},
   text:`<p>Wstążka z nakrętką na końcu to wahadło przywiązane do poprzeczki statywu. Rurkę mocujemy ściskami przy krawędzi stołu tak, żeby wstążka opierała się o nią tuż nad nakrętką — rurka odchyla wahadło w bok o $y$.</p><p>Wychylamy nakrętkę wzdłuż rurki o $x$: wstążka trze wtedy o rurkę. Z tego, przy jakim $x$ nakrętka jeszcze stoi i jak szybko gasną wahnięcia, wyznaczymy oba współczynniki tarcia.</p>`},
  {title:"Czysta rurka bez rys",cam:camTube,enter(){dirty=true},
   ruch:{label:"Przetrzyj i przesuń rurkę",start(){dirty=false;bestTube()},tick:()=>true},
-  reka:"Kliknij „Przetrzyj rurkę”. Jeśli wstążka trafia na rysy, użyj „Przesuń rurkę w ściskach”.",
+  reka:"Kliknij „Przetrzyj rurkę”. Jeśli wstążka trafia na rysy, przesuń rurkę suwakiem „Rurka w ściskach”.",
   text:()=>`<p>Przecieramy rurkę chusteczką i ustawiamy ją w ściskach tak, żeby wstążka ocierała się o fragment bez rys.</p><p class="twhy"><b>Dlaczego?</b> Brud i rysy zmieniają tarcie z miejsca na miejsce — wynik zależałby od tego, gdzie akurat trze wstążka, a nie od samej pary materiałów.</p>`},
  {title:"Odchylenie $y$",cam:camKnot,pokaz:showY,enter(){tapeOnBar=true;dirty=false},
   reka:"Przełącznikiem „Miarka na poprzeczkę” przyklej miarkę do poprzeczki. Przesuń węzeł tak, żeby wstążka ledwo dotykała rurki — to zero. Potem odsuń węzeł i odczytaj różnicę.",
@@ -180,7 +183,8 @@ LAB.defineTask({id:"of75-2-tarcie",hasTimeScale:true,tour:TOURDEF,
  views:[{label:"Cały układ",cam:camAll},{label:"Nakrętka i miarka",cam:camFront},{label:"Z boku (y)",cam:camSide},{label:"Węzeł",cam:camKnot},{label:"Rurka",cam:camTube}],
  // panel z boku: suwaki (Przemieszczanie) i przełączniki zamiast dolnego paska
  sliders:[{label:"Nakrętka (odchyl i puść)",min:-LT/2+0.02,max:LT/2-0.02,step:0.0005,get:()=>rib.s,onStart:()=>{if(rib.on){rib.held=true;rib.v=0}},set:v=>{if(rib.on){rib.held=true;rib.v=0;rib.s=v}},onEnd:release},
-  {label:"Węzeł na poprzeczce",min:-0.25,max:0.035,step:0.0005,get:()=>st.ya,onStart:()=>{knotHeld=true},set:v=>setYa(v),onEnd:()=>{knotHeld=false;release()}}],
+  {label:"Węzeł na poprzeczce",min:-0.25,max:0.035,step:0.0005,get:()=>st.ya,onStart:()=>{knotHeld=true},set:v=>setYa(v),onEnd:()=>{knotHeld=false;release()}},
+  {label:"Rurka w ściskach (omiń rysy)",min:TUBE0,max:TUBE1,step:0.0005,get:()=>tubeX,onStart:()=>{rib.held=true;rib.v=0},set:v=>{rib.held=true;setTube(v)},onEnd:()=>{rib.held=false;release()}}],
  movables:[
   {id:"nut",label:"Nakrętka",hint:"odchyl wzdłuż rurki i puść",grab:()=>rib.on?{p:nutPos(),r:0.019,axis:V(1,0,0),onStart:()=>{rib.held=true;rib.v=0;0},onMove:ds=>{rib.s=Math.max(-LT/2+0.02,Math.min(LT/2-0.02,rib.s+ds))},onEnd:release}:null},
   {id:"knot",label:"Węzeł na poprzeczce",hint:"przesuwaj wzdłuż poprzeczki",grab:()=>({p:anchor(),r:0.02,axis:V(0,1,0),onStart:()=>{knotHeld=true;0},onMove:ds=>setYa(st.ya+ds),onEnd:()=>{knotHeld=false;release()}})}],
@@ -188,8 +192,7 @@ LAB.defineTask({id:"of75-2-tarcie",hasTimeScale:true,tour:TOURDEF,
   {icon:"tape",label:()=>tapeOnBar?"Miarka na stół":"Miarka na poprzeczkę",tip:"Jedna miarka krawiecka: na stole (odczyt x pod nakrętką) albo przyklejona do poprzeczki (odczyt położenia węzła)",run:()=>{tapeOnBar=!tapeOnBar}},
   {icon:"hand",label:"Wycentruj nakrętkę",tip:"Przenosi nakrętkę w najniższe położenie (x = 0) i puszcza",run:()=>{job=center()}},
   {icon:"stop",label:"Zatrzymaj ręką",tip:"Łapiesz nakrętkę w miejscu i puszczasz",run:()=>{if(!rib.on)return;rib.v=0;release()}},
-  {icon:"wipe",label:"Przetrzyj rurkę",tip:"Chusteczką",run:()=>{dirty=false;LAB.flash("Przetarte.")}},
-  {icon:"slide",label:"Przesuń rurkę w ściskach",tip:"Luzujesz ściski i przesuwasz rurkę — wstążka trafia na inny fragment",run:()=>{const opts=[0.04,0.085,-0.005];const i=(opts.indexOf(tubeX)+1)%opts.length,nx=opts[i];if(rib.on)rib.s+=tubeX-nx;tubeX=nx;release()}}],
+  {icon:"wipe",label:"Przetrzyj rurkę",tip:"Chusteczką",run:()=>{dirty=false;LAB.flash("Przetarte.")}}],
  init(env){gauss=env.gauss;MUS=env.P.fs;MUK=MUS*env.P.kRatio;const R0=env.rng(env.seed);
   // rysy: większość z dala od środka; jedna blisko miejsca kołysania (trzeba ją ominąć)
   scratches=[-0.2,-0.075,0.15,0.21].map(s0=>({s:s0+(R0()-0.5)*0.03,w:0.008+R0()*0.008,f:1.3+R0()*0.35}));dirtPh=[R0()*6,R0()*6];autoLen();lean()},
