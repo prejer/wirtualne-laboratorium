@@ -65,7 +65,7 @@ function draw(D){const e=diode(),d=DIODY[st.dioda],L=LED(),c=cdC();
  const T=0.002,H=st.H,X1=V(1,0,0),Y1=V(0,1,0);
  S.przewod({a:zz.plus,kA:V(0,-1,0),b:CL.a1,kB:mul(X1,-1),wtykB:"krokodyl",kolor:"#c0271d",przez:[V(zz.plus.x,0.02,T),V(-0.245,0.02,T),V(-0.245,0.155,T)]});
  // od pręta do diody: przewody przylegają do tylnej ściany złącza, przechodzą po jego górze i leżą na ramieniu, przy diodzie podnoszą się do krokodylków
- const overArm=dx=>{const t=Math.sign(dx)*0.0078;return[V(dx,0.1752,H-0.012),V(t,0.1836,H-0.004),V(t,0.1836,H+0.0005),V(t,0.1836,H+0.0236),V(t,0.1826,H+0.0256),V(t,0.1595,H+0.0256),V(t,0.1564,H+0.0236),V(dx,0.1564,H+0.021),V(dx,0.1564,H+0.0185),V(dx,0.1545,H+0.0172),V(dx,0.03,H+0.0172),V(dx,0.014,H+0.03),V(dx*1.4,0.002,H+0.07)]};   // na górze złącza obok pręta (nie przez niego)   // ciasne narożniki: przewód leży na złączu
+ const overArm=dx=>{const t=Math.sign(dx)*0.0078;return[V(dx,0.1752,H-0.012),V(t,0.1836,H-0.004),V(t,0.1836,H+0.0005),V(t,0.1836,H+0.0236),V(t,0.1826,H+0.0256),V(t,0.1595,H+0.0256),V(t,0.1564,H+0.0236),V(dx,0.1564,H+0.021),V(dx,0.1564,H+0.0185),V(dx,0.1545,H+0.0172),V(dx,0.075,H+0.0172),V(dx,0.045,H+0.021),V(dx,0.026,H+0.031),V(dx*1.15,0.014,H+0.047),V(dx*1.3,0.007,H+0.065),V(dx*1.4,0.003,H+0.08)]}   // łagodny łuk w górę do krokodylków;   // na górze złącza obok pręta (nie przez niego)   // ciasne narożniki: przewód leży na złączu
  S.przewod({a:CL.b1,kA:Y1,b:V(-0.006,0.0,H+0.04),kB:Z,wtykA:"krokodyl",wtykB:"krokodyl",kolor:"#d4a017",
   przez:[V(-0.15,0.24,T),V(-0.004,0.24,T),V(-0.004,0.222,0.0115),V(-0.004,0.1752,0.0115),...overArm(-0.004)]});
  S.przewod({a:zz.minus,kA:V(0,-1,0),b:V(0.006,0.0,H+0.036),kB:Z,wtykB:"krokodyl",kolor:"#1b1d21",
