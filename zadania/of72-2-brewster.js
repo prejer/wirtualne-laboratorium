@@ -44,9 +44,10 @@ function draw(D){const d=DIODY[st.dioda],L=LEDp(),dir=nrm(sub(C0,L));
  const o={n:16,amb:1,spec:0.5,alpha:0.9};D.cyl(add(L,mul(dir,-0.009)),add(L,mul(dir,-0.0035)),0.0025,d.kol,o);D.cyl(add(L,mul(dir,-0.0035)),L,0.0025,d.kol,{...o,r1:0.0008});
  D.cyl(add(L,mul(dir,-0.006)),add(L,mul(dir,0.01)),0.007,d.kol,{n:16,r1:0.002,alpha:0.2,amb:1,shadow:false,caps:false});
  // odblask (dla bieżącego położenia oka)
- const g=glint(D.camPos);if(g){const cam=D.camPos,f=nrm(sub(cam,g.Pp)),h=nrm(cross(Z,f)),v=cross(f,h),k=[[1,0.0035],[0.45,0.009]];
-  for(const[a,r]of k){const al=Math.min(1,g.I*a*(g.through?2.4:1.6));if(al<0.003)continue;const c=add(g.Pp,mul(f,0.0004)),pts=[];for(let i=0;i<16;i++){const t=i/16*2*Math.PI;pts.push(add(c,add(mul(h,r*Math.cos(t)),mul(v,r*Math.sin(t)))))}D.quadNow(pts,
-   `rgba(${d.kol==="#e3261c"?"255,70,50":"80,140,255"},${al.toFixed(3)})`)}}
+ // odblask: dioda jest bardzo jasna, więc nawet 1% odbitego światła widać wyraźnie — jasność rysujemy w skali logarytmicznej (jak widzi oko); wygaśnięcie pod kątem Brewstera jest wtedy dobrze widoczne
+ const g=glint(D.camPos);if(g){const cam=D.camPos,f=nrm(sub(cam,g.Pp)),h=nrm(cross(Z,f)),v=cross(f,h),vis=Math.max(0,Math.min(1,(Math.log10(Math.max(g.I,1e-6))+2.9)/1.6)),k=[[1,0.0035],[0.7,0.008],[0.32,0.018]];
+  for(const[a,r]of k){const al=Math.min(1,vis*a);if(al<0.003)continue;const c=add(g.Pp,mul(f,0.0004)),pts=[];for(let i=0;i<16;i++){const t=i/16*2*Math.PI;pts.push(add(c,add(mul(h,r*Math.cos(t)),mul(v,r*Math.sin(t)))))}D.quadNow(pts,
+   `rgba(${r<0.004?(d.kol==="#e3261c"?"255,215,200":"215,230,255"):(d.kol==="#e3261c"?"255,70,50":"80,140,255")},${al.toFixed(3)})`)}}
  // polaryzator trzymany na linii odbicia
  const pc=polC(),pn=eyeDir(),h=nrm(cross(Z,pn)),c=Math.cos(st.psi),sn=Math.sin(st.psi),eu=add(mul(h,c),mul(Z,sn)),ev=add(mul(h,-sn),mul(Z,c));
  const pp=(u,v)=>add(pc,add(mul(eu,u),mul(ev,v)));D.quadNow([pp(-0.025,-0.015),pp(0.025,-0.015),pp(0.025,0.015),pp(-0.025,0.015)],"rgba(55,58,64,.5)");
@@ -62,10 +63,10 @@ function draw(D){const d=DIODY[st.dioda],L=LEDp(),dir=nrm(sub(C0,L));
 const F=(v,d)=>LAB.fmt(v,d),FM=(v,d)=>F(v,d).replace(",","{,}");let simT=0;
 const r1=v=>Math.round(v*10)/10;   // odczyt z papieru milimetrowego co 1 mm (w cm z jednym miejscem po przecinku); dalsze rachunki tylko z tych liczb
 const camAll=()=>({t:V(-0.04,-0.06,0.015),yaw:-0.3,pitch:0.6,dist:0.55});
-const EYE=0.34,eyePos=()=>add(C0,mul(eyeDir(),EYE));
+const EYE=0.24,eyePos=()=>add(C0,mul(eyeDir(),EYE));
 const camOko=()=>{const u=eyeDir();return{t:C0,yaw:Math.atan2(u.x,-u.y),pitch:0.0,dist:EYE}};
 const camTop=()=>({t:V(-st.x/2,-st.y/2-0.015,0),yaw:0,pitch:1.56,dist:Math.max(0.26,st.x*1.9+0.1)});
-const camPol=()=>{const u=eyeDir();return{t:add(polC(),mul(nrm(cross(Z,u)),0.028)),yaw:Math.atan2(u.x,-u.y),pitch:0.0,dist:0.21}};
+const camPol=()=>{const u=eyeDir(),h=nrm(cross(Z,u));return{t:add(add(polC(),mul(h,0.03)),V(0,0,-0.002)),yaw:Math.atan2(u.x,-u.y)+0.12,pitch:0.12,dist:0.13}};
 // jasność odblasku widziana przez polaryzator, w % jasności bez polaryzatora (dla oka na linii odbicia)
 function jasnosc(){const g=glint(eyePos());if(!g)return null;return 100*g.I/((g.F.Rs+g.F.Rp)/2)}
 // kąt najmniejszego odbicia fali p (dla krzemu n + ik minimum Rp leży tuż przy arctg n)
@@ -147,7 +148,7 @@ LAB.defineTask({id:"of72-2-brewster",hasTimeScale:false,tour:TOURDEF,
   {label:"Cały układ",tip:"Płytka krzemowa na rolce taśmy, dioda na baterii, polaryzator i papier milimetrowy",cam:camAll},
   {label:"Oko",tip:"Patrzysz przez polaryzator na odblask diody w płytce — tak jak w zadaniu. Widok podąża za linią odbicia.",track:true,cam:camOko},
   {label:"Papier (x, y)",tip:"Widok z góry: odczyt położenia diody x i y na papierze milimetrowym. Widok podąża za diodą.",track:true,cam:camTop},
-  {label:"Polaryzator",tip:"Polaryzator na tle papieru milimetrowego — odczyt nachylenia jego dłuższej krawędzi",track:true,cam:camPol}],
+  {label:"Polaryzator",tip:"Zbliżenie polaryzatora i kartki z kratką — do odczytu nachylenia jego dłuższej krawędzi (część A zadania)",track:true,cam:camPol}],
  movables:[
   {id:"dx",label:"Dioda wzdłuż płytki",hint:"zmienia x",grab:()=>({p:add(LEDp(),V(0,0,0.012)),r:0.012,axis:V(-1,0,0),onMove:ds=>{st.x=Math.max(0.01,Math.min(0.21,st.x+ds))}})},
   {id:"dy",label:"Dioda od płytki",hint:"zmienia y",grab:()=>({p:add(LEDp(),V(0,-0.03,0.0)),r:0.012,axis:V(0,-1,0),onMove:ds=>{st.y=Math.max(0.02,Math.min(0.2,st.y+ds))}})},
