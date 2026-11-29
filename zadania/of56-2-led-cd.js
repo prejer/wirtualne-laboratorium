@@ -62,7 +62,7 @@ function draw(D){const e=diode(),d=DIODY[st.dioda],L=LED(),c=cdC();
  S.przewod({a:zz.minus,kA:V(0,-1,0),b:V(0.006,0.0,st.H+0.022),kB:kUp,wtykB:"krokodyl",kolor:"#1b1d21",przez:[V(-0.3,-0.02,0.002),V(-0.27,0.27,0.002),V(-0.05,0.28,0.002),...arm(0.008).reverse()]});
  S.multimetr({c:mc,odczyt:st.odczyt,pokretlo:(st.zak-2)*0.6});const gn=S.gniazdaMultimetru(mc);
   // przewody woltomierza też biegną za statywem (od multimetru do opornika / zasilacza), z dala od płyty i papieru
- const tyl=(y)=>[V(0.24,y,0.002),V(0.08,y+0.06,0.002),V(-0.1,y+0.06,0.002)];
+ const tyl=(y)=>[V(mc.x-0.05,mc.y-0.09,0.022),V(mc.x-0.075,mc.y-0.05,0.002),V(mc.x-0.08,y,0.002),V(0.06,y+0.04,0.002),V(-0.1,y+0.06,0.002)];   // z gniazd w przód i w lewo, obok multimetru (nie nad nim), potem za statyw
  if(st.woltomierz===1){S.przewod({a:gn.v,b:CL.b2,kB:kT,wtykB:"krokodyl",kolor:"#c0271d",przez:[...tyl(0.27),V(-0.15,0.22,0.002)]});S.przewod({a:gn.com,b:add(zz.minus,V(0,0,0.006)),kB:Z,wtykB:"krokodyl",kolor:"#1b1d21",przez:[...tyl(0.29),V(-0.28,0.3,0.002),V(-0.31,0.02,0.004)]})}
  else if(st.woltomierz===2){S.przewod({a:gn.v,b:CL.a2,kB:kT,wtykB:"krokodyl",kolor:"#c0271d",przez:[...tyl(0.27),V(-0.18,0.22,0.002)]});S.przewod({a:gn.com,b:CL.b2,kB:kT,wtykB:"krokodyl",kolor:"#1b1d21",przez:[...tyl(0.29),V(-0.155,0.23,0.002)]})}}
 // ---------- pokaz rozwiązania ----------
