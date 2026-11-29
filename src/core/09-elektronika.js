@@ -102,11 +102,12 @@ Object.assign(sprzet,{
   for(const s of[-1,1])cyl(add(c,V(s*0.01,-0.008,0.004)),add(c,V(s*0.01,-0.014,0.004)),0.0022,"#b9bec4",{n:8,metal:40})}
 ,
  // Stoper elektroniczny leżący na stole: c środek podstawy, czas [s] — wyświetlany jak na prawdziwym stoperze (mm:ss.ss).
- stoper({c,czas=0,biegnie=false}={}){const t=Math.max(0,czas),m=Math.floor(t/60),sx=(t-60*m).toFixed(2).padStart(5,"0");
-  box(add(c,V(0,0,0.007)),mul(SX,0.03),mul(SY,0.038),mul(Z,0.007),"#2f3d52",{amb:0.5,spec:0.35});cyl(add(c,V(0,0.038,0.007)),add(c,V(0,0.046,0.007)),0.004,"#9aa2ab",{n:10,metal:40});
-  const z=c.z+0.0142;wyswietlacz([V(c.x-0.024,c.y+0.026,z),V(c.x+0.024,c.y+0.026,z),V(c.x+0.024,c.y+0.004,z),V(c.x-0.024,c.y+0.004,z)],String(m).padStart(2,"0")+":"+sx);
-  for(const[dx,col]of[[-0.014,"#c0392b"],[0.014,"#3a7d44"]])cyl(V(c.x+dx,c.y-0.018,z-0.0005),V(c.x+dx,c.y-0.018,z+0.0018),0.0055,col,{n:14,amb:0.5});
-  if(biegnie)stripNow(V(c.x+0.02,c.y+0.0015,z),V(c.x+0.023,c.y+0.0015,z),0.0016,"#e74c3c",3)},
+ // obrot: stoper obrócony o 180° (wyświetlacz czytelny od strony +y)
+ stoper({c,czas=0,biegnie=false,obrot=false}={}){const t=Math.max(0,czas),m=Math.floor(t/60),sx=(t-60*m).toFixed(2).padStart(5,"0"),k=obrot?-1:1,P=(dx,dy,z)=>V(c.x+k*dx,c.y+k*dy,z??c.z);
+  box(add(c,V(0,0,0.007)),mul(SX,0.03),mul(SY,0.038),mul(Z,0.007),"#2f3d52",{amb:0.5,spec:0.35});cyl(P(0,0.038,c.z+0.007),P(0,0.046,c.z+0.007),0.004,"#9aa2ab",{n:10,metal:40});
+  const z=c.z+0.0142;wyswietlacz([P(-0.024,0.026,z),P(0.024,0.026,z),P(0.024,0.004,z),P(-0.024,0.004,z)],String(m).padStart(2,"0")+":"+sx);
+  for(const[dx,col]of[[-0.014,"#c0392b"],[0.014,"#3a7d44"]])cyl(P(dx,-0.018,z-0.0005),P(dx,-0.018,z+0.0018),0.0055,col,{n:14,amb:0.5});
+  if(biegnie)stripNow(P(0.02,0.0015,z),P(0.023,0.0015,z),0.0016,"#e74c3c",3)},
  // Napis (cyfry, znaczki) na powierzchni: pts jak w wyświetlaczu, tekst jasny/ciemny, tło przezroczyste.
  napis(pts,tekst,kolor="#f2f2f2"){texQuadNow(pts,[0,0,1,0,1,1,0,1],"lbl:"+tekst+"|"+kolor,128,(g,S)=>{g.clearRect(0,0,S,S);g.fillStyle=kolor;g.font=`700 ${Math.round(S*0.8)}px system-ui,sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText(tekst,S/2,S*0.55)})}
 });
