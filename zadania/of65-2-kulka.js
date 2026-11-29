@@ -46,7 +46,7 @@ function draw(D){const G=geo();
  S.papierMmNa([V(xv,yv-0.01,HS),V(xv,yv+0.01,HS),V(xv,yv+0.01,0),V(xv,yv-0.01,0)],0.02,HS,2);S.tasma({c:V(xv+0.0002,yv,HB-0.016),n:X,u:Z,dl:0.022,szer:0.026});
  if(st.cm&&D.camPos.x>xv)for(let k=1;k<HS*100;k++){const z=k*0.01,w=k>9?0.0042:0.0024,y0=yv+0.0095-w;S.napis([V(xv+0.0003,y0,z+0.0045),V(xv+0.0003,y0+w,z+0.0045),V(xv+0.0003,y0+w,z+0.0005),V(xv+0.0003,y0,z+0.0005)],String(k),"#55575c")}
  // numery centymetrów wzdłuż bliższego brzegu kartki (kartka przyłożona do ściany pudła, zero przy ścianie)
- if(st.cm&&!st.kalka)for(let k=1;k<PW*100;k++){const x=X0+k*0.01,w=k>9?0.0042:0.0024,y=-PH/2+0.0015;S.napis([V(x-0.0005-w,y+0.004,0.0004),V(x-0.0005,y+0.004,0.0004),V(x-0.0005,y,0.0004),V(x-0.0005-w,y,0.0004)],String(k),"#55575c")}
+ if(st.cm)for(let k=1;k<PW*100;k++){const x=X0+k*0.01,w=k>9?0.0042:0.0024,y=-PH/2+0.0015;S.napis([V(x-0.0005-w,y+0.004,0.0004),V(x-0.0005,y+0.004,0.0004),V(x-0.0005,y,0.0004),V(x-0.0005-w,y,0.0004)],String(k),"#55575c")}
  // na pudle (przykładane przełącznikiem razem z paskiem na desce): wąski pasek wzdłuż deski zerem przy krawędzi pudła (rozstaw 400 mm)
  // i krótki pionowy pasek przy plastelinie, przyklejony u dołu taśmą (wysokość spodu deski nad pudłem)
  if(st.linD){const yb=-0.033;S.papierMm({x0:-0.41,x1:0,y0:yb-0.006,y1:yb+0.006,z:HB,warstwa:2});
