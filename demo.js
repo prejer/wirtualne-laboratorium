@@ -81,28 +81,28 @@ function catTarget(){const c=CAT(),top=c.getBoundingClientRect().top,st=c.scroll
  const pY=pan.getBoundingClientRect().top-top+st,r1=cards[0].getBoundingClientRect().top,r2c=cards.find(k=>k.getBoundingClientRect().top>r1+20),
  r2=r2c?r2c.getBoundingClientRect().top-top+st:pY+innerHeight;
  return Math.max(0,Math.min(pY-nav-14,r2+120-c.clientHeight))}
-async function catalog(){mk();CAT().scrollTop=0;await wait(250);say("LaboClass — doświadczenia z fizyki w 3D",2400);
- move(innerWidth*.5,innerHeight*.55,1400);await scrollCat(catTarget(),1500);await wait(160);say("Zadania z Olimpiady Fizycznej i matury",1800);
- const card=$('#zg .kc');say("Treść zadania jednym kliknięciem",2600);await tap(card.querySelector(".kprev"),560,1);await wait(930);
+async function catalog(){mk();CAT().scrollTop=0;await wait(250);
+ move(innerWidth*.5,innerHeight*.55,1400);await scrollCat(catTarget(),1500);await wait(160);say("Zadania doświadczalne z Olimpiady Fizycznej i matury",3400);
+ const card=$('#zg .kc');await tap(card.querySelector(".kprev"),560);await wait(930);
  setPh(1);clean();await tap(await el("#prevGo"),480)}
-async function cd(){mk();await wait(430);say("Przewodnik 3D prowadzi krok po kroku",2200);
- await tap(await el("#goTour",12000),520,1);await wait(810);
- for(let i=0;i<4;i++){const a=await el("#tAct",500);if(a&&!a.disabled){if(!cd.s){cd.s=1;say("Pokazuje, co masz zrobić w układzie",2200);await tap(a,400,1)}else await tap(a,400);await wait(1180)}else await wait(500);
+async function cd(){mk();await wait(430);say("Uczeń nie czyta o doświadczeniu. Wykonuje je sam.",3600);
+ await tap(await el("#goTour",12000),520);await wait(810);
+ for(let i=0;i<4;i++){const a=await el("#tAct",500);if(a&&!a.disabled){if(!cd.s){cd.s=1;say("Każdy krok widzi od razu w układzie 3D",3400);await tap(a,400)}else await tap(a,400);await wait(1180)}else await wait(500);
   await tap(await el("#tNext"),400);await wait(500)}
- setPh(2);clean();say("Kolejne doświadczenie",1500);await tap(await el("#bZad"),520);await wait(560);
+ setPh(2);clean();await tap(await el("#bZad"),520);await wait(560);
  const c=CAT(),k=[...c.querySelectorAll("#zg .kc")].find(x=>/kulki/i.test(x.textContent));
  if(k){const y=Math.max(0,k.getBoundingClientRect().top-c.getBoundingClientRect().top+c.scrollTop-c.clientHeight*.35);move(innerWidth*.5,innerHeight*.5,900);await scrollCat(y,900);await wait(120);await tap(k.querySelector(".krun"),480)}
  else location.hash="#of65-2-kulka/4242"}
 async function zoom(f,ms){const k=LAB.camGet();LAB.goCam({t:k.t,yaw:k.yaw,pitch:k.pitch,dist:k.dist*f},ms);await wait(ms)}
-async function kulka(){mk();await wait(430);say("Sterujesz sam: suwaki, przełączniki, kamera",2200);
+async function kulka(){mk();await wait(430);say("Sam ustawia układ i steruje kamerą",3600);
  await tap(await el("#goStart",12000),480);await wait(310);await zoom(.6,900);
- say("Suwakami ustawiasz układ",1900);await slide(await el(sliderBy(/Plastelina/)),0.05,850);await wait(160);
+ await slide(await el(sliderBy(/Plastelina/)),0.05,850);await wait(160);
  await slide(await el(sliderBy(/Kulka/)),0.36,850);await wait(120);
- say("Obracasz scenę, jak chcesz",1500);await orbit(-.55,.12,.85,1150);
- say("Kulka toczy się według prawdziwej fizyki",2000);await tap(await el(byText("#slActs button",/Puść kulkę/)),480,1);await wait(1550);
- say("Podnosisz kalkę i mierzysz ślad",2400);await tap(await el(byText("#slActs button",/kalk/i)),480,1);await wait(500);
+ await orbit(-.55,.12,.85,1150);
+ await tap(await el(byText("#slActs button",/Puść kulkę/)),480);await wait(1550);
+ say("Sam mierzy i odczytuje wynik, jak w pracowni",4200);await tap(await el(byText("#slActs button",/kalk/i)),480);await wait(500);
  const vb=[...document.querySelectorAll("#views button")];if(vb[1]){await tap(vb[1],480);await wait(810)}
- say("Mierzysz sam: papier milimetrowy",2000);await tap(await el(byText("#slActs button",/Paski/)),480);await wait(370);
+ await tap(await el(byText("#slActs button",/Paski/)),480);await wait(370);
  await orbit(.7,-.1,.95,1250);await wait(190);
  setPh(3);await outro()}
 const endHTML=()=>`<div><div class="w">${[..."Labo"].map(c=>`<span>${c}</span>`).join("")+[..."Class"].map(c=>`<span class="c">${c}</span>`).join("")}</div><div class="ds"><div class="dp">Nie masz pracowni fizycznej?</div><div class="dq">Masz LaboClass. Interaktywnie. Sprawnie. Skutecznie.</div><div class="du">laboclass.pl</div></div></div>`;
