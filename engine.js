@@ -286,7 +286,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.47";
+const VERSION="0.99.48";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -501,8 +501,8 @@ const grupaOf=t=>t.id.startsWith("lo-")?"lo":"of";
 // „LXV OF · II etap · 2015/16” → „LXV OF, II etap, 2015/16”; „Liceum · matura rozszerzona · V.8” → „Podstawa programowa, punkt V.8”
 function edycja(t){const k=t.kicker||"";if(grupaOf(t)==="lo"){const m=k.match(/([IVX]+\.\d+)\s*$/);return m?"Podstawa programowa, punkt "+m[1]:"Podstawa programowa"}return k.replace(/ · /g,", ")}
 function card(t){const p=progressOf(t.id),g=grupaOf(t);
- return`<li class="kc" data-g="${g}" data-dz="${(t.dzial||[]).join(" ")}"><button class="kcb" data-id="${t.id}"><span class="kimg"><img src="img/zadania/${t.id}.jpg?v=${VERSION}" alt="" loading="lazy" width="960" height="600"><span class="kplay"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>Uruchom w 3D</span></span>
-  <span class="kbody"><span class="ktop"><span class="kgr ${g}">${GRUPY[g].n}</span><span class="kdz">${(t.dzial||[]).join(", ")}</span></span><span class="ktit">${esc(t.title)}</span><span class="kmeta">${esc(edycja(t))}</span><span class="kdesc">${esc(t.desc)}</span></span></button><div class="kact"><button class="kprev" data-id="${t.id}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h6l2.5 2.5v8.5h-8.5z"/><path d="M6.5 7.5h4M6.5 10h4"/></svg>Treść zadania</button></div></li>`}
+ return`<li class="kc" data-g="${g}" data-dz="${(t.dzial||[]).join(" ")}"><button class="kcb" data-id="${t.id}"><span class="kimg"><img src="img/zadania/${t.id}.jpg?v=${VERSION}" alt="" loading="lazy" width="960" height="600"></span>
+  <span class="kbody"><span class="ktop"><span class="kgr ${g}">${GRUPY[g].n}</span><span class="kdz">${(t.dzial||[]).join(", ")}</span></span><span class="ktit">${esc(t.title)}</span><span class="kmeta">${esc(edycja(t))}</span><span class="kdesc">${esc(t.desc)}</span></span></button><div class="kact"><button class="krun" data-id="${t.id}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>Uruchom</button><button class="kprev" data-id="${t.id}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h6l2.5 2.5v8.5h-8.5z"/><path d="M6.5 7.5h4M6.5 10h4"/></svg>Treść zadania</button></div></li>`}
 const odm=n=>{const d=n%10,dd=n%100;return n===1?"doświadczenie":d>=2&&d<=4&&!(dd>=12&&dd<=14)?"doświadczenia":"doświadczeń"};
 const PRZ='<i class="prz" title="To doświadczenie ma przewodnik 3D krok po kroku"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z"/></svg>Przewodnik 3D</i>';
 // karty „Wkrótce”: daty i tematy do aktualizowania tutaj (to zapowiedź dla odwiedzających — trzymaj się terminów albo je przesuń)
@@ -644,6 +644,7 @@ function renderCatalog(tasks){const c=$("catalog");const cur=route&&tasks.some(t
   zg.innerHTML=VIEW==="kafelki"?L.map(o=>card(o.t)).join(""):"";zl.innerHTML=VIEW==="lista"?L.map(o=>row(o.t)).join(""):"";zg.hidden=VIEW!=="kafelki";zl.hidden=VIEW!=="lista";
   c.querySelector(".zcnt").textContent=L.length===tasks.length?`${L.length} ${odm(L.length)} dostępnych`:`${L.length} z ${tasks.length} dostępnych doświadczeń`;
   c.querySelector(".empty").hidden=L.length>0;
+  c.querySelectorAll(".krun").forEach(b=>b.onclick=e=>{e.stopPropagation();location.hash="#"+b.dataset.id});
   c.querySelectorAll(".kprev").forEach(b=>b.onclick=e=>{e.stopPropagation();preview(b.dataset.id)});
   c.querySelectorAll(".kcb,.krb").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(cur===id){c.classList.remove("on");return}location.hash="#"+id})};
  $("q").oninput=e=>{q=e.target.value;apply()};$("sort").onchange=e=>{so=e.target.value;apply()};
