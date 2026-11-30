@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wirtualne Laboratorium — doświadczenia z fizyki w 3D</title>
+<title>LaboClass — doświadczenia z fizyki w 3D</title>
 <meta name="description" content="Zadania doświadczalne z Olimpiady Fizycznej i doświadczenia maturalne w 3D. Prawdziwe przyrządy i prawdziwa fizyka — mierzysz sam.">
-<meta property="og:title" content="Wirtualne Laboratorium — doświadczenia z fizyki w 3D">
+<meta property="og:title" content="LaboClass — doświadczenia z fizyki w 3D">
 <meta property="og:description" content="Zadania doświadczalne z Olimpiady Fizycznej i doświadczenia maturalne w 3D. Mierzysz sam: linijką, stoperem i multimetrem.">
 <meta property="og:image" content="https://prejer.github.io/wirtualne-laboratorium/img/hero.jpg">
 <meta property="og:type" content="website"><meta property="og:locale" content="pl_PL">
@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#1f3d63">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#20262f">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -493,6 +493,22 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 .ksrc{color:var(--ink3);font-size:13px}
 .kinfo svg{width:16px;height:16px;flex:none;fill:none;stroke:#1f3d63;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ksrc svg{stroke:#7a8594}
 .kact{margin-top:6px}
+/* nagłówek katalogu: tytuł na papierze milimetrowym, pod nim „pulpit” z wyszukiwaniem i filtrami, nachodzący na krawędź sekcji */
+#catalog .zhead .wrap{padding-top:44px;padding-bottom:0}
+.ztop{display:flex;align-items:flex-end;justify-content:space-between;gap:24px 48px;flex-wrap:wrap}
+.ztop h1{margin:0}.ztop p{margin:0 0 6px;max-width:34em;font-size:16px}
+.zpanel{position:relative;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 20px;align-items:center;margin:28px 0 -62px;padding:16px;background:#fff;border:1px solid #d9dfe6;border-radius:14px;box-shadow:0 1px 0 rgba(20,35,55,.03),0 10px 30px -24px rgba(20,35,55,.35)}
+.zrow1{display:contents}
+.zpanel .srch{grid-column:1/3;max-width:none}.zpanel .srch input{height:46px;box-shadow:none;background:#f7f9fb;border-color:#d9dfe6}.zpanel .srch input:focus{background:#fff}
+.zpanel .tr{grid-column:3;display:flex;align-items:center;gap:12px}
+.zpanel .seg{grid-column:1;grid-row:2;background:#f3f5f8;border-color:transparent}
+.zpanel .dz{grid-column:2/4;grid-row:2;justify-content:flex-end;gap:6px}
+.zpanel .dz button{display:inline-flex;align-items:center;gap:7px;background:#fff}
+.zpanel .dz svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#catalog .zlist{padding-top:96px}.zlist .zcnt{margin-top:0}
+@media (max-width:1100px){.zpanel{grid-template-columns:minmax(0,1fr) auto}.zpanel .srch{grid-column:1}.zpanel .tr{grid-column:2}.zpanel .seg{grid-column:1/3;grid-row:2;justify-self:start}.zpanel .dz{grid-column:1/3;grid-row:3;justify-content:flex-start}.zpanel{margin-bottom:-80px}#catalog .zlist{padding-top:112px}}
+@media (max-width:620px){.zpanel{grid-template-columns:1fr}.zpanel .srch,.zpanel .tr,.zpanel .seg,.zpanel .dz{grid-column:1;grid-row:auto}.zpanel{margin-bottom:0}#catalog .zhead .wrap{padding-bottom:20px}#catalog .zlist{padding-top:28px}}
+.brand span{font-weight:700}.brand b{font-weight:500;color:#1f3d63}.brand img{border-radius:0}
 </style>
 </head>
 <body>
@@ -503,7 +519,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 <div class="ov" id="taskOv"><div class="box" id="taskBox"></div></div>
 
 <div id="catalog"></div>
-<div id="gate"><div class="gbox"><img src="icons/icon-192.png" alt=""><h1>Wirtualne Laboratorium działa na razie na komputerach</h1>
+<div id="gate"><div class="gbox"><img src="icons/icon-192.png" alt=""><h1>LaboClass działa na razie na komputerach</h1>
 <p>Otwórz je na laptopie lub komputerze stacjonarnym — w Chrome, Edge, Firefoksie albo Safari.</p>
 <p class="soon">Wersja na telefony i tablety — <b>wkrótce</b>.</p>
 <a href="./" id="gateBack">Wróć do listy doświadczeń</a><br><a href="#" id="gateTryLow">Spróbuj mimo to — lżejsza grafika (zalecane)</a><br><a href="#" id="gateTry">Spróbuj mimo to — pełna jakość</a></div></div>
@@ -513,7 +529,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.49";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.49";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.50";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.50";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");

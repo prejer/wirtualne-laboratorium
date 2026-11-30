@@ -1,4 +1,4 @@
-/* Wirtualne Laboratorium — silnik (plik generowany: `python3 build.py` skleja src/core/*.js).
+/* LaboClass — silnik (plik generowany: `python3 build.py` skleja src/core/*.js).
    Nie edytuj engine.js ręcznie — edytuj moduły w src/core/. Kontrakt zadania: src/ZADANIA.md. */
 "use strict";
 const LAB=(()=>{
@@ -286,7 +286,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.49";
+const VERSION="0.99.50";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -335,7 +335,7 @@ function shellDOM(){const st=$("stage");st.insertAdjacentHTML("beforeend",`
  ${T.sliders?`<div id="sliders" aria-label="Sterowanie">${T.sliders.length?`<b class="slh">Przemieszczanie</b>`:""}${T.sliders.map((q,i)=>`<label><span>${q.label}</span><input type="range" data-s="${i}" min="${q.min}" max="${q.max}" step="${q.step||(q.max-q.min)/500}"></label>`).join("")}<div class="slsec"><b class="slh">Przełączniki</b><div id="slActs"></div></div></div>`:""}</div>
 <aside id="tour" aria-live="polite"></aside>
  <div id="dock"><div class="dsec" id="dockMove"></div><div class="dsplit"></div><div class="dsec" id="dockAct"></div></div>
- <div id="hint"></div><div id="status"></div><div id="ver" title="Dotknij: diagnostyka">v${VERSION} · Wirtualne Laboratorium</div><pre id="diag"></pre>`)}
+ <div id="hint"></div><div id="status"></div><div id="ver" title="Dotknij: diagnostyka">v${VERSION} · LaboClass</div><pre id="diag"></pre>`)}
 
 // ---------- komunikaty ----------
 let hintEl=null,hintT=0;function showHint(t,ms){hintEl.textContent=t;hintEl.style.opacity=1;clearTimeout(hintT);hintT=setTimeout(hideHint,ms||8000)}function hideHint(){if(hintEl)hintEl.style.opacity=0}
@@ -399,7 +399,7 @@ function defineTask(cfg){
 let NOSAVE=false;
 // suwaki zadania (T.sliders): ustawiają wielkości bez chwytania w scenie; wartości odświeżane z modelu, gdy suwak nie jest przeciągany
 function syncSliders(){if(!T.sliders)return;document.querySelectorAll("#sliders input").forEach(el=>{if(el._held)return;const v=T.sliders[+el.dataset.s].get();if(Math.abs(+el.value-v)>1e-9)el.value=v})}
-function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — Wirtualne Laboratorium";
+function run(){if(T.light)LIGHT=nrm(T.light);document.title=T.meta.title+" — LaboClass";
  shellDOM();hintEl=$("hint");
  const SKEY="lab-"+T.id+"-"+seed+"-state";let saved=null;try{saved=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
  PSPEC=T.params||{};prng=rng(seed*13+5);P=rollParams(PSPEC,prng);if(saved&&saved.__params)for(const[k,v]of Object.entries(saved.__params)){const sp=PSPEC[k];if(sp&&typeof v==="number"&&v>=Math.min(sp.min,sp.max)&&v<=Math.max(sp.min,sp.max))P[k]=v}   // zapisane parametry tylko, jeśli pasują do obecnej wersji zadania
@@ -540,14 +540,14 @@ function row(t){const p=progressOf(t.id),g=grupaOf(t);
   <span class="rdz">${(t.dzial||[]).map(d=>`<i>${d}</i>`).join("")}</span><span class="rgo">Otwórz</span></button></li>`}
 const STRONY=[["home","Strona główna",""],["zadania","Doświadczenia","#zadania"],["szkoly","Dla szkół","#szkoly"],["o-projekcie","O projekcie","#o-projekcie"],["kontakt","Kontakt","#kontakt"]];
 const href=k=>(STRONY.find(x=>x[0]===k)||[,,""])[2]||"#";
-function navHTML(cur,page){return`<header class="nav"><div class="wrap navin"><a class="brand" href="#" data-p="home"><img src="icons/icon-192.png" alt="" width="32" height="32"><span>Wirtualne Laboratorium</span></a>
+function navHTML(cur,page){return`<header class="nav"><div class="wrap navin"><a class="brand" href="#" data-p="home"><img src="icons/logo.svg" alt="" width="30" height="30"><span>Labo<b>Class</b></span></a>
   <nav class="navl" id="navl" aria-label="Menu">${STRONY.map(([k,n])=>`<a href="${href(k)}" data-p="${k}"${page===k?' aria-current="page"':""}>${n}</a>`).join("")}</nav>
   ${page==="szkoly"?`<a class="b navcta" href="#kontakt" data-p="kontakt">Umów pokaz</a>`:page==="home"?`<a class="b navcta" href="#zadania" data-p="zadania">Otwórz laboratorium</a>`:`<a class="b navcta" href="#szkoly" data-p="szkoly">Dla szkół — pilotaż</a>`}
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="navl"><span></span><span></span><span></span></button></div></header>`}
-const footHTML=()=>`<footer class="foot"><div class="wrap footgrid"><div class="fcol1"><b>Wirtualne Laboratorium</b><p>Doświadczenia z fizyki w 3D: zadania z Olimpiady Fizycznej i doświadczenia z podstawy programowej. Mierzysz sam, jak w pracowni.</p></div>
+const footHTML=()=>`<footer class="foot"><div class="wrap footgrid"><div class="fcol1"><b>LaboClass</b><p>Doświadczenia z fizyki w 3D: zadania z Olimpiady Fizycznej i doświadczenia z podstawy programowej. Mierzysz sam, jak w pracowni.</p></div>
  <div><h4>Serwis</h4>${STRONY.map(([k,n])=>`<a href="${href(k)}" data-p="${k}">${n}</a>`).join("")}</div>
  <div><h4>Źródła</h4><p>Zadania olimpijskie opracowane na podstawie materiałów Komitetu Głównego Olimpiady Fizycznej. Doświadczenia licealne według podstawy programowej z fizyki, zakres rozszerzony (2024).</p></div></div>
- <div class="wrap"><div class="fbot"><span>© ${new Date().getFullYear()} Wirtualne Laboratorium</span><span>Wersja ${VERSION}</span></div>
+ <div class="wrap"><div class="fbot"><span>© ${new Date().getFullYear()} LaboClass</span><span>Wersja ${VERSION}</span></div>
  <p class="fdisc">Platforma jest niezależnym narzędziem edukacyjnym i nie jest oficjalnie powiązana, wspierana ani autoryzowana przez Komitet Główny Olimpiady Fizycznej, Polskie Towarzystwo Fizyczne ani Centralną Komisję Egzaminacyjną. Nazwy zawodów i egzaminów używane są wyłącznie w celach informacyjnych dla określenia zakresu merytorycznego symulacji.</p></div></footer>`;
 function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;const pol=POLECANE.map(id=>tasks.find(t=>t.id===id)).filter(Boolean);
  return`<div class="site">${navHTML(cur,"home")}
@@ -594,7 +594,7 @@ function szkolyHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").leng
  <section class="sec"><div class="wrap"><div class="band"><div><h2>Porozmawiajmy o Twoich zajęciach</h2><p>Odpowiemy na pytania i pokażemy doświadczenia na żywo.</p></div><a class="b" href="#kontakt" data-p="kontakt">Przejdź do kontaktu</a></div></div></section>
  ${footHTML()}</div>`}
 function oprojHTML(tasks,cur){return`<div class="site">${navHTML(cur,"o-projekcie")}
- <section class="zhead"><div class="wrap"><h1>O projekcie</h1><p>Wirtualne Laboratorium powstało z prostej obserwacji: z fizyki doświadczalnej najwięcej uczy samodzielny pomiar, a do prawdziwej pracowni nie każdy ma dostęp.</p></div></section>
+ <section class="zhead"><div class="wrap"><h1>O projekcie</h1><p>LaboClass powstał z prostej obserwacji: z fizyki doświadczalnej najwięcej uczy samodzielny pomiar, a do prawdziwej pracowni nie każdy ma dostęp.</p></div></section>
  <section class="sec"><div class="wrap prose"><h2>Po co</h2>
   <p>Zadania doświadczalne z Olimpiady Fizycznej i doświadczenia maturalne trudno ćwiczyć w domu: potrzebny jest sprzęt, czas na rozstawienie układu i ktoś, kto sprawdzi wynik. Symulacje, które pokazują gotową wartość na ekranie, nie uczą pomiaru.</p>
   <p>Tutaj układ wygląda i zachowuje się jak na stole w pracowni. Uczeń sam przesuwa, odchyla, przekłada przewody i odczytuje skale — a wynik zależy od tego, jak dokładnie to zrobi.</p>
@@ -620,13 +620,13 @@ function kontaktHTML(tasks,cur){return`<div class="site">${navHTML(cur,"kontakt"
 let VIEW="kafelki";try{VIEW=localStorage.getItem("lab-widok2")||"kafelki"}catch(e){}   // nowy klucz: domyślnie siatka także u tych, którzy wcześniej wybrali listę
 function zadHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;
  return`<div class="site">${navHTML(cur,"zadania")}
- <section class="zhead"><div class="wrap">${cur?`<button class="back" id="catX">← Wróć do otwartego doświadczenia</button>`:""}<h1>Doświadczenia</h1><p>Zadania doświadczalne II etapu Olimpiady Fizycznej, odtworzone według rozwiązań Komitetu Głównego, oraz doświadczenia wymagane w podstawie programowej z fizyki dla zakresu rozszerzonego.</p>
-  <div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Szukaj po nazwie, przyrządzie lub zjawisku" aria-label="Szukaj doświadczeń" autocomplete="off"></div></div></section>
- <section class="sec alt zlist"><div class="wrap">
-  <div class="tools"><div class="seg" role="group" aria-label="Grupa"><button aria-pressed="true" data-g="">Wszystkie <span>${tasks.length}</span></button><button aria-pressed="false" data-g="of">Olimpiada Fizyczna <span>${nOf}</span></button><button aria-pressed="false" data-g="lo">Matura rozszerzona <span>${nLo}</span></button></div>
+ <section class="zhead"><div class="wrap">${cur?`<button class="back" id="catX">← Wróć do otwartego doświadczenia</button>`:""}<div class="ztop"><h1>Doświadczenia</h1><p>Zadania z II etapu Olimpiady Fizycznej i doświadczenia z matury rozszerzonej, odtworzone w 3D. Mierzysz sam, jak w pracowni.</p></div>
+  <div class="zpanel"><div class="zrow1"><div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Szukaj po nazwie, przyrządzie lub zjawisku" aria-label="Szukaj doświadczeń" autocomplete="off"></div><div class="seg" role="group" aria-label="Grupa"><button aria-pressed="true" data-g="">Wszystkie <span>${tasks.length}</span></button><button aria-pressed="false" data-g="of">Olimpiada Fizyczna <span>${nOf}</span></button><button aria-pressed="false" data-g="lo">Matura rozszerzona <span>${nLo}</span></button></div>
    <div class="tr"><label class="sortl">Kolejność <select id="sort"><option value="">polecana</option><option value="az">nazwa A–Z</option><option value="rok">najnowsze</option></select></label>
-   <div class="vt" role="group" aria-label="Widok"><button data-v="kafelki" aria-pressed="${VIEW==="kafelki"}" title="Kafelki"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Kafelki</span></button><button data-v="lista" aria-pressed="${VIEW==="lista"}" title="Lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg><span>Lista</span></button></div></div></div>
-  <div class="dz" role="group" aria-label="Dział fizyki"><span>Dział</span>${["",...DZIALY].map(d=>`<button aria-pressed="${d?"false":"true"}" data-d="${d}">${d?d:"każdy"}</button>`).join("")}</div>
+   <div class="vt" role="group" aria-label="Widok"><button data-v="kafelki" aria-pressed="${VIEW==="kafelki"}" title="Kafelki"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Kafelki</span></button><button data-v="lista" aria-pressed="${VIEW==="lista"}" title="Lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg><span>Lista</span></button></div></div>
+  </div><div class="dz" role="group" aria-label="Dział fizyki">${["",...DZIALY].map(d=>`<button aria-pressed="${d?"false":"true"}" data-d="${d}">${d?(DZI[d]||"")+d:"Wszystkie działy"}</button>`).join("")}</div></div></div></section>
+ <section class="sec alt zlist"><div class="wrap">
+  
   <p class="zcnt" aria-live="polite"></p><ul class="grid" id="zg"></ul><ul class="list" id="zl"></ul>
   <div class="empty" hidden><p>Nie ma doświadczeń pasujących do wyszukiwania.</p><button class="b b2" id="clr">Wyczyść filtry</button></div>
   <p class="nextup" id="soonh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Kolejne doświadczenia dodamy <b>5 grudnia</b></span></p>
@@ -637,14 +637,14 @@ const rokOf=t=>{const m=(t.kicker||"").match(/(\d{4})(?:\/\d{2})?\s*$/)||(t.kick
 function renderCatalog(tasks){const c=$("catalog");const cur=route&&tasks.some(t=>t.id===route.id)?route.id:null;
  const h=location.hash.replace(/^#/,""),page=h===""?"home":STRONY.some(x=>x[0]===h)?h:"zadania";
  const R={home:homeHTML,zadania:zadHTML,szkoly:szkolyHTML,"o-projekcie":oprojHTML,kontakt:kontaktHTML};
- c.innerHTML=R[page](tasks,cur);c.scrollTop=0;document.title=(page==="home"?"":STRONY.find(x=>x[0]===page)[1]+" — ")+"Wirtualne Laboratorium";
+ c.innerHTML=R[page](tasks,cur);c.scrollTop=0;document.title=(page==="home"?"":STRONY.find(x=>x[0]===page)[1]+" — ")+"LaboClass";
  c.querySelectorAll(".kcb,.krb,[data-go]").forEach(b=>b.onclick=()=>{const id=b.dataset.id||b.dataset.go;if(cur===id){c.classList.remove("on");return}location.hash="#"+id});
  const go=k=>{history.pushState(null,"",k==="home"?location.pathname+location.search:"#"+k);renderCatalog(tasks)};
  c.querySelectorAll("a[data-p]").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.p)});
  const bg=$("burger");bg.onclick=()=>{const o=c.querySelector(".nav").classList.toggle("open");bg.setAttribute("aria-expanded",o)};
  const kf=$("kform");if(kf)kf.onsubmit=e=>{e.preventDefault();const f=new FormData(kf),er=$("ferr");const bad=!f.get("imie").trim()?"Podaj imię i nazwisko.":!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.get("email"))?"Podaj poprawny adres e-mail.":!f.get("msg").trim()?"Napisz treść wiadomości.":"";
   er.hidden=!bad;er.textContent=bad;if(bad)return;if(!KONTAKT){er.hidden=false;er.textContent="Formularz nie jest jeszcze aktywny.";return}
-  const body=`${f.get("msg")}\n\n— ${f.get("imie")} (${f.get("kto")}${f.get("org")?", "+f.get("org"):""})\n${f.get("email")}`;location.href=`mailto:${KONTAKT}?subject=${encodeURIComponent("Wirtualne Laboratorium — "+f.get("kto"))}&body=${encodeURIComponent(body)}`};
+  const body=`${f.get("msg")}\n\n— ${f.get("imie")} (${f.get("kto")}${f.get("org")?", "+f.get("org"):""})\n${f.get("email")}`;location.href=`mailto:${KONTAKT}?subject=${encodeURIComponent("LaboClass — "+f.get("kto"))}&body=${encodeURIComponent(body)}`};
  bindNL(c);const x=$("catX");if(x)x.onclick=()=>{if(TASKHASH&&location.hash!==TASKHASH)history.replaceState(null,"",TASKHASH);c.classList.remove("on")};
  if(page!=="zadania")return;
  let fg="",fd="",q="",so="";const zg=$("zg"),zl=$("zl"),idx=tasks.map((t,i)=>({t,i,k:norm([t.title,t.desc,t.kicker,(t.tags||[]).join(" "),(t.dzial||[]).join(" "),GRUPY[grupaOf(t)].n].join(" "))}));

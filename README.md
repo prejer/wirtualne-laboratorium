@@ -1,4 +1,4 @@
-# Wirtualne Laboratorium Fizyczne
+# LaboClass
 
 Zadania doświadczalne Olimpiady Fizycznej w 3D — gotowy układ, prawdziwa fizyka, własne pomiary.
 

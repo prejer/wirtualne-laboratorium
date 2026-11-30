@@ -1,4 +1,4 @@
-/* Wirtualne Laboratorium — silnik (plik generowany: `python3 build.py` skleja src/core/*.js).
+/* LaboClass — silnik (plik generowany: `python3 build.py` skleja src/core/*.js).
    Nie edytuj engine.js ręcznie — edytuj moduły w src/core/. Kontrakt zadania: src/ZADANIA.md. */
 "use strict";
 const LAB=(()=>{
