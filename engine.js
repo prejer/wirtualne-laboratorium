@@ -286,7 +286,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.86";
+const VERSION="0.99.87";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -550,8 +550,8 @@ function row(t){const g=grupaOf(t);
   <span class="rmain"><span class="kgr ${g}">${GRUPY[g].n}</span><span class="ktit">${esc(t.title)}</span></span>
   <span class="kinfo rinfo"><span class="kdz">${DZI.dzial}${(t.dzial||[]).join(", ")}</span><span class="kdz">${g==="lo"?DZI.ksiazka:DZI.zrodlo}${esc(edycja(t))}</span></span></button>
   <div class="kact ract">${ACT(t.id)}</div></li>`}
-const UKRYTE=new Set(["o-projekcie"]);   // strony schowane z menu i stopki (dalej dostępne pod adresem)
-const STRONY=[["home","Strona główna",""],["zadania","Doświadczenia","#zadania"],["szkoly","Dla szkół","#szkoly"],["o-projekcie","O projekcie","#o-projekcie"],["kontakt","Kontakt","#kontakt"]];
+const UKRYTE=new Set(["o-projekcie","szkoly"]);   // strony schowane z menu i stopki (dalej dostępne pod adresem)
+const STRONY=[["home","Strona główna",""],["zadania","Doświadczenia","#zadania"],["oferta","Oferta","#oferta"],["szkoly","Oferta","#szkoly"],["o-projekcie","O projekcie","#o-projekcie"],["kontakt","Kontakt","#kontakt"]];
 const href=k=>(STRONY.find(x=>x[0]===k)||[,,""])[2]||"#";
 function navHTML(cur,page){return`<header class="nav"><div class="wrap navin"><a class="brand" href="#" data-p="home" aria-label="LaboClass — strona główna"><span>Labo<b>Class</b></span></a>
   <nav class="navl" id="navl" aria-label="Menu">${STRONY.filter(x=>!UKRYTE.has(x[0])).map(([k,n])=>`<a href="${href(k)}" data-p="${k}"${page===k?' aria-current="page"':""}>${n}</a>`).join("")}</nav>
@@ -565,7 +565,7 @@ const footHTML=()=>`<footer class="foot"><div class="wrap footgrid"><div class="
 /* „Dla kogo”: ta sama trójka kafelków z ikonami na stronie głównej i w „Dla szkół” */
 const IKO={szk:'<path d="M3 10l9-6 9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',kor:'<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/>',nau:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.4 2.7 3 6 3s6-1.6 6-3v-5"/>'};
 const tileK=(k,h,hk,t)=>`<div class="tile"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24">${IKO[k]}</svg></span><h3>${h}</h3><p>${hk} ${t}</p></div>`;
-function kogoHTML(nOf){return tileK("szk","Szkoły","Pracownia fizyczna bez kupowania ani jednego przyrządu.","Każdy uczeń mierzy sam, zamiast patrzeć na pokaz przy biurku. Doświadczenia z podstawy programowej gotowe na lekcję, bez rozstawiania stanowisk, a pomiar można powtórzyć w domu.")+tileK("kor","Firmy korepetytorskie","Doświadczenia na zajęciach online. Wyróżnij swoją ofertę.","Uczeń mierzy na prawdziwym układzie, a Ty wysyłasz mu link do tego samego zestawu i omawiacie wynik na żywo. Część doświadczalna przestaje być białą plamą korepetycji.")+tileK("nau","Nauczyciele i kółka olimpijskie","Trening do II etapu bez szukania sprzętu.","Olimpijczyk ćwiczy te same układy, które padły na zawodach, odtworzone według rozwiązań Komitetu Głównego. Tyle podejść, ile potrzebuje.")}
+function kogoHTML(nOf){return tileK("szk","Szkoły","Pracownia fizyczna bez kupowania ani jednego przyrządu.","Każdy uczeń mierzy sam, zamiast patrzeć na pokaz przy biurku. Doświadczenia z podstawy programowej gotowe na lekcję, bez rozstawiania stanowisk, a pomiar można powtórzyć w domu.")+tileK("kor","Korepetytorzy i firmy korepetytorskie","Doświadczenia na zajęciach online. Wyróżnij swoją ofertę.","Uczeń mierzy na prawdziwym układzie, a Ty wysyłasz mu link do tego samego zestawu i omawiacie wynik na żywo. Część doświadczalna przestaje być białą plamą korepetycji.")+tileK("nau","Nauczyciele i kółka olimpijskie","Trening do II etapu bez szukania sprzętu.","Olimpijczyk ćwiczy te same układy, które padły na zawodach, odtworzone według rozwiązań Komitetu Głównego. Tyle podejść, ile potrzebuje.")}
 function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;const pol=POLECANE.map(id=>tasks.find(t=>t.id===id)).filter(Boolean);
  return`<div class="site">${navHTML(cur,"home")}
  <section class="hero"><div class="wrap heroin"><div class="htx">
@@ -602,31 +602,27 @@ function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length
   </div>
   <div class="kcta"><button class="b bplay" data-go="of56-2-led-cd">Przejdź do laboratorium</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div>
  </div></section>
- <section class="sec alt dkogo"><div class="wrap"><div class="sech2"><h2>Dla kogo</h2><a class="b" href="#szkoly" data-p="szkoly">Zobacz ofertę</a></div><div class="cols3">${kogoHTML(nOf)}</div></div></section>
+ <section class="sec alt dkogo"><div class="wrap"><div class="sech2"><h2>Dla kogo</h2><a class="b" href="#oferta" data-p="oferta">Zobacz ofertę</a></div><div class="cols3">${kogoHTML(nOf)}</div></div></section>
  <section class="sec ctasec"><div class="wrap"><div class="band"><div><h2>Porozmawiajmy o Twoich zajęciach</h2><p>Odpowiemy na pytania i pokażemy doświadczenia na żywo.</p></div><a class="b" href="#kontakt" data-p="kontakt">Przejdź do kontaktu</a></div></div></section>
  ${footHTML()}</div>`}
 function szkolyHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;
- return`<div class="site">${navHTML(cur,"szkoly")}
- <section class="zhead"><div class="wrap"><h1>Dla szkół i korepetytorów</h1><p>Pracownia fizyczna, która działa w przeglądarce na zwykłym komputerze. Bez zakupu sprzętu, bez instalacji i bez przygotowywania stanowisk przed lekcją.</p>
+ return`<div class="site">${navHTML(cur,"oferta")}
+ <section class="zhead"><div class="wrap"><h1>Oferta</h1><p>Pracownia fizyczna na Twoje zajęcia: w szkole, na kółku olimpijskim, na korepetycjach stacjonarnych i online. Działa w przeglądarce, bez zakupu sprzętu i bez przygotowywania stanowisk.</p>
   <div class="hb"><a class="b" href="#kontakt" data-p="kontakt">Umów pokaz</a><a class="b b2" href="#zadania" data-p="zadania">Zobacz doświadczenia</a></div></div></section>
- <section class="sec"><div class="wrap"><h2>Dla kogo</h2><div class="cols3">${kogoHTML(nOf)}</div></div></section>
- <section class="sec alt"><div class="wrap"><h2>Co dostajesz</h2><ul class="feats">
-  <li><b>Doświadczenia z podstawy programowej</b><span>${nLo} doświadczenia z zakresu rozszerzonego, każde z odnośnikiem do punktu podstawy. Kolejne w przygotowaniu.</span></li>
-  <li><b>Zadania z Olimpiady Fizycznej</b><span>Ten sam sprzęt i ta sama fizyka co w rozwiązaniach Komitetu, łącznie z pułapkami pomiarowymi.</span></li>
-  <li><b>Uczeń mierzy sam</b><span>Aplikacja nie podaje wyniku. Odczyty mają rozdzielczość i szum prawdziwych przyrządów, więc liczy się niepewność pomiaru.</span></li>
-  <li><b>Tryb Nauka</b><span>Siły, promienie, energia i ukryte parametry zestawu — do omówienia wyników po pomiarze.</span></li>
-  <li><b>Wspólny zestaw dla klasy</b><span>Każdy zestaw ma swój kod w adresie strony. Nauczyciel wysyła link i wszyscy mierzą te same przyrządy.</span></li>
-  <li><b>Bez instalacji</b><span>Działa w Chrome, Edge, Firefoksie i Safari na komputerach. Wersja na tablety jest w przygotowaniu.</span></li></ul></div></section>
- <section class="sec"><div class="wrap"><h2>Jak zacząć</h2><ol class="steps"><li><h3>Napisz do nas</h3><p>Krótko opisz, dla kogo szukasz pracowni: szkoła, firma korepetytorska, kółko olimpijskie.</p></li>
-  <li><h3>Pokaz online</h3><p>Pokażemy wybrane doświadczenia na żywo i odpowiemy na pytania o program i organizację zajęć.</p></li>
-  <li><h3>Dostęp dla uczniów</h3><p>Ustalimy zakres doświadczeń i sposób dostępu dopasowany do Twoich zajęć.</p></li></ol></div></section>
- <section class="sec alt"><div class="wrap faqw"><h2>Najczęstsze pytania</h2><div class="faq">
-  <details><summary>Czy trzeba coś instalować?</summary><p>Nie. Wystarczy przeglądarka na komputerze. Doświadczenie można też dodać jako aplikację na pulpit.</p></details>
-  <details><summary>Czy działa na tabletach i telefonach?</summary><p>Na razie pełna wersja działa na komputerach. Wersja na tablety jest w przygotowaniu; stronę i listę doświadczeń można już przeglądać na telefonie.</p></details>
-  <details><summary>Czy każdy uczeń dostaje te same wyniki?</summary><p>Nie, jeśli tego nie chcesz. Każdy zestaw ma lekko inne parametry, jak prawdziwe przyrządy. Gdy klasa ma mierzyć ten sam zestaw, wystarczy wysłać jeden link.</p></details>
-  <details><summary>Czy doświadczenia są zgodne z podstawą programową?</summary><p>Tak — doświadczenia licealne odpowiadają wymaganiom doświadczalnym z podstawy programowej z fizyki dla zakresu rozszerzonego (2024). Przy każdym podany jest punkt podstawy.</p></details>
+ <section class="sec ofkogo"><div class="wrap"><h2>Dla kogo</h2><div class="cols3">${kogoHTML(nOf)}</div></div></section>
+ <section class="sec alt dkogo ofwave"><div class="wrap"><h2>Co dostajesz</h2><ul class="ofeat"><li><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span><b>Doświadczenia z matury rozszerzonej</b><span>Wymagania doświadczalne z podstawy programowej, każde z odnośnikiem do jej punktu.</span></li><li><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6"/></svg></span><b>Zadania z Olimpiady Fizycznej</b><span>Ten sam sprzęt i ta sama fizyka co w rozwiązaniach Komitetu, razem z pułapkami pomiarowymi.</span></li><li><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/></svg></span><b>Uczeń mierzy sam</b><span>Aplikacja nie podaje wyniku. Przyrządy mają rozdzielczość i szum prawdziwych, więc liczy się niepewność.</span></li><li><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></span><b>Tryb Nauka</b><span>Siły, promienie, energia i ukryte parametry zestawu. Idealne do omówienia wyników po pomiarze.</span></li><li><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><b>Jeden zestaw dla całej grupy</b><span>Każdy zestaw ma kod w adresie. Wysyłasz link i wszyscy mierzą na tych samych przyrządach.</span></li><li><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></span><b>Bez instalacji</b><span>Chrome, Edge, Firefox i Safari na komputerze. Wersja na tablety jest w przygotowaniu.</span></li></ul></div></section>
+ <section class="sec ofstart"><div class="wrap"><h2>Jak zacząć</h2><ol class="ofsteps">
+  <li><span class="kn">1</span><h3>Napisz do nas</h3><p>Kilka zdań wystarczy: szkoła, firma, kółko czy własne korepetycje, ilu uczniów i jakie zajęcia.</p></li>
+  <li><span class="kn">2</span><h3>Pokaz online</h3><p>Pokażemy wybrane doświadczenia na żywo i odpowiemy na pytania o program i organizację zajęć.</p></li>
+  <li><span class="kn">3</span><h3>Uczniowie mierzą</h3><p>Ustalimy zakres doświadczeń i dostęp dopasowany do Twoich zajęć. Możesz zaczynać od następnej lekcji.</p></li></ol></div></section>
+ <section class="sec alt dkogo ofwave"><div class="wrap faqw"><h2>Najczęstsze pytania</h2><div class="faq">
+  <details><summary>Czy to oferta także dla prywatnego korepetytora?</summary><p>Tak. Dostęp dopasujemy do liczby uczniów, od jednej osoby po całą szkołę.</p></details>
+  <details><summary>Czy trzeba coś instalować?</summary><p>Nie. Wystarczy przeglądarka na komputerze. Laboratorium można też dodać jako aplikację na pulpit.</p></details>
+  <details><summary>Czy działa na tabletach i telefonach?</summary><p>Pełna wersja działa na komputerach. Wersja na tablety jest w przygotowaniu, a stronę i listę doświadczeń można już przeglądać na telefonie.</p></details>
+  <details><summary>Czy każdy uczeń dostaje te same wyniki?</summary><p>Nie, jeśli tego nie chcesz. Każdy zestaw ma lekko inne parametry, jak prawdziwe przyrządy. Gdy grupa ma mierzyć ten sam zestaw, wystarczy wysłać jeden link.</p></details>
+  <details><summary>Czy doświadczenia są zgodne z podstawą programową?</summary><p>Tak. Doświadczenia licealne odpowiadają wymaganiom doświadczalnym z podstawy programowej z fizyki dla zakresu rozszerzonego (2024). Przy każdym podany jest punkt podstawy.</p></details>
   <details><summary>Skąd pochodzą zadania olimpijskie?</summary><p>To zadania doświadczalne II etapu Olimpiady Fizycznej. Układy odtworzyliśmy według opublikowanych rozwiązań Komitetu Głównego Olimpiady Fizycznej.</p></details></div></div></section>
- <section class="sec"><div class="wrap"><div class="band"><div><h2>Porozmawiajmy o Twoich zajęciach</h2><p>Odpowiemy na pytania i pokażemy doświadczenia na żywo.</p></div><a class="b" href="#kontakt" data-p="kontakt">Przejdź do kontaktu</a></div></div></section>
+ <section class="sec ctasec"><div class="wrap"><div class="band"><div><h2>Porozmawiajmy o Twoich zajęciach</h2><p>Odpowiemy na pytania i pokażemy doświadczenia na żywo.</p></div><a class="b" href="#kontakt" data-p="kontakt">Przejdź do kontaktu</a></div></div></section>
  ${footHTML()}</div>`}
 function oprojHTML(tasks,cur){return`<div class="site">${navHTML(cur,"o-projekcie")}
  <section class="zhead"><div class="wrap"><h1>O projekcie</h1><p>LaboClass powstał z prostej obserwacji: z fizyki doświadczalnej najwięcej uczy samodzielny pomiar, a do prawdziwej pracowni nie każdy ma dostęp.</p></div></section>
@@ -672,7 +668,7 @@ let TASKHASH="";
 const rokOf=t=>{const m=(t.kicker||"").match(/(\d{4})(?:\/\d{2})?\s*$/)||(t.kicker||"").match(/(\d{4})/);return m?+m[1]:(grupaOf(t)==="lo"?2024:0)};
 function renderCatalog(tasks){const c=$("catalog");const cur=route&&tasks.some(t=>t.id===route.id)?route.id:null;
  const h=location.hash.replace(/^#/,""),page=h===""?"home":STRONY.some(x=>x[0]===h)?h:"zadania";
- const R={home:homeHTML,zadania:zadHTML,szkoly:szkolyHTML,"o-projekcie":oprojHTML,kontakt:kontaktHTML};
+ const R={home:homeHTML,zadania:zadHTML,oferta:szkolyHTML,szkoly:szkolyHTML,"o-projekcie":oprojHTML,kontakt:kontaktHTML};
  c.innerHTML=R[page](tasks,cur);c.scrollTop=0;bindLogin();if(page==="home")initKroki(c);document.title=(page==="home"?"":STRONY.find(x=>x[0]===page)[1]+" — ")+"LaboClass";
  c.querySelectorAll(".kcb,.krb,[data-go]").forEach(b=>b.onclick=()=>{const id=b.dataset.id||b.dataset.go;if(cur===id){c.classList.remove("on");return}location.hash="#"+id});
  const go=k=>{history.pushState(null,"",k==="home"?location.pathname+location.search:"#"+k);renderCatalog(tasks)};
