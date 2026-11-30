@@ -10,7 +10,7 @@
     "run_worker_first": ["/api/*", "/zadania/*", "/admin", "/admin/*"]
   },
   "kv_namespaces": [
-    { "binding": "KONTA", "id": "KV_ID_DO_UZUPELNIENIA" }
+    { "binding": "KONTA", "id": "051720610eb0492881fe5c29897efe92" }
   ],
   "observability": { "enabled": true }
 }
