@@ -286,7 +286,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.76";
+const VERSION="0.99.77";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -561,6 +561,10 @@ const footHTML=()=>`<footer class="foot"><div class="wrap footgrid"><div class="
  <div><h4>Źródła</h4><p>Zadania olimpijskie opracowane na podstawie materiałów Komitetu Głównego Olimpiady Fizycznej. Doświadczenia licealne według podstawy programowej z fizyki, zakres rozszerzony (2024).</p></div></div>
  <div class="wrap"><div class="fbot"><span>© ${new Date().getFullYear()} LaboClass</span><span>Wersja ${VERSION}</span></div>
  <p class="fdisc">Platforma jest niezależnym narzędziem edukacyjnym i nie jest oficjalnie powiązana, wspierana ani autoryzowana przez Komitet Główny Olimpiady Fizycznej, Polskie Towarzystwo Fizyczne ani Centralną Komisję Egzaminacyjną. Nazwy zawodów i egzaminów używane są wyłącznie w celach informacyjnych dla określenia zakresu merytorycznego symulacji.</p></div></footer>`;
+/* „Dla kogo”: ta sama trójka kafelków z ikonami na stronie głównej i w „Dla szkół” */
+const IKO={szk:'<path d="M3 21h18M5 21V10l7-5 7 5v11M9.5 21v-5h5v5M12 10.5v.01"/>',kor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="12" cy="8.6" r="2"/><path d="M8.6 13.4c.7-1.4 1.9-2.1 3.4-2.1s2.7.7 3.4 2.1"/>',nau:'<rect x="9.5" y="3.5" width="11.5" height="8.5" rx="1.5"/><circle cx="5.8" cy="9.2" r="2.1"/><path d="M2.5 20c.4-3 1.7-4.8 3.3-4.8s2.9 1.8 3.3 4.8M12.6 7h5.4M8 13.2l4.4-2.9"/>'};
+const tileK=(k,h,t)=>`<div class="tile"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24">${IKO[k]}</svg></span><h3>${h}</h3><p>${t}</p></div>`;
+function kogoHTML(nOf){return tileK("szk","Szkoły","Doświadczenia wymagane w podstawie programowej, także gdy w pracowni brakuje przyrządów albo czasu na ich rozstawienie. Uczniowie mogą powtórzyć pomiar w domu.")+tileK("kor","Firmy korepetytorskie","Zajęcia online z maturzystami i olimpijczykami na tym samym, prawdziwym układzie pomiarowym. Uczeń mierzy, korepetytor widzi ten sam zestaw.")+tileK("nau","Nauczyciele i kółka olimpijskie",`${nOf} zadań doświadczalnych II etapu Olimpiady Fizycznej, odtworzonych według rozwiązań Komitetu Głównego — do treningu przed zawodami.`)}
 function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;const pol=POLECANE.map(id=>tasks.find(t=>t.id===id)).filter(Boolean);
  return`<div class="site">${navHTML(cur,"home")}
  <section class="hero"><div class="wrap heroin"><div class="htx">
@@ -595,24 +599,16 @@ function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length
     <img src="img/krok-1.jpg?v=${VERSION}" alt="" class="on" width="1280" height="800"><img src="img/krok-2.jpg?v=${VERSION}" alt="" width="1280" height="800"><img src="img/krok-3.jpg?v=${VERSION}" alt="" width="1280" height="800">
    </div><div class="kdots"><i class="on"></i><i></i><i></i></div></div>
   </div>
-  <div class="kcta"><button class="b bplay" data-go="of56-2-led-cd">Wypróbuj na płycie CD</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div>
+  <div class="kcta"><button class="b bplay" data-go="of56-2-led-cd">Przejdź do laboratorium</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div>
  </div></section>
- <section class="sec alt dkogo"><div class="wrap"><h2>Dla kogo</h2><div class="cols3">
-  <div class="tile"><h3>Uczniowie przed olimpiadą i maturą</h3><p>Zadania z II etapu Olimpiady Fizycznej i doświadczenia z matury rozszerzonej. Ćwiczysz w domu tyle razy, ile potrzebujesz.</p></div>
-  <div class="tile"><h3>Firmy korepetytorskie</h3><p>Zajęcia online z prawdziwym pomiarem. Uczeń mierzy, korepetytor widzi ten sam zestaw i od razu omawia wynik.</p></div>
-  <div class="tile"><h3>Szkoły i kółka olimpijskie</h3><p>Pracownia bez zakupu sprzętu i bez rozstawiania stanowisk. Cała klasa pracuje na tych samych przyrządach.</p></div>
- </div></div></section>
+ <section class="sec alt dkogo"><div class="wrap"><div class="sech2"><h2>Dla kogo</h2><a class="b" href="#szkoly" data-p="szkoly">Zobacz ofertę dla szkół</a></div><div class="cols3">${kogoHTML(nOf)}</div></div></section>
  <section class="sec nlsec"><div class="wrap">${nlHTML("Nowe doświadczenia dodajemy co tydzień w grudniu","Zostaw e-mail, a damy znać, gdy pojawi się aktualizacja. Wysyłamy tylko informacje o nowościach.","home")}</div></section>
- <section class="sec"><div class="wrap"><div class="band"><div><h2>Dla szkół i korepetytorów</h2><p>Pracownia fizyczna bez zakupu sprzętu i bez instalacji — na lekcje, kółka olimpijskie i zajęcia online.</p></div><a class="b" href="#szkoly" data-p="szkoly">Zobacz ofertę</a></div></div></section>
  ${footHTML()}</div>`}
 function szkolyHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;
  return`<div class="site">${navHTML(cur,"szkoly")}
  <section class="zhead"><div class="wrap"><h1>Dla szkół i korepetytorów</h1><p>Pracownia fizyczna, która działa w przeglądarce na zwykłym komputerze. Bez zakupu sprzętu, bez instalacji i bez przygotowywania stanowisk przed lekcją.</p>
   <div class="hb"><a class="b" href="#kontakt" data-p="kontakt">Umów pokaz</a><a class="b b2" href="#zadania" data-p="zadania">Zobacz doświadczenia</a></div></div></section>
- <section class="sec"><div class="wrap"><h2>Dla kogo</h2><div class="cols3">
-  <div class="tile"><h3>Szkoły</h3><p>Doświadczenia wymagane w podstawie programowej, także gdy w pracowni brakuje przyrządów albo czasu na ich rozstawienie. Uczniowie mogą powtórzyć pomiar w domu.</p></div>
-  <div class="tile"><h3>Firmy korepetytorskie</h3><p>Zajęcia online z maturzystami i olimpijczykami na tym samym, prawdziwym układzie pomiarowym. Uczeń mierzy, korepetytor widzi ten sam zestaw.</p></div>
-  <div class="tile"><h3>Nauczyciele i kółka olimpijskie</h3><p>${nOf} zadań doświadczalnych II etapu Olimpiady Fizycznej, odtworzonych według rozwiązań Komitetu Głównego — do treningu przed zawodami.</p></div></div></div></section>
+ <section class="sec"><div class="wrap"><h2>Dla kogo</h2><div class="cols3">${kogoHTML(nOf)}</div></div></section>
  <section class="sec alt"><div class="wrap"><h2>Co dostajesz</h2><ul class="feats">
   <li><b>Doświadczenia z podstawy programowej</b><span>${nLo} doświadczenia z zakresu rozszerzonego, każde z odnośnikiem do punktu podstawy. Kolejne w przygotowaniu.</span></li>
   <li><b>Zadania z Olimpiady Fizycznej</b><span>Ten sam sprzęt i ta sama fizyka co w rozwiązaniach Komitetu, łącznie z pułapkami pomiarowymi.</span></li>
