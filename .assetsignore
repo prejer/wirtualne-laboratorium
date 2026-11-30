@@ -1,4 +1,5 @@
-.git
+.git/
+.git/**
 .gitignore
 .netlify
 .wrangler
