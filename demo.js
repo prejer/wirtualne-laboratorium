@@ -28,7 +28,7 @@ html.demo,html.demo *{cursor:none!important}
 #install{display:none!important}
 #dend{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;background:linear-gradient(120deg,#1a3456 0%,#1f3d63 45%,#2b5487 100%);clip-path:circle(0 at var(--x) var(--y));transition:clip-path .9s cubic-bezier(.7,0,.2,1)}
 #dend.on{clip-path:circle(150vmax at var(--x) var(--y))}
-#dend .w{font:800 clamp(64px,13vw,190px)/1 "Nunito",system-ui,sans-serif;letter-spacing:-.02em;color:#fff;display:flex}
+#dend .w{justify-content:center;font:800 clamp(64px,13vw,190px)/1 "Nunito",system-ui,sans-serif;letter-spacing:-.02em;color:#fff;display:flex}
 #dend .w span{display:inline-block;opacity:0;transform:translateY(.45em) scale(.9);filter:blur(8px);transition:transform .7s cubic-bezier(.2,.9,.25,1.25),opacity .5s,filter .6s}
 #dend .w span.c{font-weight:500}
 #dend.go .w span{opacity:1;transform:none;filter:none}
@@ -105,7 +105,7 @@ async function kulka(){mk();await wait(430);say("Sterujesz sam: suwaki, przełą
  say("Mierzysz sam: papier milimetrowy",2000);await tap(await el(byText("#slActs button",/Paski/)),480);await wait(370);
  await orbit(.7,-.1,.95,1250);await wait(190);
  setPh(3);await outro()}
-const endHTML=()=>`<div><div class="w">${[..."Labo"].map(c=>`<span>${c}</span>`).join("")+[..."Class"].map(c=>`<span class="c">${c}</span>`).join("")}</div><div class="ds"><div class="dp">Nie masz pracowni fizycznej?</div><div class="dq">Masz LaboClass. Mierzysz sam, jak w prawdziwym laboratorium.</div><div class="du">laboclass.pl</div></div></div>`;
+const endHTML=()=>`<div><div class="w">${[..."Labo"].map(c=>`<span>${c}</span>`).join("")+[..."Class"].map(c=>`<span class="c">${c}</span>`).join("")}</div><div class="ds"><div class="dp">Nie masz pracowni fizycznej?</div><div class="dq">Masz LaboClass. Interaktywnie. Sprawnie. Skutecznie.</div><div class="du">laboclass.pl</div></div></div>`;
 async function outro(){cap.classList.remove("on");await move(innerWidth*.5,innerHeight*.5,600);cur.classList.add("down");await wait(120);cur.classList.remove("down");
  const d=document.createElement("div");d.id="dend";d.style.setProperty("--x",cx+"px");d.style.setProperty("--y",cy+"px");
  d.innerHTML=endHTML();
