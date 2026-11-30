@@ -58,7 +58,7 @@ function row(t){const g=grupaOf(t);
   <div class="kact ract">${ACT(t.id)}</div></li>`}
 const STRONY=[["home","Strona główna",""],["zadania","Doświadczenia","#zadania"],["szkoly","Dla szkół","#szkoly"],["o-projekcie","O projekcie","#o-projekcie"],["kontakt","Kontakt","#kontakt"]];
 const href=k=>(STRONY.find(x=>x[0]===k)||[,,""])[2]||"#";
-function navHTML(cur,page){return`<header class="nav"><div class="wrap navin"><a class="brand" href="#" data-p="home"><img src="icons/logo.svg" alt="" width="30" height="30"><span>Labo<b>Class</b></span></a>
+function navHTML(cur,page){return`<header class="nav"><div class="wrap navin"><a class="brand" href="#" data-p="home" aria-label="LaboClass — strona główna"><span>Labo<b>Class</b></span></a>
   <nav class="navl" id="navl" aria-label="Menu">${STRONY.map(([k,n])=>`<a href="${href(k)}" data-p="${k}"${page===k?' aria-current="page"':""}>${n}</a>`).join("")}</nav>
   ${page==="szkoly"?`<a class="b navcta" href="#kontakt" data-p="kontakt">Umów pokaz</a>`:page==="home"?`<a class="b navcta" href="#zadania" data-p="zadania">Otwórz laboratorium</a>`:`<a class="b navcta" href="#szkoly" data-p="szkoly">Dla szkół — pilotaż</a>`}
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="navl"><span></span><span></span><span></span></button></div></header>`}
@@ -139,8 +139,8 @@ let VIEW="kafelki";try{VIEW=localStorage.getItem("lab-widok2")||"kafelki"}catch(
 function zadHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;
  return`<div class="site">${navHTML(cur,"zadania")}
  <section class="zhead"><div class="wrap">${cur?`<button class="back" id="catX">← Wróć do otwartego doświadczenia</button>`:""}<div class="ztop"><h1>Doświadczenia</h1>${ZBAN}</div>
-  <div class="zpanel"><div class="zrow1"><div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Szukaj po nazwie, przyrządzie lub zjawisku" aria-label="Szukaj doświadczeń" autocomplete="off"></div><div class="seg" role="group" aria-label="Grupa"><button aria-pressed="true" data-g="">Wszystkie <span>${tasks.length}</span></button><button aria-pressed="false" data-g="of">Olimpiada Fizyczna <span>${nOf}</span></button><button aria-pressed="false" data-g="lo">Matura rozszerzona <span>${nLo}</span></button></div>
-   <div class="tr"><label class="sortl">Dział <select id="dz"><option value="">wszystkie</option>${DZIALY.map(d=>`<option value="${d}">${d}</option>`).join("")}</select></label><label class="sortl">Kolejność <select id="sort"><option value="">polecana</option><option value="az">nazwa A–Z</option><option value="rok">najnowsze</option></select></label>
+  <div class="zpanel"><div class="zrow1"><div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Szukaj po nazwie, przyrządzie lub zjawisku" aria-label="Szukaj doświadczeń" autocomplete="off"></div>
+   <div class="tr"><label class="sortl">Kategoria <select id="grp"><option value="">wszystkie (${tasks.length})</option><option value="of">Olimpiada Fizyczna (${nOf})</option><option value="lo">Matura rozszerzona (${nLo})</option></select></label><label class="sortl">Dział <select id="dz"><option value="">wszystkie</option>${DZIALY.map(d=>`<option value="${d}">${d}</option>`).join("")}</select></label><label class="sortl">Kolejność <select id="sort"><option value="">polecana</option><option value="az">nazwa A–Z</option><option value="rok">najnowsze</option></select></label>
    <div class="vt" role="group" aria-label="Widok"><button data-v="kafelki" aria-pressed="${VIEW==="kafelki"}" title="Kafelki"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Kafelki</span></button><button data-v="lista" aria-pressed="${VIEW==="lista"}" title="Lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg><span>Lista</span></button></div></div>
   </div></div></div></section>
  <section class="sec alt zlist"><div class="wrap">
@@ -175,10 +175,10 @@ function renderCatalog(tasks){const c=$("catalog");const cur=route&&tasks.some(t
   c.querySelectorAll(".kprev").forEach(b=>b.onclick=e=>{e.stopPropagation();preview(b.dataset.id)});
   c.querySelectorAll(".kcb,.krb").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(cur===id){c.classList.remove("on");return}location.hash="#"+id})};
  $("q").oninput=e=>{q=e.target.value;apply()};$("sort").onchange=e=>{so=e.target.value;apply()};
- c.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{fg=b.dataset.g;c.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));apply()});
+ $("grp").onchange=e=>{fg=e.target.value;apply()};
  $("dz").onchange=e=>{fd=e.target.value;apply()};
  c.querySelectorAll(".vt button").forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;try{localStorage.setItem("lab-widok2",VIEW)}catch(e){}c.querySelectorAll(".vt button").forEach(x=>x.setAttribute("aria-pressed",x===b));apply()});
- $("clr").onclick=()=>{q="";fg="";fd="";$("q").value="";c.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.g===""));$("dz").value="";apply()};
+ $("clr").onclick=()=>{q="";fg="";fd="";$("q").value="";$("grp").value="";$("dz").value="";apply()};
  apply()}
 // ukryte:true — zadanie znika z katalogu, strony głównej i liczników, ale działa z bezpośredniego linku (testy, praca nad nim)
 const widoczne=()=>(window.LAB_TASKS||[]).filter(t=>!t.ukryte);
