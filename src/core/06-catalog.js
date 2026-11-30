@@ -22,7 +22,7 @@ const soonRow=w=>`<li class="kr soon" data-g="${w.g}" aria-disabled="true"><div 
 const NEWSLETTER_URL="";   // adres usługi zapisu (np. formularz Brevo/MailerLite) — puste: formularz informuje, że zapisy ruszą wkrótce, i niczego nie wysyła
 const nlHTML=(h,p,src)=>`<form class="nlb" data-src="${src}" novalidate><div class="nlt"><h2>${h}</h2><p>${p}</p></div>
    <div class="nlf"><div class="nlrow"><label class="vh" for="nle-${src}">Adres e-mail</label><input id="nle-${src}" class="nle" name="email" type="email" autocomplete="email" placeholder="twoj@adres.pl" required><button class="b" type="submit">Powiadom mnie</button></div>
-   <label class="nlc"><input type="checkbox" class="nlz" required><span>Zgadzam się na otrzymywanie wiadomości e-mail o nowych doświadczeniach w Wirtualnym Laboratorium. Zgodę mogę wycofać w każdej chwili.</span></label>
+   <label class="nlc"><input type="checkbox" class="nlz" required><span>Zgadzam się na e-maile o nowościach. Zgodę mogę wycofać w każdej chwili.</span></label>
    <p class="nlm" role="status" aria-live="polite"></p></div></form>`;
 function bindNL(c){c.querySelectorAll("form.nlb").forEach(nl=>nl.onsubmit=e=>{e.preventDefault();const E=nl.querySelector(".nle"),em=E.value.trim(),m=nl.querySelector(".nlm");m.className="nlm";
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.textContent="Podaj poprawny adres e-mail.";m.classList.add("err");E.focus();return}
@@ -127,8 +127,8 @@ function zadHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,
   <div class="dz" role="group" aria-label="Dział fizyki"><span>Dział</span>${["",...DZIALY].map(d=>`<button aria-pressed="${d?"false":"true"}" data-d="${d}">${d?d:"każdy"}</button>`).join("")}</div>
   <p class="zcnt" aria-live="polite"></p><ul class="grid" id="zg"></ul><ul class="list" id="zl"></ul>
   <div class="empty" hidden><p>Nie ma doświadczeń pasujących do wyszukiwania.</p><button class="b b2" id="clr">Wyczyść filtry</button></div>
-  <p class="nextup" id="soonh">Najbliższa aktualizacja bazy doświadczeń: <b>5 grudnia</b></p>
-  ${nlHTML("Powiadomimy Cię o nowych doświadczeniach","Chcesz dostać wiadomość, gdy w grudniu dodamy kolejne doświadczenia? Wysyłamy tylko informacje o nowościach.","katalog")}</div></section>
+  <p class="nextup" id="soonh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Kolejne doświadczenia dodamy <b>5 grudnia</b></span></p>
+  ${nlHTML("Powiadomimy Cię o nowych doświadczeniach","Krótka wiadomość, gdy pojawią się nowe zadania. Bez spamu.","katalog")}</div></section>
  ${footHTML()}</div>`}
 let TASKHASH="";
 const rokOf=t=>{const m=(t.kicker||"").match(/(\d{4})(?:\/\d{2})?\s*$/)||(t.kicker||"").match(/(\d{4})/);return m?+m[1]:(grupaOf(t)==="lo"?2024:0)};
