@@ -5,7 +5,8 @@
    2) płyta CD: Przewodnik 3D — kilka kroków z ruchami
    3) kulka: suwaki w „Przemieszczaniu”, przełączniki, widoki i obrót kamery */
 (()=>{
-const K="laboclass-demo",ss=sessionStorage,ph=()=>+(ss.getItem(K)||0),setPh=n=>ss.setItem(K,String(n));
+const EXP=/[?&]eksport\b/.test(location.search);   // nagrywanie klatka po klatce (tools/film.py): bez ekranu startowego, krótsza wersja pod muzykę
+ const K="laboclass-demo",ss=sessionStorage,ph=()=>+(ss.getItem(K)||0),setPh=n=>ss.setItem(K,String(n));
 /* w trybie pokazowym nic nie zapisujemy: każdy przebieg zaczyna od czystego układu */
 const _set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(this===localStorage&&/^lab-/.test(k))return;return _set.call(this,k,v)};
 try{_set.call(localStorage,"lab-help-seen","1")}catch(e){}
@@ -90,7 +91,7 @@ async function catalog(){mk();CAT().scrollTop=0;await wait(250);
  setPh(1);clean();await tap(await el("#prevGo"),480)}
 async function cd(){mk();await wait(430);say("Uczeń nie czyta o doświadczeniu. Wykonuje je sam.",3600);
  await tap(await el("#goTour",12000),520);await wait(810);
- for(let i=0;i<4;i++){const a=await el("#tAct",500);if(a&&!a.disabled){if(!cd.s){cd.s=1;say("Każdy krok widzi od razu w układzie 3D",3400);await tap(a,400)}else await tap(a,400);await wait(1180)}else await wait(500);
+ for(let i=0;i<(EXP?3:4);i++){const a=await el("#tAct",500);if(a&&!a.disabled){if(!cd.s){cd.s=1;say("Każdy krok widzi od razu w układzie 3D",3400);await tap(a,400)}else await tap(a,400);await wait(1180)}else await wait(500);
   await tap(await el("#tNext"),400);await wait(500)}
  setPh(2);clean();await tap(await el("#bZad"),520);await wait(560);
  const c=CAT(),k=[...c.querySelectorAll("#zg .kc")].find(x=>/kulki/i.test(x.textContent));
@@ -106,7 +107,7 @@ async function kulka(){mk();await wait(430);say("Sam ustawia układ i steruje ka
  say("Sam mierzy i odczytuje wynik, jak w pracowni",4200);await tap(await el(byText("#slActs button",/kalk/i)),480);await wait(500);
  const vb=[...document.querySelectorAll("#views button")];if(vb[1]){await tap(vb[1],480);await wait(810)}
  await tap(await el(byText("#slActs button",/Paski/)),480);await wait(370);
- await orbit(.7,-.1,.95,1250);await wait(190);
+ if(!EXP){await orbit(.7,-.1,.95,1250);await wait(190)}
  setPh(3);await outro()}
 const endHTML=()=>`<div><div class="w">${[..."Labo"].map(c=>`<span>${c}</span>`).join("")+[..."Class"].map(c=>`<span class="c">${c}</span>`).join("")}</div><div class="ds"><div class="dp">Brakuje sprzętu albo czasu na doświadczenia?</div><div class="dq">Masz LaboClass. Interaktywnie. Sprawnie. Skutecznie.</div><div class="du">www.laboclass.pl</div></div></div>`;
 async function outro(){cap.classList.remove("on");await move(innerWidth*.5,innerHeight*.5,600);cur.classList.add("down");await wait(120);cur.classList.remove("down");
@@ -115,7 +116,7 @@ async function outro(){cap.classList.remove("on");await move(innerWidth*.5,inner
  document.body.appendChild(d);d.querySelectorAll(".w span").forEach((e,i)=>e.style.transitionDelay=(.45+i*.06)+"s");
  cur.style.opacity="0";await wait(30);d.classList.add("on","go");addEventListener("keydown",e=>{if(e.key==="Escape"){ss.removeItem(K);location.href=location.pathname+"?demo#zadania"}})}
 async function outroStatic(){mk();cur.style.opacity="0";cx=innerWidth/2;cy=innerHeight/2;const d=document.createElement("div");d.id="dend";d.style.cssText="--x:50%;--y:50%;transition:none";d.innerHTML=endHTML();document.body.appendChild(d);d.classList.add("on","go");addEventListener("keydown",e=>{if(e.key==="Escape"){ss.removeItem(K);location.href=location.pathname+"?demo#zadania"}})}
-async function startScreen(){let ok=true;try{const r=await fetch("/api/me",{credentials:"same-origin",cache:"no-store"});ok=r.ok||r.status===404}catch(e){}
+async function startScreen(){if(EXP){setPh(0);clean();await wait(400);return catalog()}let ok=true;try{const r=await fetch("/api/me",{credentials:"same-origin",cache:"no-store"});ok=r.ok||r.status===404}catch(e){}
  if(!ok){const d=document.createElement("div");d.id="dstart";d.innerHTML='<div><b style="font-size:20px">Najpierw zaloguj się</b><br>Pokaz otwiera doświadczenie z kulką, które wymaga konta.<br>Zamknij to okno, kliknij „Zaloguj się” w menu, a potem otwórz /demo jeszcze raz.<br><button>Zamknij</button></div>';document.body.appendChild(d);d.querySelector("button").onclick=()=>d.remove();return}
  const d=document.createElement("div");d.id="dstart";d.innerHTML='<div><b style="font-size:20px">Tryb pokazowy LaboClass (≈60 s)</b><br>Włącz nagrywanie ekranu (najlepiej pełny ekran, F11), kliknij Start i odsuń myszkę.<br><button>Start</button></div>';
  document.body.appendChild(d);d.querySelector("button").onclick=async()=>{d.remove();setPh(0);clean();await wait(1550);catalog()}}
