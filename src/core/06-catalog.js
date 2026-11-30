@@ -70,11 +70,11 @@ const footHTML=()=>`<footer class="foot"><div class="wrap footgrid"><div class="
 function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;const pol=POLECANE.map(id=>tasks.find(t=>t.id===id)).filter(Boolean);
  return`<div class="site">${navHTML(cur,"home")}
  <section class="hero"><div class="wrap heroin"><div class="htx">
-  <h1>Fizyka doświadczalna, w której mierzysz sam</h1>
+  <h1>Fizyka doświadczalna, w której <em>mierzysz sam</em></h1>
   <p class="lead">Wirtualna pracownia fizyczna w przeglądarce. Odtworzone w 3D zadania z Olimpiady Fizycznej i doświadczenia z matury rozszerzonej — z przewodnikiem 3D krok po kroku, prawdziwymi przyrządami i prawdziwą niepewnością pomiaru.</p>
-  <div class="hb"><button class="b" data-go="of56-2-led-cd">Uruchom demo 3D (56. OF)</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div>
+  <div class="hb"><button class="b bplay" data-go="of56-2-led-cd">Uruchom demo 3D (56. OF)</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div>
   <p class="hnote">${tasks.length} ${odm(tasks.length)}: ${nOf} z Olimpiady Fizycznej i ${nLo} z matury rozszerzonej. Nowe co tydzień w grudniu. Działa na komputerze, bez instalacji.</p></div>
-  <figure class="hfig"><img src="img/hero.jpg?v=${VERSION}" alt="Pomiar charakterystyki żarówki: zasilacz, amperomierz, płytka stykowa ze świecącą żarówką i woltomierz" width="1600" height="1075">
+  <figure class="hfig"><img src="img/hero.webp?v=${VERSION}" alt="Pomiar charakterystyki żarówki: zasilacz, amperomierz, świecąca żarówka na podstawce i woltomierz" width="1400" height="1083">
    <figcaption><span class="fx">R = U / I</span><span>Żarówka 6 V: opór włókna rośnie z 4 Ω do 38 Ω razem z jego temperaturą. Dla opornika wykres I(U) jest prostą — dla żarówki nie.</span></figcaption></figure></div></section>
  <section class="sec" id="jak"><div class="wrap"><h2>Jak to działa</h2>
   <ol class="steps"><li><h3>Przejdź przewodnik krok po kroku</h3><p>Kamera prowadzi przez całe doświadczenie: pokazuje, gdzie przyłożyć linijkę i co odczytać, a każdy ruch wykonasz przyciskiem i powtórzysz, ile razy chcesz. Pomiary, tabela i wykres zbierają się na bieżąco.</p><p class="stag">${PRZ} w doświadczeniach z tą plakietką</p></li>
