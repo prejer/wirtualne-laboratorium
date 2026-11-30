@@ -46,34 +46,41 @@ async function orbit(dyaw,dp,dd,ms=1500){const k=LAB.camGet(),x0=innerWidth*.62,
  LAB.goCam({t:k.t,yaw:k.yaw+dyaw,pitch:k.pitch+dp,dist:k.dist*dd},ms);await move(x0-dyaw*170,y0+dp*170,ms);cur.classList.remove("down");await wait(150)}
 
 // ---------- fazy ----------
-async function catalog(){mk();scrollTo(0,0);await wait(500);say("LaboClass — doświadczenia z fizyki w 3D",2600);
- await move(innerWidth*.5,innerHeight*.35,700);
- const cards=[...document.querySelectorAll("#zg .kc")];for(const i of[0,1,2]){if(cards[i])await to(cards[i].querySelector(".kimg"),480);await wait(260)}
- await to($("#q"),500);await wait(250);
- const card=cards[0];await tap(card.querySelector(".kprev"),600);await wait(1900);
- const pb=await el("#prevBox");if(pb){pb.scrollTo({top:220,behavior:"smooth"});await wait(900)}
- setPh(1);await tap(await el("#prevGo"),650)}
-async function cd(){mk();await wait(900);say("Przewodnik 3D prowadzi krok po kroku",2600);
- await tap(await el("#goTour",12000),700);await wait(1800);
- for(let i=0;i<4;i++){const a=await el("#tAct",600);if(a&&!a.disabled){await tap(a,550);await wait(2300)}else await wait(1300);
-  await tap(await el("#tNext"),550);await wait(1500)}
- setPh(2);location.hash="#of65-2-kulka/4242"}
-async function kulka(){mk();await wait(900);say("Sterujesz sam: suwaki, przełączniki, kamera",2800);
- await tap(await el(byText("#startOv button",/symulatora/)),700);await wait(900);
- await slide(await el(sliderBy(/Plastelina/)),0.05,1100);await wait(300);
- await slide(await el(sliderBy(/Kulka/)),0.36,1100);await wait(250);
- await orbit(-.55,.12,.8,1500);
- await tap(await el(byText("#slActs button",/Puść kulkę/)),600);await wait(2600);
- await tap(await el(byText("#slActs button",/kalk/i)),600);await wait(900);
- const vb=[...document.querySelectorAll("#views button")];if(vb[1]){await tap(vb[1],600);await wait(1500)}
- await tap(await el(byText("#slActs button",/Paski/)),600);await wait(700);
- await orbit(.7,-.1,1.15,1600);await wait(400);
- if(vb[0]){await tap(vb[0],600);await wait(1400)}
+const CAT=()=>$("#catalog");
+function scrollCat(y,ms=1400){const c=CAT(),y0=c.scrollTop,t0=performance.now();return new Promise(r=>{const f=t=>{const u=Math.min(1,(t-t0)/ms);c.scrollTop=y0+(y-y0)*ease(u);u<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)})}
+/* ujęcie katalogu: panel wyszukiwania u góry, pierwszy rząd w całości, kolejny lekko odsłonięty */
+function catTarget(){const c=CAT(),top=c.getBoundingClientRect().top,st=c.scrollTop,nav=(c.querySelector(".nav")||{offsetHeight:64}).offsetHeight,
+ pan=c.querySelector(".zpanel"),cards=[...c.querySelectorAll("#zg .kc")];if(!pan||!cards.length)return 0;
+ const pY=pan.getBoundingClientRect().top-top+st,r1=cards[0].getBoundingClientRect().top,r2c=cards.find(k=>k.getBoundingClientRect().top>r1+20),
+ r2=r2c?r2c.getBoundingClientRect().top-top+st:pY+innerHeight;
+ return Math.max(0,Math.min(pY-nav-14,r2+120-c.clientHeight))}
+async function catalog(){mk();CAT().scrollTop=0;await wait(400);say("LaboClass — doświadczenia z fizyki w 3D",2400);
+ move(innerWidth*.5,innerHeight*.55,1400);await scrollCat(catTarget(),1500);await wait(250);
+ const card=$('#zg .kc');await tap(card.querySelector(".kprev"),700);await wait(1500);
+ setPh(1);await tap(await el("#prevGo"),600)}
+async function cd(){mk();await wait(700);say("Przewodnik 3D prowadzi krok po kroku",2400);
+ await tap(await el("#goTour",12000),650);await wait(1300);
+ for(let i=0;i<4;i++){const a=await el("#tAct",500);if(a&&!a.disabled){await tap(a,500);await wait(1900)}else await wait(800);
+  await tap(await el("#tNext"),500);await wait(800)}
+ setPh(2);await tap(await el("#bZad"),650);await wait(900);
+ const c=CAT(),k=[...c.querySelectorAll("#zg .kc")].find(x=>/kulki/i.test(x.textContent));
+ if(k){const y=Math.max(0,k.getBoundingClientRect().top-c.getBoundingClientRect().top+c.scrollTop-c.clientHeight*.35);move(innerWidth*.5,innerHeight*.5,900);await scrollCat(y,900);await wait(200);await tap(k.querySelector(".krun"),600)}
+ else location.hash="#of65-2-kulka/4242"}
+async function zoom(f,ms){const k=LAB.camGet();LAB.goCam({t:k.t,yaw:k.yaw,pitch:k.pitch,dist:k.dist*f},ms);await wait(ms)}
+async function kulka(){mk();await wait(700);say("Sterujesz sam: suwaki, przełączniki, kamera",2800);
+ await tap(await el("#goStart",12000),600);await wait(500);await zoom(.6,900);
+ await slide(await el(sliderBy(/Plastelina/)),0.05,1100);await wait(250);
+ await slide(await el(sliderBy(/Kulka/)),0.36,1100);await wait(200);
+ await orbit(-.55,.12,.85,1400);
+ await tap(await el(byText("#slActs button",/Puść kulkę/)),600);await wait(2500);
+ await tap(await el(byText("#slActs button",/kalk/i)),600);await wait(800);
+ const vb=[...document.querySelectorAll("#views button")];if(vb[1]){await tap(vb[1],600);await wait(1300)}
+ await tap(await el(byText("#slActs button",/Paski/)),600);await wait(600);
+ await orbit(.7,-.1,.95,1600);await wait(300);
  say("LaboClass",0);await move(innerWidth*.5,innerHeight*.5,800);ss.removeItem(K)}
-
 function startScreen(){const d=document.createElement("div");d.id="dstart";d.innerHTML='<div><b style="font-size:20px">Tryb pokazowy LaboClass (≈60 s)</b><br>Włącz nagrywanie ekranu (najlepiej pełny ekran, F11), kliknij Start i odsuń myszkę.<br><button>Start</button></div>';
  document.body.appendChild(d);d.querySelector("button").onclick=async()=>{d.remove();setPh(0);await wait(2500);catalog()}}
 function boot(){const p=ph(),h=location.hash;
- if(/of56-2-led-cd/.test(h)&&p===1)cd();else if(/of65-2-kulka/.test(h)&&p===2)kulka();else{if(!/^#zadania/.test(h)){location.hash="#zadania";return}startScreen()}}
+ if(/of56-2-led-cd/.test(h)&&p===1)cd();else if(/of56-2-led-cd/.test(h)&&p===2)location.hash="#of65-2-kulka/4242";else if(/of65-2-kulka/.test(h)&&p===2)kulka();else{if(!/^#zadania/.test(h)){location.hash="#zadania";return}startScreen()}}
 if(document.readyState==="complete")setTimeout(boot,600);else addEventListener("load",()=>setTimeout(boot,600));
 })();
