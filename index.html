@@ -510,6 +510,19 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 @media (max-width:620px){.zpanel{grid-template-columns:1fr}.zpanel .srch,.zpanel .tr,.zpanel .seg,.zpanel .dz{grid-column:1;grid-row:auto}.zpanel{margin-bottom:0}#catalog .zhead .wrap{padding-bottom:20px}#catalog .zlist{padding-top:28px}}
 .brand span{font-weight:700}.brand b{font-weight:500;color:#1f3d63}.brand img{border-radius:0}
 #catalog .zhead{background:#fff;background-image:none;border-bottom:1px solid #e3e7ec}   /* bez papieru milimetrowego: biały nagłówek, prosta linia oddziela go od listy */
+/* katalog — ikony w kolorze tekstu, biały trójkąt, baner, wiersz listy, filtr działu jako lista rozwijana */
+.kinfo{color:var(--ink2)}.kinfo .kdz{color:var(--ink2);font-size:13.5px}.kinfo svg{stroke:currentColor!important}
+.krun svg{fill:#fff!important}
+.ztop{position:relative;align-items:center}.zban{width:min(520px,48%);height:auto;margin-bottom:-6px}
+.zpanel{grid-template-columns:minmax(0,1fr) auto}.zpanel .srch{grid-column:1}.zpanel .seg{grid-column:2;grid-row:1;justify-self:end}
+.zpanel .tr{grid-column:1/3;grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}.zpanel .tr .vt{margin-left:auto}
+.zpanel .sortl{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink3)}.zpanel .sortl select{min-width:150px}
+.kr{display:flex;align-items:center;background:#fff;transition:background .2s}.kr .krb{flex:1;grid-template-columns:120px minmax(0,1fr) minmax(0,1.1fr);gap:22px;padding:12px}
+.rmain{gap:5px}.rmain .ktit{font-size:17px}.rinfo{margin-top:0;gap:6px}
+.ract{padding:0 18px 0 6px;margin:0;flex:none}
+.kr .krb:hover{background:transparent}.kr:hover{background:#f8fafc}
+@media (max-width:1100px){.zpanel .srch{grid-column:1/3}.zpanel .seg{grid-column:1/3;grid-row:2;justify-self:start}.zpanel .tr{grid-row:3}.zpanel{margin-bottom:-90px}#catalog .zlist{padding-top:120px}.zban{display:none}}
+@media (max-width:860px){.kr{flex-wrap:wrap}.kr .krb{grid-template-columns:88px minmax(0,1fr)}.rinfo{display:none}.ract{padding:0 12px 12px 112px}}
 </style>
 </head>
 <body>
@@ -530,7 +543,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.52";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.52";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.53";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.53";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");

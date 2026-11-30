@@ -15,10 +15,20 @@ const DZI={mechanika:ic('<path d="M3 12.5h10"/><path d="M5 12.5 9.5 4"/><circle 
  ksiazka:ic('<path d="M8 4.2C6.5 3 4.5 2.8 2.5 3.2v9.6c2-.4 4 0 5.5 1.2 1.5-1.2 3.5-1.6 5.5-1.2V3.2c-2-.4-4-.2-5.5 1z"/><path d="M8 4.2V14"/>'),
  dzial:ic('<path d="M2.5 2.5h5.2l6 6-5.2 5.2-6-6z"/><circle cx="5.3" cy="5.3" r="1"/>'),
  zrodlo:ic('<rect x="2.5" y="3" width="11" height="10.5" rx="1.5"/><path d="M2.5 6.5h11M5.5 1.5v3M10.5 1.5v3"/>')};
+const ACT=id=>`<button class="krun" data-id="${id}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>Uruchom</button><button class="kprev" data-id="${id}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h6l2.5 2.5v8.5h-8.5z"/><path d="M6.5 7.5h4M6.5 10h4"/></svg>Treść zadania</button>`;
+// baner w nagłówku katalogu: drobne rysunki z fizyki (wahadło, pryzmat, soczewka, fala, sprężyna, obwód) — cienką niebieską kreską
+const ZBAN=`<svg class="zban" viewBox="0 0 560 120" aria-hidden="true"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="#9fb8d6"><path d="M20 14h44M42 14l-14 62"/><circle cx="26" cy="84" r="8"/><path d="M42 14v70" stroke-dasharray="3 4"/></g>
+<g stroke="#2f62c6"><path d="M120 92 150 30l30 62z"/><path d="M84 66l50-6"/><path d="M162 58l46 -14M164 62l46 -4M165 66l44 8"/></g>
+<g stroke="#9fb8d6"><path d="M246 26c10 20 10 50 0 70M246 26c-10 20-10 50 0 70"/><path d="M214 61h64"/><path d="M226 40l40 42" stroke-dasharray="3 4"/></g>
+<g stroke="#2f62c6"><path d="M300 61c8-26 16-26 24 0s16 26 24 0 16-26 24 0 16 26 24 0"/></g>
+<g stroke="#9fb8d6"><path d="M420 18v8M420 26l10 5-20 8 20 8-20 8 20 8-10 5v6"/><rect x="408" y="82" width="24" height="16" rx="2"/></g>
+<g stroke="#2f62c6"><rect x="466" y="34" width="70" height="52" rx="3"/><path d="M466 60h12M524 60h12M478 54v12M484 50v20M500 52l8 8-8 8M506 52v16"/></g>
+</g></svg>`;
 function card(t){const p=progressOf(t.id),g=grupaOf(t);
  return`<li class="kc" data-g="${g}" data-dz="${(t.dzial||[]).join(" ")}"><button class="kcb" data-id="${t.id}"><span class="kimg"><img src="img/zadania/${t.id}.jpg?v=${VERSION}" alt="" loading="lazy" width="960" height="600"></span>
   <span class="kbody"><span class="kgr ${g}">${GRUPY[g].n}</span><span class="ktit">${esc(t.title)}</span>
-  <span class="kinfo"><span class="kdz">${DZI.dzial}${(t.dzial||[]).join(", ")}</span><span class="ksrc">${g==="lo"?DZI.ksiazka:DZI.zrodlo}${esc(edycja(t))}</span></span></span></button><div class="kact"><button class="krun" data-id="${t.id}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>Uruchom</button><button class="kprev" data-id="${t.id}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h6l2.5 2.5v8.5h-8.5z"/><path d="M6.5 7.5h4M6.5 10h4"/></svg>Treść zadania</button></div></li>`}
+  <span class="kinfo"><span class="kdz">${DZI.dzial}${(t.dzial||[]).join(", ")}</span><span class="kdz">${g==="lo"?DZI.ksiazka:DZI.zrodlo}${esc(edycja(t))}</span></span></span></button><div class="kact">${ACT(t.id)}</div></li>`}
 const odm=n=>{const d=n%10,dd=n%100;return n===1?"doświadczenie":d>=2&&d<=4&&!(dd>=12&&dd<=14)?"doświadczenia":"doświadczeń"};
 const PRZ='<i class="prz" title="To doświadczenie ma przewodnik 3D krok po kroku"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z"/></svg>Przewodnik 3D</i>';
 // karty „Wkrótce”: daty i tematy do aktualizowania tutaj (to zapowiedź dla odwiedzających — trzymaj się terminów albo je przesuń)
@@ -41,10 +51,11 @@ function bindNL(c){c.querySelectorAll("form.nlb").forEach(nl=>nl.onsubmit=e=>{e.
    .then(r=>{if(!r.ok)throw 0;m.textContent="Zapisano. Napiszemy, gdy pojawią się nowe doświadczenia.";m.classList.add("ok");nl.reset()}).catch(()=>{m.textContent="Nie udało się zapisać adresu. Spróbuj ponownie za chwilę.";m.classList.add("err")}).finally(()=>b.disabled=false)})}
 const POLECANE=["lo-wahadlo","of56-2-led-cd","of72-2-brewster"];
 const norm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ł/g,"l");
-function row(t){const p=progressOf(t.id),g=grupaOf(t);
+function row(t){const g=grupaOf(t);
  return`<li class="kr" data-g="${g}" data-dz="${(t.dzial||[]).join(" ")}"><button class="krb" data-id="${t.id}"><span class="rimg"><img src="img/zadania/${t.id}.jpg?v=${VERSION}" alt="" loading="lazy" width="960" height="600"></span>
-  <span class="rmain"><span class="ktit">${esc(t.title)}</span><span class="kmeta"><span class="kgr ${g}">${GRUPY[g].n}</span>${esc(edycja(t))}</span></span>
-  <span class="rdz">${(t.dzial||[]).map(d=>`<i>${d}</i>`).join("")}</span><span class="rgo">Otwórz</span></button></li>`}
+  <span class="rmain"><span class="kgr ${g}">${GRUPY[g].n}</span><span class="ktit">${esc(t.title)}</span></span>
+  <span class="kinfo rinfo"><span class="kdz">${DZI.dzial}${(t.dzial||[]).join(", ")}</span><span class="kdz">${g==="lo"?DZI.ksiazka:DZI.zrodlo}${esc(edycja(t))}</span></span></button>
+  <div class="kact ract">${ACT(t.id)}</div></li>`}
 const STRONY=[["home","Strona główna",""],["zadania","Doświadczenia","#zadania"],["szkoly","Dla szkół","#szkoly"],["o-projekcie","O projekcie","#o-projekcie"],["kontakt","Kontakt","#kontakt"]];
 const href=k=>(STRONY.find(x=>x[0]===k)||[,,""])[2]||"#";
 function navHTML(cur,page){return`<header class="nav"><div class="wrap navin"><a class="brand" href="#" data-p="home"><img src="icons/logo.svg" alt="" width="30" height="30"><span>Labo<b>Class</b></span></a>
@@ -127,11 +138,11 @@ function kontaktHTML(tasks,cur){return`<div class="site">${navHTML(cur,"kontakt"
 let VIEW="kafelki";try{VIEW=localStorage.getItem("lab-widok2")||"kafelki"}catch(e){}   // nowy klucz: domyślnie siatka także u tych, którzy wcześniej wybrali listę
 function zadHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;
  return`<div class="site">${navHTML(cur,"zadania")}
- <section class="zhead"><div class="wrap">${cur?`<button class="back" id="catX">← Wróć do otwartego doświadczenia</button>`:""}<div class="ztop"><h1>Doświadczenia</h1><p>Zadania z II etapu Olimpiady Fizycznej i doświadczenia z matury rozszerzonej, odtworzone w 3D. Mierzysz sam, jak w pracowni.</p></div>
+ <section class="zhead"><div class="wrap">${cur?`<button class="back" id="catX">← Wróć do otwartego doświadczenia</button>`:""}<div class="ztop"><h1>Doświadczenia</h1>${ZBAN}</div>
   <div class="zpanel"><div class="zrow1"><div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Szukaj po nazwie, przyrządzie lub zjawisku" aria-label="Szukaj doświadczeń" autocomplete="off"></div><div class="seg" role="group" aria-label="Grupa"><button aria-pressed="true" data-g="">Wszystkie <span>${tasks.length}</span></button><button aria-pressed="false" data-g="of">Olimpiada Fizyczna <span>${nOf}</span></button><button aria-pressed="false" data-g="lo">Matura rozszerzona <span>${nLo}</span></button></div>
-   <div class="tr"><label class="sortl">Kolejność <select id="sort"><option value="">polecana</option><option value="az">nazwa A–Z</option><option value="rok">najnowsze</option></select></label>
+   <div class="tr"><label class="sortl">Dział <select id="dz"><option value="">wszystkie</option>${DZIALY.map(d=>`<option value="${d}">${d}</option>`).join("")}</select></label><label class="sortl">Kolejność <select id="sort"><option value="">polecana</option><option value="az">nazwa A–Z</option><option value="rok">najnowsze</option></select></label>
    <div class="vt" role="group" aria-label="Widok"><button data-v="kafelki" aria-pressed="${VIEW==="kafelki"}" title="Kafelki"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Kafelki</span></button><button data-v="lista" aria-pressed="${VIEW==="lista"}" title="Lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg><span>Lista</span></button></div></div>
-  </div><div class="dz" role="group" aria-label="Dział fizyki">${["",...DZIALY].map(d=>`<button aria-pressed="${d?"false":"true"}" data-d="${d}">${d?d:"Wszystkie działy"}</button>`).join("")}</div></div></div></section>
+  </div></div></div></section>
  <section class="sec alt zlist"><div class="wrap">
   
   <p class="zcnt" aria-live="polite"></p><ul class="grid" id="zg"></ul><ul class="list" id="zl"></ul>
@@ -165,9 +176,9 @@ function renderCatalog(tasks){const c=$("catalog");const cur=route&&tasks.some(t
   c.querySelectorAll(".kcb,.krb").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(cur===id){c.classList.remove("on");return}location.hash="#"+id})};
  $("q").oninput=e=>{q=e.target.value;apply()};$("sort").onchange=e=>{so=e.target.value;apply()};
  c.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{fg=b.dataset.g;c.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));apply()});
- c.querySelectorAll(".dz button").forEach(b=>b.onclick=()=>{fd=b.dataset.d;c.querySelectorAll(".dz button").forEach(x=>x.setAttribute("aria-pressed",x===b));apply()});
+ $("dz").onchange=e=>{fd=e.target.value;apply()};
  c.querySelectorAll(".vt button").forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;try{localStorage.setItem("lab-widok2",VIEW)}catch(e){}c.querySelectorAll(".vt button").forEach(x=>x.setAttribute("aria-pressed",x===b));apply()});
- $("clr").onclick=()=>{q="";fg="";fd="";$("q").value="";c.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.g===""));c.querySelectorAll(".dz button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.d===""));apply()};
+ $("clr").onclick=()=>{q="";fg="";fd="";$("q").value="";c.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.g===""));$("dz").value="";apply()};
  apply()}
 // ukryte:true — zadanie znika z katalogu, strony głównej i liczników, ale działa z bezpośredniego linku (testy, praca nad nim)
 const widoczne=()=>(window.LAB_TASKS||[]).filter(t=>!t.ukryte);
