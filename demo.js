@@ -42,8 +42,7 @@ html.demo,html.demo *{cursor:none!important}
 #dend .old{margin-top:22px;font:500 clamp(16px,2vw,26px) "Outfit","Archivo",system-ui,sans-serif;color:rgba(255,255,255,.82);text-align:center;opacity:0;transform:translateY(12px);transition:opacity .6s 1.1s,transform .6s 1.1s}
 #dend.go .ds{opacity:1;transform:none}
 
-#dcap{position:fixed;left:50%;bottom:34px;transform:translate(-50%,16px) scale(.96);z-index:2147483645;display:flex;align-items:center;gap:12px;padding:15px 28px 15px 22px;border-radius:999px;background:rgba(16,28,44,.95);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 40px rgba(8,18,32,.45);color:#fff;font:600 22px "Outfit","Archivo",system-ui,sans-serif;letter-spacing:.005em;white-space:nowrap;opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.3,1.2);pointer-events:none}
-#dcap::before{content:"";width:11px;height:11px;border-radius:50%;background:#4b8bff;box-shadow:0 0 0 5px rgba(75,139,255,.25);flex:none}
+#dcap{position:fixed;left:50%;top:78px;transform:translate(-50%,-16px) scale(.96);z-index:2147483645;padding:15px 30px;border-radius:999px;background:rgba(16,28,44,.95);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 40px rgba(8,18,32,.45);color:#fff;font:600 22px "Outfit","Archivo",system-ui,sans-serif;letter-spacing:.005em;white-space:nowrap;opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.3,1.2);pointer-events:none}
 #dcap.on{opacity:1;transform:translate(-50%,0) scale(1)}`;
 document.head.appendChild(css);
 let cx=innerWidth/2,cy=innerHeight/2,cur,cap;
@@ -61,7 +60,7 @@ function pz(s,ms){/* lekkie zbliżenie całego widoku wokół kursora */const t=
   zEls.forEach(e=>{const r=e.getBoundingClientRect();e.style.transition=t;e.style.transformOrigin=`${cx-r.left}px ${cy-r.top}px`;e.style.transform=`scale(${s})`})}
  else zEls.forEach(e=>{e.style.transition=t;e.style.transform=""});
  return wait(ms)}
-async function tap(e,ms,z=true){if(!e)return;if(zP)await zP;await to(e,ms);if(z)await pz(1.075,320);cur.classList.add("down");const r=document.createElement("div");r.className="dring";r.style.left=cx+"px";r.style.top=cy+"px";document.body.appendChild(r);setTimeout(()=>r.remove(),600);await wait(80);cur.classList.remove("down");e.click();await wait(90);if(z)zP=pz(1,520).then(()=>{zP=null})}
+async function tap(e,ms,z=false){if(!e)return;if(zP)await zP;await to(e,ms);if(z){await pz(1.2,750);await wait(250)}cur.classList.add("down");const r=document.createElement("div");r.className="dring";r.style.left=cx+"px";r.style.top=cy+"px";document.body.appendChild(r);setTimeout(()=>r.remove(),600);await wait(80);cur.classList.remove("down");e.click();await wait(90);if(z){await wait(500);zP=pz(1,850).then(()=>{zP=null})}}
 function say(t,ms){cap.classList.remove("on");void cap.offsetWidth;cap.textContent=t;cap.classList.add("on");clearTimeout(cap._h);if(ms)cap._h=setTimeout(()=>cap.classList.remove("on"),ms)}
 // suwak: kursor chwyta gałkę i przesuwa ją do wartości v (jak prawdziwe przeciąganie: pointerdown → input → pointerup)
 async function slide(inp,v,ms=1200){if(!inp)return;inp.scrollIntoView({block:"nearest"});const b=inp.getBoundingClientRect(),mn=+inp.min,mx=+inp.max,px=val=>b.left+8+(b.width-16)*(val-mn)/(mx-mn),y=b.top+b.height/2;
@@ -84,12 +83,12 @@ function catTarget(){const c=CAT(),top=c.getBoundingClientRect().top,st=c.scroll
  return Math.max(0,Math.min(pY-nav-14,r2+120-c.clientHeight))}
 async function catalog(){mk();CAT().scrollTop=0;await wait(250);say("LaboClass — doświadczenia z fizyki w 3D",2400);
  move(innerWidth*.5,innerHeight*.55,1400);await scrollCat(catTarget(),1500);await wait(160);say("Zadania z Olimpiady Fizycznej i matury",1800);
- const card=$('#zg .kc');await tap(card.querySelector(".kprev"),560);say("Treść zadania jednym kliknięciem",1700);await wait(930);
+ const card=$('#zg .kc');say("Treść zadania jednym kliknięciem",2600);await tap(card.querySelector(".kprev"),560,1);await wait(930);
  setPh(1);clean();await tap(await el("#prevGo"),480)}
 async function cd(){mk();await wait(430);say("Przewodnik 3D prowadzi krok po kroku",2200);
- await tap(await el("#goTour",12000),520);await wait(810);
- for(let i=0;i<4;i++){const a=await el("#tAct",500);if(a&&!a.disabled){if(!cd.s){cd.s=1;say("Pokazuje, co masz zrobić w układzie",2200)}await tap(a,400);await wait(1180)}else await wait(500);
-  await tap(await el("#tNext"),400,false);await wait(500)}
+ await tap(await el("#goTour",12000),520,1);await wait(810);
+ for(let i=0;i<4;i++){const a=await el("#tAct",500);if(a&&!a.disabled){if(!cd.s){cd.s=1;say("Pokazuje, co masz zrobić w układzie",2200);await tap(a,400,1)}else await tap(a,400);await wait(1180)}else await wait(500);
+  await tap(await el("#tNext"),400);await wait(500)}
  setPh(2);clean();say("Kolejne doświadczenie",1500);await tap(await el("#bZad"),520);await wait(560);
  const c=CAT(),k=[...c.querySelectorAll("#zg .kc")].find(x=>/kulki/i.test(x.textContent));
  if(k){const y=Math.max(0,k.getBoundingClientRect().top-c.getBoundingClientRect().top+c.scrollTop-c.clientHeight*.35);move(innerWidth*.5,innerHeight*.5,900);await scrollCat(y,900);await wait(120);await tap(k.querySelector(".krun"),480)}
@@ -100,8 +99,8 @@ async function kulka(){mk();await wait(430);say("Sterujesz sam: suwaki, przełą
  say("Suwakami ustawiasz układ",1900);await slide(await el(sliderBy(/Plastelina/)),0.05,850);await wait(160);
  await slide(await el(sliderBy(/Kulka/)),0.36,850);await wait(120);
  say("Obracasz scenę, jak chcesz",1500);await orbit(-.55,.12,.85,1150);
- say("Kulka toczy się według prawdziwej fizyki",2000);await tap(await el(byText("#slActs button",/Puść kulkę/)),480);await wait(1550);
- say("Podnosisz kalkę i mierzysz ślad",2400);await tap(await el(byText("#slActs button",/kalk/i)),480);await wait(500);
+ say("Kulka toczy się według prawdziwej fizyki",2000);await tap(await el(byText("#slActs button",/Puść kulkę/)),480,1);await wait(1550);
+ say("Podnosisz kalkę i mierzysz ślad",2400);await tap(await el(byText("#slActs button",/kalk/i)),480,1);await wait(500);
  const vb=[...document.querySelectorAll("#views button")];if(vb[1]){await tap(vb[1],480);await wait(810)}
  say("Mierzysz sam: papier milimetrowy",2000);await tap(await el(byText("#slActs button",/Paski/)),480);await wait(370);
  await orbit(.7,-.1,.95,1250);await wait(190);
