@@ -108,7 +108,7 @@ async function kulka(){mk();await wait(430);say("Sam ustawia układ i steruje ka
  await tap(await el(byText("#slActs button",/Paski/)),480);await wait(370);
  await orbit(.7,-.1,.95,1250);await wait(190);
  setPh(3);await outro()}
-const endHTML=()=>`<div><div class="w">${[..."Labo"].map(c=>`<span>${c}</span>`).join("")+[..."Class"].map(c=>`<span class="c">${c}</span>`).join("")}</div><div class="ds"><div class="dp">Nie masz pracowni fizycznej?</div><div class="dq">Masz LaboClass. Interaktywnie. Sprawnie. Skutecznie.</div><div class="du">laboclass.pl</div></div></div>`;
+const endHTML=()=>`<div><div class="w">${[..."Labo"].map(c=>`<span>${c}</span>`).join("")+[..."Class"].map(c=>`<span class="c">${c}</span>`).join("")}</div><div class="ds"><div class="dp">Brakuje sprzętu albo czasu na doświadczenia?</div><div class="dq">Masz LaboClass. Interaktywnie. Sprawnie. Skutecznie.</div><div class="du">www.laboclass.pl</div></div></div>`;
 async function outro(){cap.classList.remove("on");await move(innerWidth*.5,innerHeight*.5,600);cur.classList.add("down");await wait(120);cur.classList.remove("down");
  const d=document.createElement("div");d.id="dend";d.style.setProperty("--x",cx+"px");d.style.setProperty("--y",cy+"px");
  d.innerHTML=endHTML();
