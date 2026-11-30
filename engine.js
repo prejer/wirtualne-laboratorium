@@ -286,7 +286,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.82";
+const VERSION="0.99.83";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -580,13 +580,13 @@ function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length
   </div></div></section>
  <section class="sec prob"><div class="wrap probin">
   <div class="probh"><h2>Doświadczenia decydują o wyniku. A ćwiczy się je najrzadziej.</h2>
-   <p>Na Olimpiadzie Fizycznej trzeba samemu zmierzyć, odczytać skalę i oszacować niepewność. Matura rozszerzona sprawdza, czy rozumiesz pomiar i umiesz opracować dane. Tymczasem w szkole zestawów brakuje, a czasu na lekcji wystarcza najwyżej na pokaz.</p>
-   <p class="probs"><b>LaboClass to pracownia, w której wynik zależy od Twojego pomiaru.</b> Otwarta zawsze, gdy potrzebujesz poćwiczyć: przed zawodami, przed sprawdzianem albo wieczorem w domu. Wystarczy przeglądarka.</p></div>
+   <p>Na Olimpiadzie Fizycznej trzeba samemu zmierzyć, odczytać skalę i oszacować niepewność. Matura rozszerzona sprawdza, czy rozumiesz pomiar i umiesz opracować dane. Tymczasem w szkole zestawów brakuje, a czasu na lekcji wystarcza najwyżej na pokaz.</p></div>
   <ul class="probl" aria-label="Najczęstsze przeszkody">
    <li class="bb1"><b>Brak sprzętu</b><span>w szkolnej pracowni</span></li>
    <li class="bb2"><b>Brak czasu</b><span>na rozstawienie układu</span></li>
    <li class="bb3"><b>Gotowe wyniki</b><span>zamiast pomiaru</span></li>
   </ul>
+  <p class="probs"><b>LaboClass to pracownia, w której wynik zależy od Twojego pomiaru.</b> Otwarta zawsze, gdy potrzebujesz poćwiczyć: przed zawodami, przed sprawdzianem albo wieczorem w domu. Wystarczy przeglądarka.</p>
  </div></section>
  <section class="sec kroki" id="jak"><div class="wrap">
   <h2>Jak to działa</h2>

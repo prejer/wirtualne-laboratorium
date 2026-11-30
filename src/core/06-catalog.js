@@ -86,13 +86,13 @@ function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length
   </div></div></section>
  <section class="sec prob"><div class="wrap probin">
   <div class="probh"><h2>Doświadczenia decydują o wyniku. A ćwiczy się je najrzadziej.</h2>
-   <p>Na Olimpiadzie Fizycznej trzeba samemu zmierzyć, odczytać skalę i oszacować niepewność. Matura rozszerzona sprawdza, czy rozumiesz pomiar i umiesz opracować dane. Tymczasem w szkole zestawów brakuje, a czasu na lekcji wystarcza najwyżej na pokaz.</p>
-   <p class="probs"><b>LaboClass to pracownia, w której wynik zależy od Twojego pomiaru.</b> Otwarta zawsze, gdy potrzebujesz poćwiczyć: przed zawodami, przed sprawdzianem albo wieczorem w domu. Wystarczy przeglądarka.</p></div>
+   <p>Na Olimpiadzie Fizycznej trzeba samemu zmierzyć, odczytać skalę i oszacować niepewność. Matura rozszerzona sprawdza, czy rozumiesz pomiar i umiesz opracować dane. Tymczasem w szkole zestawów brakuje, a czasu na lekcji wystarcza najwyżej na pokaz.</p></div>
   <ul class="probl" aria-label="Najczęstsze przeszkody">
    <li class="bb1"><b>Brak sprzętu</b><span>w szkolnej pracowni</span></li>
    <li class="bb2"><b>Brak czasu</b><span>na rozstawienie układu</span></li>
    <li class="bb3"><b>Gotowe wyniki</b><span>zamiast pomiaru</span></li>
   </ul>
+  <p class="probs"><b>LaboClass to pracownia, w której wynik zależy od Twojego pomiaru.</b> Otwarta zawsze, gdy potrzebujesz poćwiczyć: przed zawodami, przed sprawdzianem albo wieczorem w domu. Wystarczy przeglądarka.</p>
  </div></section>
  <section class="sec kroki" id="jak"><div class="wrap">
   <h2>Jak to działa</h2>
