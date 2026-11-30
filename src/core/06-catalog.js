@@ -6,9 +6,18 @@ function progressOf(id){let z=null;try{z=localStorage.getItem("lab-lastseed-"+id
 const grupaOf=t=>t.id.startsWith("lo-")?"lo":"of";
 // „LXV OF · II etap · 2015/16” → „LXV OF, II etap, 2015/16”; „Liceum · matura rozszerzona · V.8” → „Podstawa programowa, punkt V.8”
 function edycja(t){const k=t.kicker||"";if(grupaOf(t)==="lo"){const m=k.match(/([IVX]+\.\d+)\s*$/);return m?"Podstawa programowa, punkt "+m[1]:"Podstawa programowa"}return k.replace(/ · /g,", ")}
+// ikonki działów (linia 1,6 px, 16×16) i źródła zadania
+const ic=p=>`<svg viewBox="0 0 16 16" aria-hidden="true">${p}</svg>`;
+const DZI={mechanika:ic('<path d="M3 12.5h10"/><path d="M5 12.5 9.5 4"/><circle cx="10.5" cy="9.5" r="2"/>'),
+ drgania:ic('<path d="M1.5 8c1.2-4 2.3-4 3.3 0s2.1 4 3.2 0 2.1-4 3.2 0 2.1 4 3.3 0"/>'),
+ optyka:ic('<path d="M1.5 9.5 8 6l6.5 2"/><path d="M8 2v12" stroke-dasharray="1.5 1.5"/>'),
+ "elektryczność":ic('<path d="M9 1.5 4 9h4l-1 5.5L12 7H8z"/>'),
+ ksiazka:ic('<path d="M8 4.2C6.5 3 4.5 2.8 2.5 3.2v9.6c2-.4 4 0 5.5 1.2 1.5-1.2 3.5-1.6 5.5-1.2V3.2c-2-.4-4-.2-5.5 1z"/><path d="M8 4.2V14"/>'),
+ zrodlo:ic('<rect x="2.5" y="3" width="11" height="10.5" rx="1.5"/><path d="M2.5 6.5h11M5.5 1.5v3M10.5 1.5v3"/>')};
 function card(t){const p=progressOf(t.id),g=grupaOf(t);
  return`<li class="kc" data-g="${g}" data-dz="${(t.dzial||[]).join(" ")}"><button class="kcb" data-id="${t.id}"><span class="kimg"><img src="img/zadania/${t.id}.jpg?v=${VERSION}" alt="" loading="lazy" width="960" height="600"></span>
-  <span class="kbody"><span class="ktop"><span class="kgr ${g}">${GRUPY[g].n}</span><span class="kdz">${(t.dzial||[]).join(", ")}</span></span><span class="ktit">${esc(t.title)}</span><span class="kmeta">${esc(edycja(t))}</span><span class="kdesc">${esc(t.desc)}</span></span></button><div class="kact"><button class="krun" data-id="${t.id}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>Uruchom</button><button class="kprev" data-id="${t.id}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h6l2.5 2.5v8.5h-8.5z"/><path d="M6.5 7.5h4M6.5 10h4"/></svg>Treść zadania</button></div></li>`}
+  <span class="kbody"><span class="kgr ${g}">${GRUPY[g].n}</span><span class="ktit">${esc(t.title)}</span>
+  <span class="kinfo"><span class="kdz">${(t.dzial||[]).map(d=>`<span>${DZI[d]||""}${d}</span>`).join("")}</span><span class="ksrc">${g==="lo"?DZI.ksiazka:DZI.zrodlo}${esc(edycja(t))}</span></span></span></button><div class="kact"><button class="krun" data-id="${t.id}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>Uruchom</button><button class="kprev" data-id="${t.id}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h6l2.5 2.5v8.5h-8.5z"/><path d="M6.5 7.5h4M6.5 10h4"/></svg>Treść zadania</button></div></li>`}
 const odm=n=>{const d=n%10,dd=n%100;return n===1?"doświadczenie":d>=2&&d<=4&&!(dd>=12&&dd<=14)?"doświadczenia":"doświadczeń"};
 const PRZ='<i class="prz" title="To doświadczenie ma przewodnik 3D krok po kroku"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z"/></svg>Przewodnik 3D</i>';
 // karty „Wkrótce”: daty i tematy do aktualizowania tutaj (to zapowiedź dla odwiedzających — trzymaj się terminów albo je przesuń)
