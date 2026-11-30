@@ -536,10 +536,10 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 .brand{gap:0}.brand span{font-family:"Nunito",system-ui,sans-serif;font-size:25px;font-weight:800;letter-spacing:-.01em;color:#1f3d63;line-height:1}.brand b{font-weight:500;color:#1f3d63}
 /* filtry: kategoria i dział z lewej, kolejność i widok z prawej */
 .zpanel .tr{flex:1 1 100%;justify-content:flex-start;margin-left:0}.zpanel .tr label:has(#sort){margin-left:auto}
-/* nagłówek katalogu: miękkie niebieskie plamy światła (warstwa przycięta do nagłówka; panel filtrów może wystawać) */
-#catalog .zhead{position:relative;background:#fff!important}
-#catalog .zhead::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 260px at 82% 18%,rgba(47,98,198,.28),transparent 72%),radial-gradient(circle 200px at 94% 85%,rgba(120,170,230,.34),transparent 72%),radial-gradient(circle 150px at 68% 75%,rgba(31,61,99,.14),transparent 72%)}
+/* nagłówek katalogu: jednolity niebieski gradient odróżnia go od listy; tytuł w Nunito jak logo */
+#catalog .zhead{background:linear-gradient(135deg,#e6eefa 0%,#f1f5fc 55%,#dce7f7 100%)!important;border-bottom:1px solid #d3deee}
 #catalog .zhead .wrap{position:relative}.zban{display:none}
+.ztop h1{font-family:"Nunito","Archivo",system-ui,sans-serif;font-weight:800;letter-spacing:-.015em;color:#1f3d63}
 </style>
 </head>
 <body>
@@ -560,7 +560,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.56";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.56";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.57";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.57";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");
