@@ -109,26 +109,21 @@ function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length
   <div class="kcta"><button class="b bplay" data-go="of56-2-led-cd">Przejdź do laboratorium</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div>
  </div></section>
  <section class="sec alt dkogo"><div class="wrap"><div class="sech2"><h2>Dla kogo</h2><a class="b" href="#oferta" data-p="oferta">Zobacz ofertę</a></div><div class="cols3">${kogoHTML(nOf)}</div></div></section>
- <section class="sec ctasec"><div class="wrap"><div class="band"><div><h2>Porozmawiajmy o Twoich zajęciach</h2><p>Odpowiemy na pytania i pokażemy doświadczenia na żywo.</p></div><a class="b" href="#kontakt" data-p="kontakt">Przejdź do kontaktu</a></div></div></section>
+ <section class="sec ctasec"><div class="wrap"><div class="band"><div><h2>Porozmawiajmy o Twoich zajęciach</h2><p>Napisz, czego potrzebujesz. Odpowiemy i dopasujemy dostęp do Twoich zajęć.</p></div><a class="b" href="#kontakt" data-p="kontakt">Przejdź do kontaktu</a></div></div></section>
  ${footHTML()}</div>`}
 function szkolyHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;
  return`<div class="site">${navHTML(cur,"oferta")}
- <section class="zhead"><div class="wrap"><h1>Oferta</h1><p>Pracownia fizyczna na Twoje zajęcia: w szkole, na kółku olimpijskim, na korepetycjach stacjonarnych i online. Działa w przeglądarce, bez zakupu sprzętu i bez przygotowywania stanowisk.</p>
-  <div class="hb"><a class="b" href="#kontakt" data-p="kontakt">Umów pokaz</a><a class="b b2" href="#zadania" data-p="zadania">Zobacz doświadczenia</a></div></div></section>
+ <section class="zhead"><div class="wrap"><h1>Oferta</h1><p>Pracownia fizyczna na Twoje zajęcia: w szkole, na kółku olimpijskim, na korepetycjach stacjonarnych i online. Działa w przeglądarce, bez zakupu sprzętu i bez przygotowywania stanowisk.</p></div></section>
  <section class="sec ofkogo"><div class="wrap"><h2>Dla kogo</h2><div class="cols3">${kogoHTML(nOf)}</div></div></section>
  <section class="sec alt dkogo ofwave"><div class="wrap"><h2>Co dostajesz</h2><ul class="ofeat"><li><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span><b>Doświadczenia z matury rozszerzonej</b><span>Wymagania doświadczalne z podstawy programowej, każde z odnośnikiem do jej punktu.</span></li><li><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6"/></svg></span><b>Zadania z Olimpiady Fizycznej</b><span>Ten sam sprzęt i ta sama fizyka co w rozwiązaniach Komitetu, razem z pułapkami pomiarowymi.</span></li><li><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/></svg></span><b>Uczeń mierzy sam</b><span>Aplikacja nie podaje wyniku. Przyrządy mają rozdzielczość i szum prawdziwych, więc liczy się niepewność.</span></li><li><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></span><b>Tryb Nauka</b><span>Siły, promienie, energia i ukryte parametry zestawu. Idealne do omówienia wyników po pomiarze.</span></li><li><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><b>Jeden zestaw dla całej grupy</b><span>Każdy zestaw ma kod w adresie. Wysyłasz link i wszyscy mierzą na tych samych przyrządach.</span></li><li><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></span><b>Bez instalacji</b><span>Chrome, Edge, Firefox i Safari na komputerze. Wersja na tablety jest w przygotowaniu.</span></li></ul></div></section>
- <section class="sec ofstart"><div class="wrap"><h2>Jak zacząć</h2><ol class="ofsteps">
-  <li><span class="kn">1</span><h3>Napisz do nas</h3><p>Kilka zdań wystarczy: szkoła, firma, kółko czy własne korepetycje, ilu uczniów i jakie zajęcia.</p></li>
-  <li><span class="kn">2</span><h3>Pokaz online</h3><p>Pokażemy wybrane doświadczenia na żywo i odpowiemy na pytania o program i organizację zajęć.</p></li>
-  <li><span class="kn">3</span><h3>Uczniowie mierzą</h3><p>Ustalimy zakres doświadczeń i dostęp dopasowany do Twoich zajęć. Możesz zaczynać od następnej lekcji.</p></li></ol></div></section>
- <section class="sec alt dkogo ofwave"><div class="wrap faqw"><h2>Najczęstsze pytania</h2><div class="faq">
+ <section class="sec offaq"><div class="wrap faqw"><h2>Najczęstsze pytania</h2><div class="faq">
   <details><summary>Czy to oferta także dla prywatnego korepetytora?</summary><p>Tak. Dostęp dopasujemy do liczby uczniów, od jednej osoby po całą szkołę.</p></details>
   <details><summary>Czy trzeba coś instalować?</summary><p>Nie. Wystarczy przeglądarka na komputerze. Laboratorium można też dodać jako aplikację na pulpit.</p></details>
   <details><summary>Czy działa na tabletach i telefonach?</summary><p>Pełna wersja działa na komputerach. Wersja na tablety jest w przygotowaniu, a stronę i listę doświadczeń można już przeglądać na telefonie.</p></details>
   <details><summary>Czy każdy uczeń dostaje te same wyniki?</summary><p>Nie, jeśli tego nie chcesz. Każdy zestaw ma lekko inne parametry, jak prawdziwe przyrządy. Gdy grupa ma mierzyć ten sam zestaw, wystarczy wysłać jeden link.</p></details>
   <details><summary>Czy doświadczenia są zgodne z podstawą programową?</summary><p>Tak. Doświadczenia licealne odpowiadają wymaganiom doświadczalnym z podstawy programowej z fizyki dla zakresu rozszerzonego (2024). Przy każdym podany jest punkt podstawy.</p></details>
   <details><summary>Skąd pochodzą zadania olimpijskie?</summary><p>To zadania doświadczalne II etapu Olimpiady Fizycznej. Układy odtworzyliśmy według opublikowanych rozwiązań Komitetu Głównego Olimpiady Fizycznej.</p></details></div></div></section>
- <section class="sec ctasec"><div class="wrap"><div class="band"><div><h2>Porozmawiajmy o Twoich zajęciach</h2><p>Odpowiemy na pytania i pokażemy doświadczenia na żywo.</p></div><a class="b" href="#kontakt" data-p="kontakt">Przejdź do kontaktu</a></div></div></section>
+ <section class="sec ctasec"><div class="wrap"><div class="band"><div><h2>Porozmawiajmy o Twoich zajęciach</h2><p>Napisz, czego potrzebujesz. Odpowiemy i dopasujemy dostęp do Twoich zajęć.</p></div><a class="b" href="#kontakt" data-p="kontakt">Przejdź do kontaktu</a></div></div></section>
  ${footHTML()}</div>`}
 function oprojHTML(tasks,cur){return`<div class="site">${navHTML(cur,"o-projekcie")}
  <section class="zhead"><div class="wrap"><h1>O projekcie</h1><p>LaboClass powstał z prostej obserwacji: z fizyki doświadczalnej najwięcej uczy samodzielny pomiar, a do prawdziwej pracowni nie każdy ma dostęp.</p></div></section>
@@ -143,7 +138,7 @@ function oprojHTML(tasks,cur){return`<div class="site">${navHTML(cur,"o-projekci
   <div class="hb"><a class="b" href="#zadania" data-p="zadania">Otwórz doświadczenia</a><a class="b b2" href="#kontakt" data-p="kontakt">Napisz do nas</a></div></div></section>
  ${footHTML()}</div>`}
 function kontaktHTML(tasks,cur){return`<div class="site">${navHTML(cur,"kontakt")}
- <section class="zhead"><div class="wrap"><h1>Kontakt</h1><p>Pytania o doświadczenia, pokaz dla szkoły albo współpracę z firmą korepetytorską — napisz, odpowiemy.</p></div></section>
+ <section class="zhead"><div class="wrap"><h1>Kontakt</h1><p>Pytania o doświadczenia, dostęp dla szkoły albo współpracę z firmą korepetytorską — napisz, odpowiemy.</p></div></section>
  <section class="sec"><div class="wrap kgrid"><form class="kform" id="kform" novalidate>
   <div class="frow2"><label>Imię i nazwisko<input name="imie" autocomplete="name" required></label><label>E-mail<input name="email" type="email" autocomplete="email" required></label></div>
   <div class="frow2"><label>Kim jesteś<select name="kto"><option>Szkoła</option><option>Firma korepetytorska</option><option>Nauczyciel</option><option>Uczeń</option><option>Inne</option></select></label><label><span>Szkoła lub firma <span class="opt">(opcjonalnie)</span></span><input name="org" autocomplete="organization"></label></div>
@@ -151,7 +146,7 @@ function kontaktHTML(tasks,cur){return`<div class="site">${navHTML(cur,"kontakt"
   <p class="ferr" id="ferr" role="alert" hidden></p>
   <button class="b" type="submit">Wyślij wiadomość</button>
   <p class="fnote">${KONTAKT?"Po kliknięciu otworzy się Twój program pocztowy z gotową wiadomością.":"Formularz uruchomimy wkrótce. Do tego czasu odezwij się przez osobę, która przesłała Ci link."}</p></form>
-  <aside class="kside"><div class="tile"><h3>Pokaz dla szkoły lub firmy</h3><p>W wiadomości podaj, ilu uczniów i jakie zajęcia planujesz — przygotujemy pokaz dopasowany do programu.</p></div>
+  <aside class="kside"><div class="tile"><h3>Dostęp dla szkoły lub firmy</h3><p>W wiadomości podaj, ilu uczniów i jakie zajęcia planujesz. Dopasujemy dostęp do Twojego programu.</p></div>
   ${KONTAKT?`<div class="tile"><h3>E-mail</h3><p><a href="mailto:${KONTAKT}">${KONTAKT}</a></p></div>`:""}</aside></div></section>
  ${footHTML()}</div>`}
 let VIEW="kafelki";try{VIEW=localStorage.getItem("lab-widok2")||"kafelki"}catch(e){}   // nowy klucz: domyślnie siatka także u tych, którzy wcześniej wybrali listę
