@@ -150,7 +150,7 @@ const TOURDEF={exit(){},
  plot:()=>{if(TR.ph==="kin"||TR.ph==="wyn"&&TR.rk.length){const P2=TR.rk.map(q=>[q.y,q.dA]);return{pts:P2,fit:fitL(P2),xl:"y [cm]",yl:"ΔA [cm]"}}const P2=TR.rs.map(q=>[q.y,q.x]);return{pts:P2,fit:fitL(P2),xl:"y [cm]",yl:"x_gr [cm]"}},
  steps:[
  {title:"Układ pomiarowy",cam:camAll,enter(){TR.ph="wstep";TR.rs=[];TR.rk=[];tapeOnBar=false;setY(4.8)},
-  pokaz(D,c,viz){viz.ring(c,D,add(anchor(),V(0,0,0.02)),"węzeł na poprzeczce","#1f3d63",10);viz.ring(c,D,V(tubeX+0.15,TUBEY,TUBEZ),"rurka w ściskach","#1f3d63",12);viz.ring(c,D,nutPos(),"nakrętka","#1f3d63",12);viz.ring(c,D,V(0.3,-0.019,0),"miarka","#1f3d63",10)},
+  pokaz(D,c,viz){viz.ring(c,D,add(anchor(),V(0,0,0.02)),"węzeł na poprzeczce","#1668e3",10);viz.ring(c,D,V(tubeX+0.15,TUBEY,TUBEZ),"rurka w ściskach","#1668e3",12);viz.ring(c,D,nutPos(),"nakrętka","#1668e3",12);viz.ring(c,D,V(0.3,-0.019,0),"miarka","#1668e3",10)},
   text:`<p>Wstążka z nakrętką na końcu to wahadło przywiązane do poprzeczki statywu. Rurkę mocujemy ściskami przy krawędzi stołu tak, żeby wstążka opierała się o nią tuż nad nakrętką — rurka odchyla wahadło w bok o $y$.</p><p>Wychylamy nakrętkę wzdłuż rurki o $x$: wstążka trze wtedy o rurkę. Z tego, przy jakim $x$ nakrętka jeszcze stoi i jak szybko gasną wahnięcia, wyznaczymy oba współczynniki tarcia.</p>`},
  {title:"Czysta rurka",cam:camTube,enter(){dirty=true},
   ruch:{label:"Przetrzyj rurkę",start(){dirty=false},tick:()=>true},

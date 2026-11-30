@@ -57,7 +57,7 @@ const TOURDEF={exit(){job=null},
  plot:()=>{if(TR.ph==="amp")return null;const P2=TR.rl.map(q=>[q.L/100,q.T2]);return{pts:P2,fit:fitL(P2),xl:"L [m]",yl:"T² [s²]"}},
  steps:[
  {title:"Układ pomiarowy",cam:camAll,enter(){job=null;TR.ph="wstep";TR.ra=[];TR.rl=[];st.L=0.8;st.th=0;st.om=0;st.run=false;st.t=0},
-  pokaz(D,c,viz){viz.ring(c,D,PIV,"zaczep nici","#1f3d63",10);viz.ring(c,D,bob(),"kulka","#1f3d63",12);viz.ring(c,D,V(0.16,-0.07,0),"stoper","#1f3d63",12);viz.ring(c,D,add(PIV,V(0.014,0.003,-0.35)),"taśma miernicza","#1f3d63",10)},
+  pokaz(D,c,viz){viz.ring(c,D,PIV,"zaczep nici","#1668e3",10);viz.ring(c,D,bob(),"kulka","#1668e3",12);viz.ring(c,D,V(0.16,-0.07,0),"stoper","#1668e3",12);viz.ring(c,D,add(PIV,V(0.014,0.003,-0.35)),"taśma miernicza","#1668e3",10)},
   text:`<p>Stalowa kulka wisi na nici zaciśniętej na końcu poprzeczki statywu. Obok nici zwisa taśma miernicza z zerem przy zacisku, a na stole leży stoper.</p><p>Wahadło odchylamy o niewielki kąt i mierzymy czas wielu wahnięć. Z zależności okresu od długości wyznaczymy $g$.</p>`},
  {title:"Długość wahadła L",cam:camBob,pokaz:showL,enter(){job=null},
   reka:"Odczytaj na taśmie, na wysokości której kreski jest górny brzeg kulki, i dodaj promień kulki (12 mm).",

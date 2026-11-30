@@ -64,11 +64,11 @@ const DL=[0.24,0.21,0.18,0.15,0.12];
 // znaczniki w scenie
 const topZ=()=>Math.max(P.h,0.0007);
 function showL(D,c,viz){const M=mech(),xo=BX+BW/2+0.004;viz.dim(c,D,V(xo,YC,topZ()+0.002),V(xo,YC+st.L,-M.sag(st.L)+topZ()+0.002),"L = "+F(st.L*100,1)+" cm","#c8372d");
- viz.ring(c,D,V(BX,YC,topZ()),"krawędź klocka — zero paska","#1f3d63",10)}
+ viz.ring(c,D,V(BX,YC,topZ()),"krawędź klocka — zero paska","#1668e3",10)}
 const clipP=()=>V(BX,YC+st.L-st.clipD,clip.z+topZ()+0.001);   // spinacz tam, gdzie naprawdę leży (z ugięciem i drganiem)
 // amplituda na papierze: pasmo „rozmycia” przy spinaczu ma szerokość 2a — zaznaczamy obie krawędzie
 function showA(D,c,viz){const M=mech(),x=st.L-st.clipD,y=YC+x,z0=-M.sag(x)+topZ(),A=aEnv*M.ph,xs=-0.033;
- viz.ring(c,D,clipP(),"spinacz","#1f3d63",9);
+ viz.ring(c,D,clipP(),"spinacz","#1668e3",9);
  if(A>0.0004&&!held)viz.dim(c,D,V(xs,y,z0-A),V(xs,y,z0+A),"2a = "+F(2*A*1000,1)+" mm","#c8372d")}
 const TOURDEF={exit(){q=0;qd=0},
  snap:()=>({L:st.L,clipD:st.clipD,q,qd,rows:TR.rows,ruler:st.ruler,lastDet,tAir:tAir-simT,tRel:tRel-simT,air:clip.air,cz:clip.z,cv:clip.v}),
@@ -77,7 +77,7 @@ const TOURDEF={exit(){q=0;qd=0},
  plot:()=>{const f=fitLog();return{pts:TR.rows.map(r=>[Math.log(r.L),Math.log(r.f)]),fit:f,xl:"ln(L / 1 m)",yl:"ln(f / 1 Hz)"}},
  steps:[
  {title:"Układ pomiarowy",cam:()=>({t:V(0,0.08,-0.02),yaw:2.2,pitch:0.38,dist:0.75}),enter(){TR.rows=[];st.ruler=false;q=0;qd=0;held=false;st.L=0.27;st.clipD=0.016},
-  pokaz(D,c,viz){viz.ring(c,D,V(0.012,-0.06,0.04),"klocek i ścisk","#1f3d63",16);viz.ring(c,D,clipP(),"spinacz","#1f3d63",10);viz.ring(c,D,V(-0.035,0.2,-0.03),"papier milimetrowy","#1f3d63",18)},
+  pokaz(D,c,viz){viz.ring(c,D,V(0.012,-0.06,0.04),"klocek i ścisk","#1668e3",16);viz.ring(c,D,clipP(),"spinacz","#1668e3",10);viz.ring(c,D,V(-0.035,0.2,-0.03),"papier milimetrowy","#1668e3",18)},
   text:`<p>Stalowy brzeszczot jest dociśnięty do krawędzi stołu drewnianym klockiem i ściskiem. Wystaje poza stół na długość <span class="fx">L</span> — ta część drga.</p><p>Na wolnym końcu leży spinacz biurowy. Za końcem stoi pudło z przyklejonym papierem milimetrowym: na jego tle odczytamy amplitudę drgań.</p>`},
  {title:"Długość części drgającej",cam:()=>({t:V(BX+0.02,YC+st.L*0.5,0.0),yaw:0.35,pitch:0.95,dist:0.5}),enter(){q=0;qd=0;st.ruler=false},pokaz(D,c,viz){if(st.ruler)showL(D,c,viz)},
   ruch:{label:"Przyłóż pasek papieru",start(){st.ruler=true},tick:()=>true},
@@ -85,7 +85,7 @@ const TOURDEF={exit(){q=0;qd=0},
   text:()=>`<p>W zestawie nie ma linijki — długość też mierzymy papierem milimetrowym. Pasek przykładamy zerem do krawędzi klocka i odczytujemy, gdzie kończy się brzeszczot.</p>${st.ruler?`<span class="tres">L = ${F(st.L*100,1)} cm</span>`:""}<p>Hipoteza z zadania: <span class="fx">f = A·L<sup>γ</sup></span>. Żeby ją sprawdzić, potrzebujemy częstości dla kilku długości.</p>`},
  {title:"Wzbudzamy drgania",cam:()=>camSide(0.45),nauka:true,enter(){st.ruler=false;q=0;qd=0},
   ruch:{label:"Odegnij i puść",start(){pluck()},tick:()=>simT-tRel>1.5},reka:"Złap koniec brzeszczotu, pociągnij go w dół o kilka centymetrów i puść.",
-  pokaz(D,c,viz){viz.ring(c,D,clipP(),"spinacz","#1f3d63",10)},
+  pokaz(D,c,viz){viz.ring(c,D,clipP(),"spinacz","#1668e3",10)},
   text:`<p>Odginamy koniec o około 4 cm i puszczamy. Od tej chwili nasłuchujemy: dopóki spinacz odbija się od brzeszczotu, słychać grzechotanie.</p><p>Dlaczego? Spinacz leży na brzeszczocie swobodnie. Gdy brzeszczot spada w dół z przyspieszeniem większym niż <span class="fx">g</span>, „ucieka” spod spinacza i spinacz na chwilę się odrywa.</p><p>Strzałki w trybie Nauka: fioletowa to przyspieszenie brzeszczotu, czerwona to <span class="fx">g</span>.</p>`},
  {title:"Amplituda maleje",cam:camEnd,nauka:true,pokaz:showA,enter(){q=0;qd=0},
   ruch:{label:"Puść i obserwuj do końca",start(){pluck()},tick:quiet},reka:"Odegnij i puść koniec. Patrz na koniec brzeszczotu na tle papieru i nasłuchuj — odczytaj szerokość pasma w chwili, gdy grzechotanie spinacza ucichnie.",

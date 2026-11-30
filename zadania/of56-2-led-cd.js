@@ -100,11 +100,11 @@ const hFit=()=>{const R=TR.res.filter(r=>r&&r.Ug!=null);if(R.length<2)return nul
 // odczyt z papieru milimetrowego (zero w x = −15 cm); znacznik jest w y = 0, krawędź papieru w y = −6,2 cm
 const rd=x=>(x+0.15)*100;const RY=-0.062;
 function showZero(D,c,viz){viz.line(c,D,LED(),V(0,0,0.0013),"#c8372d",true);viz.ring(c,D,V(0,0,0.0013),"punkt pod diodą","#c8372d",9);
- viz.line(c,D,V(0,0,0.0015),V(0,RY,0.0025),"#1f3d63",true);viz.ring(c,D,V(0,RY,0.0025),"odczyt: "+F(rd(0),1)+" cm","#1f3d63",9)}
-function showX(D,c,viz){const m=marker();showZero(D,c,viz);viz.line(c,D,V(m.x,0,0.0015),V(m.x,RY,0.0025),"#1f3d63",true);viz.ring(c,D,V(m.x,RY,0.0025),"odczyt: "+F(r1(rd(m.x)),1)+" cm","#1f3d63",9);
+ viz.line(c,D,V(0,0,0.0015),V(0,RY,0.0025),"#1668e3",true);viz.ring(c,D,V(0,RY,0.0025),"odczyt: "+F(rd(0),1)+" cm","#1668e3",9)}
+function showX(D,c,viz){const m=marker();showZero(D,c,viz);viz.line(c,D,V(m.x,0,0.0015),V(m.x,RY,0.0025),"#1668e3",true);viz.ring(c,D,V(m.x,RY,0.0025),"odczyt: "+F(r1(rd(m.x)),1)+" cm","#1668e3",9);
  viz.ring(c,D,m,"znacznik","#c8372d",8);viz.dim(c,D,V(0,-0.03,0.002),V(m.x,-0.03,0.002),"x = "+F(r1(r1(rd(m.x))-r1(rd(0))),1)+" cm","#c8372d")}
-function showH(D,c,viz){viz.dim(c,D,V(-0.012,0,0.0013),V(-0.012,0,st.H),"H = "+F(st.H*100,1)+" cm","#c8372d");viz.ring(c,D,LED(),"czubek diody","#1f3d63",9);viz.ring(c,D,V(0,0,0.0013),"powierzchnia płyty","#1f3d63",9)}
-function showMeters(D,c,viz){viz.ring(c,D,V(0.3,0.207,0.035),"woltomierz: "+(st.woltomierz===1?"U_D":st.woltomierz===2?"U_R":"odłączony"),"#1f3d63",18);viz.ring(c,D,V(-0.41,0.05,0.11),"U zasilacza","#1f3d63",18);viz.ring(c,D,V(-0.17,0.155,0.006),"opornik 460 Ω","#1f3d63",14)}
+function showH(D,c,viz){viz.dim(c,D,V(-0.012,0,0.0013),V(-0.012,0,st.H),"H = "+F(st.H*100,1)+" cm","#c8372d");viz.ring(c,D,LED(),"czubek diody","#1668e3",9);viz.ring(c,D,V(0,0,0.0013),"powierzchnia płyty","#1668e3",9)}
+function showMeters(D,c,viz){viz.ring(c,D,V(0.3,0.207,0.035),"woltomierz: "+(st.woltomierz===1?"U_D":st.woltomierz===2?"U_R":"odłączony"),"#1668e3",18);viz.ring(c,D,V(-0.41,0.05,0.11),"U zasilacza","#1668e3",18);viz.ring(c,D,V(-0.17,0.155,0.006),"opornik 460 Ω","#1668e3",14)}
 const TOURDEF={exit(){TR.slide=null;TR.follow=false},
  snap:()=>({st:{...st},TR:{ph:TR.ph,pts:TR.pts,res:TR.res,follow:TR.follow}}),restore(o){Object.assign(st,o.st);Object.assign(TR,o.TR);TR.slide=null;TR.res=TR.res.map(r=>r||undefined)},
  table:{cols:()=>TR.ph==="el"?["$I$ [mA]","$U_R$ [V]","$U_D$ [V]"]:["dioda","$x$ [cm]","$\\lambda_g$ [nm]","$U_g$ [V]"],
@@ -113,7 +113,7 @@ const TOURDEF={exit(){TR.slide=null;TR.follow=false},
   const R=TR.res.filter(r=>r&&r.Ug!=null);const P2=R.map(r=>[1e9/r.lam*1e-6,r.Ug]);return{pts:P2,fit:fit(P2),xl:"1/λ_g [1/µm]",yl:"napięcie progowe U_g [V]"}},
  steps:[
  {title:"Układ pomiarowy",cam:()=>({t:V(-0.05,0.08,0.1),yaw:0.55,pitch:0.42,dist:0.95}),enter(){TR.ph="wstep";TR.pts=[];TR.res=[];st.dioda=0;st.x=0.06;st.H=0.26;st.woltomierz=2;setI(0.005)},
-  pokaz(D,c,viz){viz.ring(c,D,LED(),"dioda","#1f3d63",12);viz.ring(c,D,cdC(),"płyta CD","#1f3d63",20);viz.ring(c,D,V(-0.17,0.155,0.006),"opornik 460 Ω","#1f3d63",14)},
+  pokaz(D,c,viz){viz.ring(c,D,LED(),"dioda","#1668e3",12);viz.ring(c,D,cdC(),"płyta CD","#1668e3",20);viz.ring(c,D,V(-0.17,0.155,0.006),"opornik 460 Ω","#1668e3",14)},
   text:`<p>Dioda LED jest przyklejona do statywu i świeci pionowo w dół na płytę CD. Ścieżki płyty są oddalone o $d=1{,}55\\ \\mu\\mathrm{m}$ — płyta działa jak odbiciowa siatka dyfrakcyjna.</p><p>Diodę zasila zasilacz przez opornik 460 Ω. Woltomierz przekładamy między opornikiem (z niego liczymy prąd) a diodą.</p>`},
  {title:"Punkt pod diodą",cam:camLin,pokaz:showZero,enter(){TR.follow=false},
   ruch:{label:"Przesuń znacznik pod diodę",start(){slideTo(0,1.5)},tick:slideStep},

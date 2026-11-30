@@ -94,14 +94,14 @@ function seria(){return{start(){TR.pts[st.dioda]=[];TR.seq={i:0,t:simT-1,ph:0}},
  else if(S.ph===1&&animStep()){animTo({x:xB(YS[S.i])+gauss()*0.0015},1.8);S.ph=2}
  else if(S.ph===2&&animStep()){rec();S.i++;S.ph=0;S.t=simT}return false}}}
 const seriaTxt=()=>{const S=TR.seq;if(!S)return"";const i=Math.min(S.i+1,YS.length);return`<span class="tres">pomiar ${i} z ${YS.length}: ${S.ph===1?"nowa odległość od płytki":S.ph===2?"szukam wygaszenia — "+jasTxt():"odczyt x i y"}</span>`};
-function showXY(D,c,viz){const L=LEDp(),q=V(L.x,L.y,0);viz.line(c,D,V(-0.03,0,0.0008),V(0.03,0,0.0008),"#1f3d63");viz.ring(c,D,V(0,0,0.0008),"środek płytki","#1f3d63",8);
+function showXY(D,c,viz){const L=LEDp(),q=V(L.x,L.y,0);viz.line(c,D,V(-0.03,0,0.0008),V(0.03,0,0.0008),"#1668e3");viz.ring(c,D,V(0,0,0.0008),"środek płytki","#1668e3",8);
  viz.dim(c,D,V(L.x,0.003,0.001),V(0,0.003,0.001),"x = "+F(r1(st.x*100),1)+" cm","#c8372d");viz.dim(c,D,V(L.x-0.004,L.y,0.001),V(L.x-0.004,0,0.001),"y = "+F(r1(st.y*100),1)+" cm","#c8372d");viz.ring(c,D,q,"dioda","#c8372d",8)}
 function showRays(D,c,viz){const L=LEDp(),Rf=add(C0,mul(eyeDir(),0.12)),a=Math.atan2(st.x,st.y);viz.line(c,D,L,C0,"rgba(230,120,40,.95)");viz.line(c,D,C0,Rf,"rgba(230,120,40,.95)");
  viz.line(c,D,C0,add(C0,V(0,-0.075,0)),"#555",true);viz.ring(c,D,add(C0,V(0,-0.075,0)),"normalna","#555",3);
  viz.arc(c,D,C0,V(0,-1,0),V(-1,0,0),a,0.022,"α","#c8372d");viz.arc(c,D,C0,V(0,-1,0),V(1,0,0),a,0.018,"α","#c8372d");
- const q=V(L.x,L.y,H0);viz.dim(c,D,V(L.x,-0.004,H0),V(0,-0.004,H0),"x","#1f3d63");viz.dim(c,D,q,V(L.x,0,H0),"y","#1f3d63");viz.ring(c,D,polC(),"polaryzator","#1f3d63",14)}
+ const q=V(L.x,L.y,H0);viz.dim(c,D,V(L.x,-0.004,H0),V(0,-0.004,H0),"x","#1668e3");viz.dim(c,D,q,V(L.x,0,H0),"y","#1668e3");viz.ring(c,D,polC(),"polaryzator","#1668e3",14)}
 function showPol(D,c,viz){const pc=polC(),pn=eyeDir(),h=nrm(cross(Z,pn)),cs=Math.cos(st.psi),sn=Math.sin(st.psi),eu=add(mul(h,cs),mul(Z,sn)),ev=add(mul(h,-sn),mul(Z,cs)),pp=(u,v)=>add(add(pc,mul(pn,0.002)),add(mul(eu,u),mul(ev,v)));
- const A=pp(-0.025,-0.015),B=pp(0.025,-0.015),C=V(B.x,B.y,A.z),ab=TR.ab;viz.line(c,D,A,B,"#c8372d");viz.dim(c,D,A,C,"a"+(ab?" = "+ab.a+" mm":""),"#1f3d63");viz.dim(c,D,C,B,"b"+(ab?" = "+ab.b+" mm":""),"#1f3d63")}
+ const A=pp(-0.025,-0.015),B=pp(0.025,-0.015),C=V(B.x,B.y,A.z),ab=TR.ab;viz.line(c,D,A,B,"#c8372d");viz.dim(c,D,A,C,"a"+(ab?" = "+ab.a+" mm":""),"#1668e3");viz.dim(c,D,C,B,"b"+(ab?" = "+ab.b+" mm":""),"#1668e3")}
 function recAB(){const L=50,a=Math.round(L*Math.cos(st.psi)),b=Math.round(L*Math.abs(Math.sin(st.psi)));TR.ab={a,b,beta:Math.atan(b/a)*180/Math.PI};return TR.ab}
 const jasTxt=()=>{const j=jasnosc();return j==null?"odblask poza płytką":`jasność odblasku: ${F(j,j<10?1:0)}% jasności bez polaryzatora`};
 const TOURDEF={exit(){TR.anim=null;TR.follow=null},
@@ -111,10 +111,10 @@ const TOURDEF={exit(){TR.anim=null;TR.follow=null},
  plot:()=>{if(TR.ph==="beta"||TR.ph==="wyn")return null;const P2=TR.pts[st.dioda].map(r=>[r.yc,r.xc]);return{pts:P2,fit:fit(P2),xl:"odległość od płytki y [cm]",yl:"odległość wzdłuż płytki x [cm]"}},
  steps:[
  {title:"Układ pomiarowy",cam:camAll,enter(){TR.follow=null;TR.ph="wstep";TR.pts=[[],[]];TR.n=[null,null];TR.ab=null;st.dioda=0;st.y=0.03;st.x=0.09;st.psi=0},
-  pokaz(D,c,viz){viz.ring(c,D,C0,"płytka krzemowa","#1f3d63",12);viz.ring(c,D,LEDp(),"dioda na baterii","#1f3d63",12);viz.ring(c,D,polC(),"polaryzator","#1f3d63",14);viz.ring(c,D,V(-0.15,-0.14,0),"papier milimetrowy","#1f3d63",10)},
+  pokaz(D,c,viz){viz.ring(c,D,C0,"płytka krzemowa","#1668e3",12);viz.ring(c,D,LEDp(),"dioda na baterii","#1668e3",12);viz.ring(c,D,polC(),"polaryzator","#1668e3",14);viz.ring(c,D,V(-0.15,-0.14,0),"papier milimetrowy","#1668e3",10)},
   text:`<p>Płytka krzemowa jest przyklejona do rolki taśmy, więc stoi pionowo. Dioda przyklejona do baterii świeci poziomo na płytkę, na tej samej wysokości.</p><p>Patrzymy nisko nad stołem na odblask diody w płytce — przez polaryzator.</p>`},
  {title:"Płytka równolegle do linii papieru",cam:()=>({t:V(0,-0.03,0),yaw:0,pitch:1.56,dist:0.2}),
-  pokaz(D,c,viz){viz.line(c,D,V(-0.05,0,0.0008),V(0.05,0,0.0008),"#c8372d");viz.ring(c,D,V(0,0,0.0008),"środek płytki: tu x = 0","#1f3d63",8)},
+  pokaz(D,c,viz){viz.line(c,D,V(-0.05,0,0.0008),V(0.05,0,0.0008),"#c8372d");viz.ring(c,D,V(0,0,0.0008),"środek płytki: tu x = 0","#1668e3",8)},
   text:`<p>Powierzchnię płytki ustawiamy wzdłuż linii papieru milimetrowego. Sprawdzamy to w odbiciu: linie papieru widziane w płytce muszą być równoległe do linii widzianych bezpośrednio.</p><p>Wtedy odległości $x$ (wzdłuż płytki, od jej środka) i $y$ (od płytki) odczytamy wprost z kratki.</p>`},
  {title:"Kąt Brewstera",cam:()=>({t:V(-0.04,-0.025,0.01),yaw:0,pitch:1.35,dist:0.36}),pokaz:showRays,
   text:()=>`<p>Pod kątem Brewstera promień odbity i załamany są prostopadłe: $\\alpha+\\beta=90^\\circ$. Z prawa Snella $\\sin\\alpha=n\\sin\\beta=n\\cos\\alpha$, więc</p>$$n=\\operatorname{tg}\\alpha=\\frac{x}{y}$$<p>Światło odbite pod tym kątem drga tylko równolegle do płytki, czyli pionowo. Polaryzator z poziomą osią całkowicie je wygasi.</p>`},

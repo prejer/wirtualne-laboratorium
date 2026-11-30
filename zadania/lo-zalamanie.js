@@ -63,7 +63,7 @@ const TOURDEF={exit(){job=null},
  plot:()=>{const P2=TR.rs.map(q=>[sd(q.b),sd(q.a)]);return{pts:P2,fit:fitL(P2),xl:"sin β",yl:"sin α"}},
  steps:[
  {title:"Układ pomiarowy",cam:camAll,enter(){job=null;TR.ph="wstep";TR.rs=[];TR.gr=null;st.phi=0;st.flip=true;st.laser=0},
-  pokaz(D,c,viz){viz.ring(c,D,add(O,V(0,0.03,0.01)),"półwalec z pleksi","#1f3d63",14);viz.ring(c,D,add(O,mul(dirA(st.phi),0.215)),"laser","#1f3d63",12);viz.ring(c,D,V(0.12,0.08,TD),"tarcza ze skalą","#1f3d63",12)},
+  pokaz(D,c,viz){viz.ring(c,D,add(O,V(0,0.03,0.01)),"półwalec z pleksi","#1668e3",14);viz.ring(c,D,add(O,mul(dirA(st.phi),0.215)),"laser","#1668e3",12);viz.ring(c,D,V(0.12,0.08,TD),"tarcza ze skalą","#1668e3",12)},
   text:`<p>Na tarczy ze skalą kątową leży półwalec z pleksi: płaska ściana dokładnie na średnicy tarczy, środek ściany w środku tarczy. Laser przesuwamy po obwodzie — jego promień zawsze biegnie do środka.</p><p>Kąty odczytujemy na skali, od przerywanej linii prostopadłej do płaskiej ściany (normalnej).</p>`},
  {title:"Dlaczego łuk nie załamuje?",cam:camTop,enter(){job=null;st.flip=true},
   ruch:{label:"Obróć laser na 30°",start(){job=rotTo(-30,1)},tick:()=>!job},

@@ -75,7 +75,7 @@ function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length
   <div class="hb"><button class="b bplay" data-go="of56-2-led-cd">Uruchom demo 3D (56. OF)</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div></div>
   <div class="hstage">
    <div class="hcard" data-go="of56-2-led-cd" role="button" tabindex="0" aria-label="Uruchom doświadczenie: Diody LED, płyta CD i stała Plancka">
-    <div class="hcimg"><img src="img/hero-cd.jpg?v=${VERSION}" alt="Laboratorium 3D: zasilacz, świecąca dioda LED nad płytą CD, woltomierz i papier milimetrowy" width="1280" height="800"><span class="hcplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></div>
+    <div class="hcimg"><img src="img/hero-cd.jpg?v=${VERSION}" alt="Laboratorium 3D: zasilacz, świecąca dioda LED nad płytą CD, woltomierz i papier milimetrowy" width="1280" height="800"><span class="hcplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5.5v13l11-6.5z"/></svg></span></div>
     <div class="hcb"><div><span class="hcgr">Olimpiada Fizyczna · LVI OF, II etap</span><h3>Diody LED, płyta CD i stała Plancka</h3><p>Siatką dyfrakcyjną z płyty CD mierzysz długości fal diod i wyznaczasz stałą Plancka. Przewodnik 3D prowadzi krok po kroku.</p></div><span class="b bplay hcgo">Wypróbuj</span></div>
    </div>
   </div></div></section>
@@ -141,7 +141,7 @@ function kontaktHTML(tasks,cur){return`<div class="site">${navHTML(cur,"kontakt"
 let VIEW="kafelki";try{VIEW=localStorage.getItem("lab-widok2")||"kafelki"}catch(e){}   // nowy klucz: domyślnie siatka także u tych, którzy wcześniej wybrali listę
 function zadHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;
  return`<div class="site">${navHTML(cur,"zadania")}
- <section class="zhead"><div class="wrap">${cur?`<button class="back" id="catX">← Wróć do otwartego doświadczenia</button>`:""}<div class="ztop"><h1>Doświadczenia</h1></div><p class="zsub">Zadania z Olimpiady Fizycznej i doświadczenia z matury rozszerzonej, odtworzone w 3D.</p>
+ <section class="zhead"><div class="wrap"><div class="ztop"><h1>Doświadczenia</h1></div><p class="zsub">Zadania z Olimpiady Fizycznej i doświadczenia z matury rozszerzonej, odtworzone w 3D.</p>
 </div></section>
  <section class="sec alt zlist"><div class="wrap">
   <div class="zpanel"><div class="zrow1"><div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Szukaj po nazwie, przyrządzie lub zjawisku" aria-label="Szukaj doświadczeń" autocomplete="off"></div>
