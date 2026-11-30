@@ -286,7 +286,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.71";
+const VERSION="0.99.72";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -568,8 +568,14 @@ function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length
   <p class="lead">Wirtualna pracownia fizyczna w przeglądarce. Odtworzone w 3D zadania z Olimpiady Fizycznej i doświadczenia z matury rozszerzonej — z przewodnikiem 3D krok po kroku, prawdziwymi przyrządami i prawdziwą niepewnością pomiaru.</p>
   <div class="hb"><button class="b bplay" data-go="of56-2-led-cd">Uruchom demo 3D (56. OF)</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div>
   <p class="hnote">${tasks.length} ${odm(tasks.length)}: ${nOf} z Olimpiady Fizycznej i ${nLo} z matury rozszerzonej. Nowe co tydzień w grudniu. Działa na komputerze, bez instalacji.</p></div>
-  <figure class="hfig"><img src="img/hero.webp?v=${VERSION}" alt="Pomiar charakterystyki żarówki: zasilacz, amperomierz, świecąca żarówka na podstawce i woltomierz" width="1400" height="1083">
-   <figcaption><span class="fx">R = U / I</span><span>Żarówka 6 V: opór włókna rośnie z 4 Ω do 38 Ω razem z jego temperaturą. Dla opornika wykres I(U) jest prostą — dla żarówki nie.</span></figcaption></figure></div></section>
+  <div class="hstage">
+   <svg class="harrow" viewBox="0 0 120 70" aria-hidden="true"><path d="M4 22C34 4 74 6 104 50"/><path d="M92 46L105 52L107 38"/></svg>
+   <span class="htag">Zacznij od tego doświadczenia</span>
+   <div class="hcard" data-go="of56-2-led-cd" role="button" tabindex="0" aria-label="Uruchom doświadczenie: Diody LED, płyta CD i stała Plancka">
+    <div class="hcimg"><img src="img/hero-cd.jpg?v=${VERSION}" alt="Laboratorium 3D: zasilacz, świecąca dioda LED nad płytą CD, woltomierz i papier milimetrowy" width="1280" height="800"><span class="hcplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></div>
+    <div class="hcb"><div><span class="hcgr">Olimpiada Fizyczna · LVI OF, II etap</span><h3>Diody LED, płyta CD i stała Plancka</h3><p>Siatką dyfrakcyjną z płyty CD mierzysz długości fal diod i wyznaczasz stałą Plancka. Przewodnik 3D prowadzi krok po kroku.</p></div><span class="b bplay hcgo">Wypróbuj</span></div>
+   </div>
+  </div></div></section>
  <section class="sec" id="jak"><div class="wrap"><h2>Jak to działa</h2>
   <ol class="steps"><li><h3>Przejdź przewodnik krok po kroku</h3><p>Kamera prowadzi przez całe doświadczenie: pokazuje, gdzie przyłożyć linijkę i co odczytać, a każdy ruch wykonasz przyciskiem i powtórzysz, ile razy chcesz. Pomiary, tabela i wykres zbierają się na bieżąco.</p><p class="stag">${PRZ} w doświadczeniach z tą plakietką</p></li>
   <li><h3>Zmierz samodzielnie</h3><p>Przesuwasz, odchylasz, przekładasz przewody i odczytujesz skale. Przyrządy mają rozdzielczość i szum prawdziwych, więc wynik i jego niepewność zależą od Twojego pomiaru.</p></li>
