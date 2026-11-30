@@ -91,16 +91,17 @@ async function kulka(){mk();await wait(430);say("Sterujesz sam: suwaki, przełą
  const vb=[...document.querySelectorAll("#views button")];if(vb[1]){await tap(vb[1],480);await wait(810)}
  await tap(await el(byText("#slActs button",/Paski/)),480);await wait(370);
  await orbit(.7,-.1,.95,1250);await wait(190);
- await outro();ss.removeItem(K)}
+ setPh(3);await outro()}
 async function outro(){cap.classList.remove("on");await move(innerWidth*.5,innerHeight*.5,600);cur.classList.add("down");await wait(120);cur.classList.remove("down");
  const d=document.createElement("div");d.id="dend";d.style.setProperty("--x",cx+"px");d.style.setProperty("--y",cy+"px");
  const L=[..."Labo"].map(c=>`<span>${c}</span>`).join("")+[..."Class"].map(c=>`<span class="c">${c}</span>`).join("");
  d.innerHTML=`<div><div class="w">${L}</div><div class="s">Doświadczenia z fizyki w 3D<span class="u">laboclass.com</span></div></div>`;
  document.body.appendChild(d);d.querySelectorAll(".w span").forEach((e,i)=>e.style.transitionDelay=(.45+i*.06)+"s");
- cur.style.opacity="0";await wait(30);d.classList.add("on","go");await wait(3500)}
+ cur.style.opacity="0";await wait(30);d.classList.add("on","go");addEventListener("keydown",e=>{if(e.key==="Escape"){ss.removeItem(K);location.href=location.pathname+"?demo#zadania"}})}
+async function outroStatic(){mk();cur.style.opacity="0";cx=innerWidth/2;cy=innerHeight/2;const d=document.createElement("div");d.id="dend";d.style.cssText="--x:50%;--y:50%;transition:none";const L=[..."Labo"].map(c=>`<span>${c}</span>`).join("")+[..."Class"].map(c=>`<span class="c">${c}</span>`).join("");d.innerHTML=`<div><div class="w">${L}</div><div class="s">Doświadczenia z fizyki w 3D<span class="u">laboclass.com</span></div></div>`;document.body.appendChild(d);d.classList.add("on","go");addEventListener("keydown",e=>{if(e.key==="Escape"){ss.removeItem(K);location.href=location.pathname+"?demo#zadania"}})}
 function startScreen(){const d=document.createElement("div");d.id="dstart";d.innerHTML='<div><b style="font-size:20px">Tryb pokazowy LaboClass (≈60 s)</b><br>Włącz nagrywanie ekranu (najlepiej pełny ekran, F11), kliknij Start i odsuń myszkę.<br><button>Start</button></div>';
  document.body.appendChild(d);d.querySelector("button").onclick=async()=>{d.remove();setPh(0);clean();await wait(1550);catalog()}}
-function boot(){const p=ph(),h=location.hash;
+function boot(){const p=ph(),h=location.hash;if(p===3)return outroStatic();
  if(/of56-2-led-cd/.test(h)&&p===1)cd();else if(/of56-2-led-cd/.test(h)&&p===2)location.hash="#of65-2-kulka/4242";else if(/of65-2-kulka/.test(h)&&p===2)kulka();else{if(!/^#zadania/.test(h)){location.hash="#zadania";return}startScreen()}}
 if(document.readyState==="complete")setTimeout(boot,600);else addEventListener("load",()=>setTimeout(boot,600));
 })();
