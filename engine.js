@@ -286,7 +286,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.89";
+const VERSION="0.99.90";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -565,7 +565,7 @@ const footHTML=()=>`<footer class="foot"><div class="wrap footgrid"><div class="
 /* „Dla kogo”: ta sama trójka kafelków z ikonami na stronie głównej i w „Dla szkół” */
 const IKO={szk:'<path d="M3 10l9-6 9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',kor:'<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/>',nau:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.4 2.7 3 6 3s6-1.6 6-3v-5"/>'};
 const tileK=(k,h,hk,t)=>`<div class="tile"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24">${IKO[k]}</svg></span><h3>${h}</h3><p>${hk} ${t}</p></div>`;
-function kogoHTML(nOf){return tileK("szk","Szkoły","Pracownia fizyczna bez kupowania ani jednego przyrządu.","Każdy uczeń mierzy sam, zamiast patrzeć na pokaz przy biurku. Doświadczenia z podstawy programowej gotowe na lekcję, bez rozstawiania stanowisk, a pomiar można powtórzyć w domu.")+tileK("kor","Korepetytorzy i firmy korepetytorskie","Doświadczenia na zajęciach online. Wyróżnij swoją ofertę.","Uczeń mierzy na prawdziwym układzie, a Ty wysyłasz mu link do tego samego zestawu i omawiacie wynik na żywo. Część doświadczalna przestaje być białą plamą korepetycji.")+tileK("nau","Nauczyciele i kółka olimpijskie","Trening do II etapu bez szukania sprzętu.","Olimpijczyk ćwiczy te same układy i ten sam sprzęt co na prawdziwych zawodach. Tyle podejść, ile potrzebuje.")}
+function kogoHTML(nOf){return tileK("szk","Szkoły","Pracownia fizyczna bez kupowania ani jednego przyrządu.","Każdy uczeń mierzy sam, zamiast patrzeć na pokaz przy biurku. Doświadczenia z podstawy programowej gotowe na lekcję, bez rozstawiania stanowisk, a pomiar można powtórzyć w domu.")+tileK("kor","Korepetytorzy i firmy korepetytorskie","Doświadczenia na zajęciach online. Wyróżnij swoją ofertę.","Uczeń mierzy na prawdziwym układzie, a Ty wysyłasz mu link do tego samego zestawu i omawiacie wynik na żywo. Część doświadczalna przestaje być białą plamą korepetycji.")+tileK("nau","Nauczyciele i kółka olimpijskie","Trening do olimpiady bez szukania sprzętu.","Olimpijczyk ćwiczy te same układy i ten sam sprzęt co na prawdziwych zawodach. Tyle podejść, ile potrzebuje.")}
 function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;const pol=POLECANE.map(id=>tasks.find(t=>t.id===id)).filter(Boolean);
  return`<div class="site">${navHTML(cur,"home")}
  <section class="hero"><div class="wrap heroin"><div class="htx">
@@ -616,7 +616,7 @@ function szkolyHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").leng
   <details><summary>Czy działa na tabletach i telefonach?</summary><p>Pełna wersja działa na komputerach. Wersja na tablety jest w przygotowaniu, a stronę i listę doświadczeń można już przeglądać na telefonie.</p></details>
   <details><summary>Czy każdy uczeń dostaje te same wyniki?</summary><p>Nie, jeśli tego nie chcesz. Każdy zestaw ma lekko inne parametry, jak prawdziwe przyrządy. Gdy grupa ma mierzyć ten sam zestaw, wystarczy wysłać jeden link.</p></details>
   <details><summary>Czy doświadczenia są zgodne z podstawą programową?</summary><p>Tak. Doświadczenia licealne odpowiadają wymaganiom doświadczalnym z podstawy programowej z fizyki dla zakresu rozszerzonego (2024).</p></details>
-  <details><summary>Skąd pochodzą zadania olimpijskie?</summary><p>To zadania doświadczalne II etapu Olimpiady Fizycznej. Układy, przyrządy i dane są takie jak na prawdziwych zawodach.</p></details></div></div></section>
+  <details><summary>Skąd pochodzą zadania olimpijskie?</summary><p>To zadania doświadczalne z Olimpiady Fizycznej. Układy, przyrządy i dane są takie jak na prawdziwych zawodach.</p></details></div></div></section>
  <section class="sec ctasec"><div class="wrap"><div class="band"><div><h2>Porozmawiajmy o Twoich zajęciach</h2><p>Napisz, czego potrzebujesz. Odpowiemy i dopasujemy dostęp do Twoich zajęć.</p></div><a class="b" href="#kontakt" data-p="kontakt">Przejdź do kontaktu</a></div></div></section>
  ${footHTML()}</div>`}
 function oprojHTML(tasks,cur){return`<div class="site">${navHTML(cur,"o-projekcie")}
