@@ -12,5 +12,9 @@
   "kv_namespaces": [
     { "binding": "KONTA", "id": "051720610eb0492881fe5c29897efe92" }
   ],
+  // wysyłka powiadomień z formularza (Email Routing na laboclass.com); adres odbiorcy w sekrecie NOTIFY_TO
+  "send_email": [
+    { "name": "MAIL" }
+  ],
   "observability": { "enabled": true }
 }
