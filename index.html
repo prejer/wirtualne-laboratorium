@@ -775,6 +775,11 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 #umenu{position:fixed;z-index:80;min-width:230px;padding:14px;border-radius:14px;background:#fff;border:1px solid #e1e7f0;box-shadow:0 20px 50px -20px rgba(12,24,48,.4);font:400 14px "Archivo",system-ui,sans-serif;color:#0d1b34}
 #umenu .umh{font:600 16px "Outfit",system-ui,sans-serif}#umenu .ums{margin-top:2px;color:#6b7890;font-size:13px}
 #umenu button{margin-top:12px;width:100%;height:38px;border:1px solid #cddcf3;border-radius:10px;background:#fff;color:#1668e3;font:600 14px "Outfit",system-ui,sans-serif;cursor:pointer}#umenu button:hover{background:#eef4fe}
+#catalog .fok{padding:36px 32px;border-radius:18px;background:var(--brandsoft);text-align:left}
+#catalog .fok .ti{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--brand);margin-bottom:16px}
+#catalog .fok .ti svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#catalog .fok h2{font-size:26px;margin:0 0 8px}#catalog .fok p{margin:0;color:var(--ink2);font-size:16.5px}
+#catalog .kside a{color:var(--brand);font-weight:600}
 </style>
 </head>
 <body>
@@ -795,12 +800,12 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.92";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.92";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.93";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.93";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");
  function go(q){return function(e){e.preventDefault();try{localStorage.setItem("lab-mobile-ok","1");localStorage.setItem("lab-quality",q)}catch(_){}load()}}document.getElementById("gateTry").onclick=go("full");document.getElementById("gateTryLow").onclick=go("low")})();
 </script>
-<script>if(/[?&]demo\b/.test(location.search)){var d=document.createElement("script");d.src="demo.js?v=0.99.92";document.body.appendChild(d)}</script>
+<script>if(/[?&]demo\b/.test(location.search)){var d=document.createElement("script");d.src="demo.js?v=0.99.93";document.body.appendChild(d)}</script>
 </body>
 </html>

@@ -57,6 +57,14 @@ tr.det td{background:#fafcff;padding:16px 20px}
 .lnk{background:none;border:0;padding:0;color:var(--brand);font:600 13px "Archivo",system-ui,sans-serif;cursor:pointer}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:var(--ink);color:#fff;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}#toast.on{opacity:1}
 @media (max-width:900px){.add{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.det .cols{grid-template-columns:1fr}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:6px 0}tr.u{border-bottom:1px solid var(--line);padding:12px 0;display:block}}
+.tabs{display:flex;gap:6px;margin-bottom:20px}.tabs button{height:40px;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:#fff;font:600 15px "Outfit",system-ui,sans-serif;color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+#unr{font-style:normal;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#ef4444;color:#fff;font:700 12px/22px "Archivo",system-ui,sans-serif;text-align:center}
+.msg{padding:18px 0;border-bottom:1px solid var(--line)}.msg:last-child{border-bottom:0}
+.msg .mh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}.msg .mh b{font:600 16px "Outfit",system-ui,sans-serif}
+.msg.new .mh b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--brand);margin-right:8px;vertical-align:2px}
+.msg .mt{margin:10px 0 12px;white-space:pre-wrap;color:var(--ink);font-size:15px}
+.msg a:not(.b){color:var(--brand);font-weight:600}.msg a.b{text-decoration:none}
 </style>
 </head>
 <body>
@@ -68,6 +76,8 @@ tr.det td{background:#fafcff;padding:16px 20px}
 </section>
 
 <main id="app" hidden>
+ <nav class="tabs"><button class="on" data-t="konta">Konta</button><button data-t="wiad">Wiadomości <i id="unr" hidden></i></button></nav>
+ <div id="tKonta">
  <section class="card">
   <h2>Nowe konto</h2>
   <form class="add" id="af">
@@ -85,6 +95,10 @@ tr.det td{background:#fafcff;padding:16px 20px}
   <h2>Konta</h2>
   <table><thead><tr><th>Konto</th><th>Dostęp</th><th>Logowania</th><th>Ostatnio</th><th>Otwarte doświadczenia</th><th>Akcje</th></tr></thead><tbody id="tb"></tbody></table>
  </section>
+ </div>
+ <div id="tWiad" hidden>
+  <section class="card"><h2>Wiadomości z formularza</h2><p class="note" id="mnote"></p><div id="ml"></div></section>
+ </div>
 </main>
 <div id="toast" role="status"></div>
 <script>
@@ -131,7 +145,16 @@ $("tb").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;cons
  if(a==="block"){if(!confirm(`Zablokować dostęp dla „${u}” od teraz? Możesz go potem przedłużyć.`))return;body={action:"block"}}
  if(a==="del"){if(!confirm(`Usunąć konto „${u}” razem z historią logowań? Tego nie da się cofnąć.`))return;const r=await api("users/"+u,{method:"DELETE"});if(r.ok){toast("Usunięto konto");load()}return}
  const r=await api("users/"+u,{body});if(r.ok){toast(a==="pw"?`Nowe hasło dla ${u}: ${body.password}`:"Zapisano");load()}else toast(r.j.error||"Nie udało się")};
-api("users").then(r=>show(r.ok));
+
+// ---------- wiadomości ----------
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));$("tKonta").hidden=b.dataset.t!=="konta";$("tWiad").hidden=b.dataset.t!=="wiad";if(b.dataset.t==="wiad")loadM()};
+async function loadM(){const r=await api("messages");if(!r.ok)return;const{messages:M,mail}=r.j,n=M.filter(m=>!m.read).length;$("unr").hidden=!n;$("unr").textContent=n;
+ $("mnote").textContent=mail?"Każda nowa wiadomość przychodzi też e-mailem.":"Powiadomienia e-mail nie są jeszcze włączone: wiadomości zapisują się tylko tutaj.";
+ $("ml").innerHTML=M.length?M.map(m=>`<div class="msg${m.read?"":" new"}" data-id="${m.id}"><div class="mh"><b>${esc(m.imie)}</b><span class="note">${esc(m.kto)}${m.org?" · "+esc(m.org):""}</span><span class="note">${fd(m.t)}</span></div>
+  <div class="mt">${esc(m.msg)}</div><div class="acts"><a class="b s" href="mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent("Re: LaboClass")}">Odpowiedz: ${esc(m.email)}</a><button class="b g s" data-m="read">${m.read?"Oznacz jako nowe":"Oznacz jako przeczytane"}</button><button class="b r s" data-m="del">Usuń</button></div></div>`).join(""):`<p class="empty">Brak wiadomości.</p>`}
+$("ml").onclick=async e=>{const b=e.target.closest("[data-m]");if(!b)return;const el=b.closest(".msg"),id=el.dataset.id;
+ if(b.dataset.m==="del"){if(!confirm("Usunąć tę wiadomość?"))return;await api("messages/"+id,{method:"DELETE"})}else await api("messages/"+id,{body:{read:el.classList.contains("new")}});loadM()};
+api("users").then(r=>{show(r.ok);if(r.ok)loadM()});
 </script>
 </body>
 </html>

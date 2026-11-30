@@ -286,7 +286,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.92";
+const VERSION="0.99.93";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -493,7 +493,7 @@ const viz={
  panel(c,rows){learnRows=rows}};
 
 // ---------- strona główna (katalog doświadczeń) ----------
-const KONTAKT="";   // adres e-mail do ofert dla szkół i korepetytorów — puste: przycisk pokazuje „wkrótce”
+const KONTAKT="kontakt@laboclass.com";   // adres pokazywany w Kontakcie (poczta przez Cloudflare Email Routing)
 const DZIALY=["mechanika","drgania","optyka","elektryczność"];
 const GRUPY={of:{n:"Olimpiada Fizyczna"},lo:{n:"Matura rozszerzona"}};
 function progressOf(id){let z=null;try{z=localStorage.getItem("lab-lastseed-"+id)}catch(e){}if(!z)return null;let st=null;try{st=localStorage.getItem("lab-"+id+"-"+z+"-state")}catch(e){}return st?{}:null}
@@ -635,11 +635,11 @@ function kontaktHTML(tasks,cur){return`<div class="site">${navHTML(cur,"kontakt"
  <section class="zhead"><div class="wrap"><h1>Kontakt</h1><p>Pytania o doświadczenia, dostęp dla szkoły albo współpracę z firmą korepetytorską — napisz, odpowiemy.</p></div></section>
  <section class="sec"><div class="wrap kgrid"><form class="kform" id="kform" novalidate>
   <div class="frow2"><label>Imię i nazwisko<input name="imie" autocomplete="name" required></label><label>E-mail<input name="email" type="email" autocomplete="email" required></label></div>
-  <div class="frow2"><label>Kim jesteś<select name="kto"><option>Szkoła</option><option>Firma korepetytorska</option><option>Nauczyciel</option><option>Uczeń</option><option>Inne</option></select></label><label><span>Szkoła lub firma <span class="opt">(opcjonalnie)</span></span><input name="org" autocomplete="organization"></label></div>
-  <label>Wiadomość<textarea name="msg" rows="6" required></textarea></label>
+  <div class="frow2"><label>Kim jesteś<select name="kto"><option>Szkoła</option><option>Firma korepetytorska</option><option>Korepetytor</option><option>Nauczyciel</option><option>Inne</option></select></label><label><span>Szkoła lub firma <span class="opt">(opcjonalnie)</span></span><input name="org" autocomplete="organization"></label></div>
+  <label>Wiadomość<textarea name="msg" rows="6" maxlength="5000" required></textarea></label><label class="vh" aria-hidden="true">Nie wypełniaj<input name="www" tabindex="-1" autocomplete="off"></label>
   <p class="ferr" id="ferr" role="alert" hidden></p>
   <button class="b" type="submit">Wyślij wiadomość</button>
-  <p class="fnote">${KONTAKT?"Po kliknięciu otworzy się Twój program pocztowy z gotową wiadomością.":"Formularz uruchomimy wkrótce. Do tego czasu odezwij się przez osobę, która przesłała Ci link."}</p></form>
+  <p class="fnote">Odpowiemy na podany adres e-mail. Dane z formularza wykorzystamy tylko do odpowiedzi na wiadomość.</p></form>
   <aside class="kside"><div class="tile"><h3>Dostęp dla szkoły lub firmy</h3><p>W wiadomości podaj, ilu uczniów i jakie zajęcia planujesz. Dopasujemy dostęp do Twojego programu.</p></div>
   ${KONTAKT?`<div class="tile"><h3>E-mail</h3><p><a href="mailto:${KONTAKT}">${KONTAKT}</a></p></div>`:""}</aside></div></section>
  ${footHTML()}</div>`}
@@ -671,8 +671,11 @@ function renderCatalog(tasks){const c=$("catalog");const cur=!NOLAB&&route&&task
  c.querySelectorAll("a[data-p]").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.p)});
  const bg=$("burger");bg.onclick=()=>{const o=c.querySelector(".nav").classList.toggle("open");bg.setAttribute("aria-expanded",o)};
  const kf=$("kform");if(kf)kf.onsubmit=e=>{e.preventDefault();const f=new FormData(kf),er=$("ferr");const bad=!f.get("imie").trim()?"Podaj imię i nazwisko.":!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.get("email"))?"Podaj poprawny adres e-mail.":!f.get("msg").trim()?"Napisz treść wiadomości.":"";
-  er.hidden=!bad;er.textContent=bad;if(bad)return;if(!KONTAKT){er.hidden=false;er.textContent="Formularz nie jest jeszcze aktywny.";return}
-  const body=`${f.get("msg")}\n\n— ${f.get("imie")} (${f.get("kto")}${f.get("org")?", "+f.get("org"):""})\n${f.get("email")}`;location.href=`mailto:${KONTAKT}?subject=${encodeURIComponent("LaboClass — "+f.get("kto"))}&body=${encodeURIComponent(body)}`};
+  er.hidden=!bad;er.textContent=bad;if(bad)return;const btn=kf.querySelector("button[type=submit]");btn.disabled=true;
+  fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(f))}).then(r=>r.json().then(j=>({r,j})))
+   .then(({r,j})=>{if(r.ok){kf.innerHTML=`<div class="fok"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>Dziękujemy, wiadomość wysłana</h2><p>Odpowiemy na adres <b>${esc(f.get("email"))}</b>, zwykle w ciągu jednego dnia roboczego.</p></div>`;return}
+    er.hidden=false;er.textContent=j.error==="limit"?"Wysłano już kilka wiadomości z tego adresu. Spróbuj ponownie za godzinę albo napisz na "+KONTAKT+".":"Sprawdź pola formularza i spróbuj ponownie."})
+   .catch(()=>{er.hidden=false;er.textContent="Nie udało się wysłać. Sprawdź internet albo napisz na "+KONTAKT+"."}).finally(()=>{btn.disabled=false})};
  bindNL(c);const x=$("catX");if(x)x.onclick=()=>{if(TASKHASH&&location.hash!==TASKHASH)history.replaceState(null,"",TASKHASH);c.classList.remove("on")};
  if(page!=="zadania")return;
  let fg="",fd="",q="",so="";const zg=$("zg"),zl=$("zl"),idx=tasks.map((t,i)=>({t,i,k:norm([t.title,t.desc,t.kicker,(t.tags||[]).join(" "),(t.dzial||[]).join(" "),GRUPY[grupaOf(t)].n].join(" "))}));

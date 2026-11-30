@@ -4,6 +4,8 @@
    - panel administratora (/admin) do zakładania kont, przedłużania dostępu i podglądu logowań
    Dane w Workers KV (binding KONTA):  u:<login> → konto,  s:<token> → sesja,  a:<token> → sesja admina,  rl:<ip> → limit prób */
 
+import { EmailMessage } from "cloudflare:email";
+
 const FREE = new Set(["of56-2-led-cd"]);                  // doświadczenia dostępne bez logowania
 const PUBLIC_ZAD = new Set(["index.js", "tresci.js"]);    // lista zadań i treści do podglądu są jawne
 const DAY = 86400000, SESSION_TTL = 30 * 86400, ADMIN_TTL = 12 * 3600;
@@ -86,11 +88,49 @@ async function api(req, env, url) {
     await putUser(env, U);
     return json({ user: U.u, expires: U.expires }, 200, { "Set-Cookie": setCookie("lc_s", t, SESSION_TTL) });
   }
+  if (p === "/api/contact" && req.method === "POST") return contact(req, env);
   if (p === "/api/logout" && req.method === "POST") {
     const t = cookies(req).lc_s; if (t) await env.KONTA.delete("s:" + t);
     return json({ ok: true }, 200, { "Set-Cookie": setCookie("lc_s", "", 0) });
   }
   return json({ error: "not found" }, 404);
+}
+
+
+// ---------- formularz kontaktowy ----------
+// Wiadomość zawsze trafia do bazy (panel admina → Wiadomości); jeśli jest skonfigurowane Email Routing
+// (binding MAIL + sekret NOTIFY_TO), dodatkowo idzie powiadomienie e-mailem z „Odpowiedz” do nadawcy.
+const clip = (x, n) => String(x || "").replace(/\r/g, "").trim().slice(0, n);
+async function contact(req, env) {
+  const b = await body(req);
+  if (b.www) return json({ ok: true });                                   // pułapka na boty (ukryte pole)
+  const k = `rl:c:${ip(req)}`, n = +(await env.KONTA.get(k)) || 0;
+  if (n >= 5) return json({ error: "limit" }, 429);
+  const m = { imie: clip(b.imie, 120), email: clip(b.email, 160), kto: clip(b.kto, 60), org: clip(b.org, 160), msg: clip(b.msg, 5000) };
+  if (!m.imie || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.email) || !m.msg) return json({ error: "bad" }, 400);
+  await env.KONTA.put(k, String(n + 1), { expirationTtl: 3600 });
+  const t = Date.now(), id = t.toString(36) + "-" + token().slice(0, 6);
+  m.t = t; m.read = false; m.c = req.cf && req.cf.country || "";
+  await env.KONTA.put("m:" + id, JSON.stringify(m));
+  let mailed = false;
+  if (env.MAIL && env.NOTIFY_TO) {
+    try { await env.MAIL.send(new EmailMessage("formularz@laboclass.com", env.NOTIFY_TO, mime(m))); mailed = true; } catch (e) { console.log("mail:", e && e.message); }
+  }
+  return json({ ok: true, mailed });
+}
+const b64 = s => { const u = new TextEncoder().encode(s); let x = ""; for (let i = 0; i < u.length; i++) x += String.fromCharCode(u[i]); return btoa(x); };
+function mime(m) {
+  const subj = `LaboClass: wiadomość od ${m.imie}${m.org ? " (" + m.org + ")" : ""}`;
+  const txt = `${m.msg}\n\n—\n${m.imie}\n${m.kto}${m.org ? ", " + m.org : ""}\n${m.email}\n\nOdpowiedz na tego maila, a odpowiedź trafi do nadawcy.`;
+  const safe = m.email.replace(/[\r\n<>"]/g, "");
+  return [
+    `From: =?UTF-8?B?${b64("Formularz LaboClass")}?= <formularz@laboclass.com>`,
+    `Reply-To: <${safe}>`,
+    `Subject: =?UTF-8?B?${b64(subj)}?=`,
+    `Message-ID: <${Date.now()}.${token().slice(0, 10)}@laboclass.com>`,
+    `Date: ${new Date().toUTCString()}`,
+    "MIME-Version: 1.0", "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "",
+    b64(txt).replace(/.{76}/g, "$&\r\n")].join("\r\n");
 }
 
 // ---------- pliki doświadczeń ----------
@@ -141,6 +181,21 @@ async function admin(req, env, url) {
     const now = Date.now(), h = await hashPw(pw);
     await putUser(env, { u, ...h, note: String(b.note || "").slice(0, 120), created: now, expires: now + days * DAY, logins: 0, log: [], opens: {} });
     return json({ ok: true });
+  }
+  if (p === "messages" && req.method === "GET") {
+    const out = []; let cursor;
+    do { const l = await env.KONTA.list({ prefix: "m:", cursor }); cursor = l.list_complete ? null : l.cursor;
+      const ms = await Promise.all(l.keys.map(async k => { const v = await env.KONTA.get(k.name); return v && { id: k.name.slice(2), ...JSON.parse(v) }; }));
+      out.push(...ms.filter(Boolean));
+    } while (cursor);
+    out.sort((a, b) => b.t - a.t);
+    return json({ messages: out, mail: !!(env.MAIL && env.NOTIFY_TO) });
+  }
+  const mm = p.match(/^messages\/([a-z0-9-]{6,40})$/);
+  if (mm) {
+    const k = "m:" + mm[1], v = await env.KONTA.get(k); if (!v) return json({ error: "Nie ma takiej wiadomości." }, 404);
+    if (req.method === "DELETE") { await env.KONTA.delete(k); return json({ ok: true }); }
+    if (req.method === "POST") { const M = JSON.parse(v), b = await body(req); M.read = !!b.read; await env.KONTA.put(k, JSON.stringify(M)); return json({ ok: true }); }
   }
   const m = p.match(/^users\/([a-z0-9._-]{3,40})$/);
   if (m) {
