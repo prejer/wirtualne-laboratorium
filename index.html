@@ -460,6 +460,24 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 #gate h1{font:700 24px/1.25 Georgia,serif;margin:0 0 12px}#gate p{margin:0 0 10px;color:#b9c2d0;font-size:15px}#gate .soon{color:#f3b38a}#gate a{display:inline-block;margin-top:14px;color:#8fb4e8;font-size:13px}
 .nextup{display:flex;align-items:center;justify-content:center;gap:10px;margin:32px 0 0;padding:13px 18px;border:1px dashed #c3ccd6;border-radius:12px;background:transparent;font:500 14.5px "Archivo",system-ui,sans-serif;color:#46505c}.nextup svg{width:18px;height:18px;flex:none;fill:none;stroke:#1f3d63;stroke-width:1.8;stroke-linecap:round}.nextup b{color:#1f3d63;font-weight:700}
 #catalog .nlb{margin-top:16px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding:28px 32px}#catalog .nlb .nlt p{max-width:none}
+/* kafelek doświadczenia: zdjęcie jako główny element, tekst bez ramki pod spodem */
+.grid{gap:40px 28px}
+.kcb{background:none;border:0;border-radius:0;overflow:visible;box-shadow:none!important}
+.kimg{border:0;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(23,33,44,.08)}.kimg img{transition:transform .35s ease}
+.kcb:hover .kimg img{transform:scale(1.035)}
+.kbody{padding:16px 2px 0;gap:4px}
+.ktop{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:2px}
+.kgr{font-size:12.5px;font-weight:700;color:var(--rr)}.kgr::before{display:none}.kgr.lo{color:var(--rb)}
+.kdz{font-size:12.5px;color:var(--ink3);text-align:right}
+.ktit{font-size:19px;letter-spacing:-.015em}.kcb:hover .ktit{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.kmeta{font-size:13px}
+.kdesc{margin-top:6px;-webkit-line-clamp:2}
+.kimg{position:relative}.kplay{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:7px;padding:7px 12px 7px 10px;border-radius:999px;background:rgba(18,30,46,.82);color:#fff;font-size:13px;font-weight:600;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
+.kplay svg{width:12px;height:12px;fill:#f2c94c}.kcb:hover .kplay,.kcb:focus-visible .kplay{opacity:1;transform:none}
+@media (hover:none){.kplay{opacity:1;transform:none}}
+.ktit{text-wrap:balance}
+.kcb:focus-visible{outline:none}.kcb:focus-visible .kimg{box-shadow:0 0 0 3px #1f3d63}
+@media (prefers-reduced-motion:reduce){.kimg img,.kplay{transition:none}}
 </style>
 </head>
 <body>
@@ -480,7 +498,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.44";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.44";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.45";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.45";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");
