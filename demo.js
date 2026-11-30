@@ -32,11 +32,19 @@ html.demo,html.demo *{cursor:none!important}
 #dend .w span{display:inline-block;opacity:0;transform:translateY(.45em) scale(.9);filter:blur(8px);transition:transform .7s cubic-bezier(.2,.9,.25,1.25),opacity .5s,filter .6s}
 #dend .w span.c{font-weight:500}
 #dend.go .w span{opacity:1;transform:none;filter:none}
-#dend .s{margin-top:22px;font:500 clamp(16px,2vw,26px) "Outfit","Archivo",system-ui,sans-serif;color:rgba(255,255,255,.82);text-align:center;opacity:0;transform:translateY(12px);transition:opacity .6s 1.1s,transform .6s 1.1s}
-#dend.go .s{opacity:1;transform:none}
-#dend .u{display:block;margin-top:10px;font-weight:600;color:#fff;letter-spacing:.02em}
-#dcap{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:2147483645;padding:10px 18px;border-radius:999px;background:rgba(18,30,46,.88);color:#fff;font:600 15px "Outfit","Archivo",system-ui,sans-serif;letter-spacing:.01em;opacity:0;transition:opacity .3s;pointer-events:none}
-#dcap.on{opacity:1}`;
+#dend .ds{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:26px;text-align:center}
+#dend .ds>*{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s cubic-bezier(.2,.9,.3,1.15)}
+#dend.go .ds>*{opacity:1;transform:none}
+#dend .dp{font:500 clamp(18px,2.2vw,30px) "Outfit",system-ui,sans-serif;color:rgba(255,255,255,.7);transition-delay:1.15s!important}
+#dend .dq{font:600 clamp(20px,2.6vw,36px) "Outfit",system-ui,sans-serif;color:#fff;transition-delay:1.6s!important}
+#dend .du{margin-top:22px;padding:14px 34px;border-radius:999px;background:#fff;color:#1f3d63;font:800 clamp(20px,2.4vw,32px) "Nunito",system-ui,sans-serif;letter-spacing:.01em;box-shadow:0 12px 36px rgba(0,0,0,.25);transform:translateY(14px) scale(.85)!important;transition-delay:2.1s!important}
+#dend.go .du{transform:none!important}
+#dend .old{margin-top:22px;font:500 clamp(16px,2vw,26px) "Outfit","Archivo",system-ui,sans-serif;color:rgba(255,255,255,.82);text-align:center;opacity:0;transform:translateY(12px);transition:opacity .6s 1.1s,transform .6s 1.1s}
+#dend.go .ds{opacity:1;transform:none}
+
+#dcap{position:fixed;left:50%;bottom:34px;transform:translate(-50%,16px) scale(.96);z-index:2147483645;display:flex;align-items:center;gap:12px;padding:15px 28px 15px 22px;border-radius:999px;background:rgba(16,28,44,.95);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 40px rgba(8,18,32,.45);color:#fff;font:600 22px "Outfit","Archivo",system-ui,sans-serif;letter-spacing:.005em;white-space:nowrap;opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.3,1.2);pointer-events:none}
+#dcap::before{content:"";width:11px;height:11px;border-radius:50%;background:#4b8bff;box-shadow:0 0 0 5px rgba(75,139,255,.25);flex:none}
+#dcap.on{opacity:1;transform:translate(-50%,0) scale(1)}`;
 document.head.appendChild(css);
 let cx=innerWidth/2,cy=innerHeight/2,cur,cap;
 function mk(){if(cur)return;document.documentElement.classList.add("demo");
@@ -46,9 +54,15 @@ const place=()=>{cur.style.transform=`translate(${cx-3}px,${cy-3}px)`};
 const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
 function move(x,y,ms=650){const x0=cx,y0=cy,t0=performance.now();return new Promise(r=>{const f=t=>{const u=Math.min(1,(t-t0)/ms),e=ease(u);cx=x0+(x-x0)*e;cy=y0+(y-y0)*e-Math.sin(Math.PI*u)*Math.min(40,Math.hypot(x-x0,y-y0)*.08);place();u<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)})}
 const ctr=e=>{const b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
-async function to(e,ms){if(!e)return;e.scrollIntoView({block:"nearest",behavior:"smooth"});await wait(80);const[x,y]=ctr(e);await move(x,y,ms)}
-async function tap(e,ms){if(!e)return;await to(e,ms);cur.classList.add("down");const r=document.createElement("div");r.className="dring";r.style.left=cx+"px";r.style.top=cy+"px";document.body.appendChild(r);setTimeout(()=>r.remove(),600);await wait(80);cur.classList.remove("down");e.click();await wait(90)}
-function say(t,ms){cap.textContent=t;cap.classList.add("on");clearTimeout(cap._h);if(ms)cap._h=setTimeout(()=>cap.classList.remove("on"),ms)}
+async function to(e,ms){if(!e)return;if(zP)await zP;e.scrollIntoView({block:"nearest",behavior:"smooth"});await wait(80);const[x,y]=ctr(e);await move(x,y,ms)}
+let zEls=[],zP=null;const DEMO=/^(dcur|dcap|dend|dstart)$/;
+function pz(s,ms){/* lekkie zbliżenie całego widoku wokół kursora */const t=`transform ${ms}ms cubic-bezier(.3,.7,.2,1)`;
+ if(s>1){zEls=[...document.body.children].filter(e=>!DEMO.test(e.id)&&!e.classList.contains("dring")&&e.tagName!=="SCRIPT"&&e.tagName!=="STYLE"&&getComputedStyle(e).display!=="none");
+  zEls.forEach(e=>{const r=e.getBoundingClientRect();e.style.transition=t;e.style.transformOrigin=`${cx-r.left}px ${cy-r.top}px`;e.style.transform=`scale(${s})`})}
+ else zEls.forEach(e=>{e.style.transition=t;e.style.transform=""});
+ return wait(ms)}
+async function tap(e,ms,z=true){if(!e)return;if(zP)await zP;await to(e,ms);if(z)await pz(1.075,320);cur.classList.add("down");const r=document.createElement("div");r.className="dring";r.style.left=cx+"px";r.style.top=cy+"px";document.body.appendChild(r);setTimeout(()=>r.remove(),600);await wait(80);cur.classList.remove("down");e.click();await wait(90);if(z)zP=pz(1,520).then(()=>{zP=null})}
+function say(t,ms){cap.classList.remove("on");void cap.offsetWidth;cap.textContent=t;cap.classList.add("on");clearTimeout(cap._h);if(ms)cap._h=setTimeout(()=>cap.classList.remove("on"),ms)}
 // suwak: kursor chwyta gałkę i przesuwa ją do wartości v (jak prawdziwe przeciąganie: pointerdown → input → pointerup)
 async function slide(inp,v,ms=1200){if(!inp)return;inp.scrollIntoView({block:"nearest"});const b=inp.getBoundingClientRect(),mn=+inp.min,mx=+inp.max,px=val=>b.left+8+(b.width-16)*(val-mn)/(mx-mn),y=b.top+b.height/2;
  await move(px(+inp.value),y,500);cur.classList.add("down");inp.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}));const a=+inp.value,t0=performance.now();
@@ -69,36 +83,36 @@ function catTarget(){const c=CAT(),top=c.getBoundingClientRect().top,st=c.scroll
  r2=r2c?r2c.getBoundingClientRect().top-top+st:pY+innerHeight;
  return Math.max(0,Math.min(pY-nav-14,r2+120-c.clientHeight))}
 async function catalog(){mk();CAT().scrollTop=0;await wait(250);say("LaboClass — doświadczenia z fizyki w 3D",2400);
- move(innerWidth*.5,innerHeight*.55,1400);await scrollCat(catTarget(),1500);await wait(160);
- const card=$('#zg .kc');await tap(card.querySelector(".kprev"),560);await wait(930);
+ move(innerWidth*.5,innerHeight*.55,1400);await scrollCat(catTarget(),1500);await wait(160);say("Zadania z Olimpiady Fizycznej i matury",1800);
+ const card=$('#zg .kc');await tap(card.querySelector(".kprev"),560);say("Treść zadania jednym kliknięciem",1700);await wait(930);
  setPh(1);clean();await tap(await el("#prevGo"),480)}
-async function cd(){mk();await wait(430);say("Przewodnik 3D prowadzi krok po kroku",2400);
+async function cd(){mk();await wait(430);say("Przewodnik 3D prowadzi krok po kroku",2200);
  await tap(await el("#goTour",12000),520);await wait(810);
- for(let i=0;i<4;i++){const a=await el("#tAct",500);if(a&&!a.disabled){await tap(a,400);await wait(1180)}else await wait(500);
-  await tap(await el("#tNext"),400);await wait(500)}
- setPh(2);clean();await tap(await el("#bZad"),520);await wait(560);
+ for(let i=0;i<4;i++){const a=await el("#tAct",500);if(a&&!a.disabled){if(!cd.s){cd.s=1;say("Pokazuje, co masz zrobić w układzie",2200)}await tap(a,400);await wait(1180)}else await wait(500);
+  await tap(await el("#tNext"),400,false);await wait(500)}
+ setPh(2);clean();say("Kolejne doświadczenie",1500);await tap(await el("#bZad"),520);await wait(560);
  const c=CAT(),k=[...c.querySelectorAll("#zg .kc")].find(x=>/kulki/i.test(x.textContent));
  if(k){const y=Math.max(0,k.getBoundingClientRect().top-c.getBoundingClientRect().top+c.scrollTop-c.clientHeight*.35);move(innerWidth*.5,innerHeight*.5,900);await scrollCat(y,900);await wait(120);await tap(k.querySelector(".krun"),480)}
  else location.hash="#of65-2-kulka/4242"}
 async function zoom(f,ms){const k=LAB.camGet();LAB.goCam({t:k.t,yaw:k.yaw,pitch:k.pitch,dist:k.dist*f},ms);await wait(ms)}
-async function kulka(){mk();await wait(430);say("Sterujesz sam: suwaki, przełączniki, kamera",2800);
+async function kulka(){mk();await wait(430);say("Sterujesz sam: suwaki, przełączniki, kamera",2200);
  await tap(await el("#goStart",12000),480);await wait(310);await zoom(.6,900);
- await slide(await el(sliderBy(/Plastelina/)),0.05,850);await wait(160);
+ say("Suwakami ustawiasz układ",1900);await slide(await el(sliderBy(/Plastelina/)),0.05,850);await wait(160);
  await slide(await el(sliderBy(/Kulka/)),0.36,850);await wait(120);
- await orbit(-.55,.12,.85,1150);
- await tap(await el(byText("#slActs button",/Puść kulkę/)),480);await wait(1550);
- await tap(await el(byText("#slActs button",/kalk/i)),480);await wait(500);
+ say("Obracasz scenę, jak chcesz",1500);await orbit(-.55,.12,.85,1150);
+ say("Kulka toczy się według prawdziwej fizyki",2000);await tap(await el(byText("#slActs button",/Puść kulkę/)),480);await wait(1550);
+ say("Podnosisz kalkę i mierzysz ślad",2400);await tap(await el(byText("#slActs button",/kalk/i)),480);await wait(500);
  const vb=[...document.querySelectorAll("#views button")];if(vb[1]){await tap(vb[1],480);await wait(810)}
- await tap(await el(byText("#slActs button",/Paski/)),480);await wait(370);
+ say("Mierzysz sam: papier milimetrowy",2000);await tap(await el(byText("#slActs button",/Paski/)),480);await wait(370);
  await orbit(.7,-.1,.95,1250);await wait(190);
  setPh(3);await outro()}
+const endHTML=()=>`<div><div class="w">${[..."Labo"].map(c=>`<span>${c}</span>`).join("")+[..."Class"].map(c=>`<span class="c">${c}</span>`).join("")}</div><div class="ds"><div class="dp">Nie masz pracowni fizycznej?</div><div class="dq">Masz LaboClass. Mierzysz sam, jak w prawdziwym laboratorium.</div><div class="du">laboclass.pl</div></div></div>`;
 async function outro(){cap.classList.remove("on");await move(innerWidth*.5,innerHeight*.5,600);cur.classList.add("down");await wait(120);cur.classList.remove("down");
  const d=document.createElement("div");d.id="dend";d.style.setProperty("--x",cx+"px");d.style.setProperty("--y",cy+"px");
- const L=[..."Labo"].map(c=>`<span>${c}</span>`).join("")+[..."Class"].map(c=>`<span class="c">${c}</span>`).join("");
- d.innerHTML=`<div><div class="w">${L}</div><div class="s">Doświadczenia z fizyki w 3D<span class="u">laboclass.com</span></div></div>`;
+ d.innerHTML=endHTML();
  document.body.appendChild(d);d.querySelectorAll(".w span").forEach((e,i)=>e.style.transitionDelay=(.45+i*.06)+"s");
  cur.style.opacity="0";await wait(30);d.classList.add("on","go");addEventListener("keydown",e=>{if(e.key==="Escape"){ss.removeItem(K);location.href=location.pathname+"?demo#zadania"}})}
-async function outroStatic(){mk();cur.style.opacity="0";cx=innerWidth/2;cy=innerHeight/2;const d=document.createElement("div");d.id="dend";d.style.cssText="--x:50%;--y:50%;transition:none";const L=[..."Labo"].map(c=>`<span>${c}</span>`).join("")+[..."Class"].map(c=>`<span class="c">${c}</span>`).join("");d.innerHTML=`<div><div class="w">${L}</div><div class="s">Doświadczenia z fizyki w 3D<span class="u">laboclass.com</span></div></div>`;document.body.appendChild(d);d.classList.add("on","go");addEventListener("keydown",e=>{if(e.key==="Escape"){ss.removeItem(K);location.href=location.pathname+"?demo#zadania"}})}
+async function outroStatic(){mk();cur.style.opacity="0";cx=innerWidth/2;cy=innerHeight/2;const d=document.createElement("div");d.id="dend";d.style.cssText="--x:50%;--y:50%;transition:none";d.innerHTML=endHTML();document.body.appendChild(d);d.classList.add("on","go");addEventListener("keydown",e=>{if(e.key==="Escape"){ss.removeItem(K);location.href=location.pathname+"?demo#zadania"}})}
 function startScreen(){const d=document.createElement("div");d.id="dstart";d.innerHTML='<div><b style="font-size:20px">Tryb pokazowy LaboClass (≈60 s)</b><br>Włącz nagrywanie ekranu (najlepiej pełny ekran, F11), kliknij Start i odsuń myszkę.<br><button>Start</button></div>';
  document.body.appendChild(d);d.querySelector("button").onclick=async()=>{d.remove();setPh(0);clean();await wait(1550);catalog()}}
 function boot(){const p=ph(),h=location.hash;if(p===3)return outroStatic();
