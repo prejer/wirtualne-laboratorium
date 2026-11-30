@@ -86,13 +86,13 @@ function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length
   </div></div></section>
  <section class="sec prob"><div class="wrap probin">
   <div class="probh"><h2>Doświadczenia decydują o wyniku. A ćwiczy się je najrzadziej.</h2>
-   <p>Na Olimpiadzie Fizycznej trzeba samemu zmierzyć, odczytać skalę i oszacować niepewność. Matura rozszerzona sprawdza, czy rozumiesz pomiar i umiesz opracować dane. Tymczasem w szkole zestawów brakuje, a czasu na lekcji wystarcza najwyżej na pokaz.</p></div>
+   <p>Na Olimpiadzie Fizycznej trzeba samemu zmierzyć, odczytać skalę i oszacować niepewność. Matura rozszerzona sprawdza, czy rozumiesz pomiar i umiesz opracować dane. Tymczasem w szkole zestawów brakuje, a czasu na lekcji wystarcza najwyżej na pokaz.</p>
+   <p class="probs"><b>LaboClass to pracownia, w której wynik zależy od Twojego pomiaru.</b> Otwarta zawsze, gdy potrzebujesz poćwiczyć: przed zawodami, przed sprawdzianem albo wieczorem w domu. Wystarczy przeglądarka.</p></div>
   <ul class="probl" aria-label="Najczęstsze przeszkody">
    <li class="bb1"><b>Brak sprzętu</b><span>w szkolnej pracowni</span></li>
    <li class="bb2"><b>Brak czasu</b><span>na rozstawienie układu</span></li>
    <li class="bb3"><b>Gotowe wyniki</b><span>zamiast pomiaru</span></li>
   </ul>
-  <p class="probs"><b>LaboClass to pracownia, w której wynik zależy od Twojego pomiaru.</b> Zawsze otwarta, w przeglądarce, z przyrządami z treści zadania.</p>
  </div></section>
  <section class="sec kroki" id="jak"><div class="wrap">
   <h2>Jak to działa</h2>
@@ -109,7 +109,7 @@ function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length
   <div class="kcta"><button class="b bplay" data-go="of56-2-led-cd">Przejdź do laboratorium</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div>
  </div></section>
  <section class="sec alt dkogo"><div class="wrap"><div class="sech2"><h2>Dla kogo</h2><a class="b" href="#szkoly" data-p="szkoly">Zobacz ofertę</a></div><div class="cols3">${kogoHTML(nOf)}</div></div></section>
- <section class="sec nlsec"><div class="wrap">${nlHTML("Nowe doświadczenia dodajemy co tydzień","Zostaw e-mail, a damy znać, gdy pojawi się aktualizacja. Wysyłamy tylko informacje o nowościach.","home")}</div></section>
+ <section class="sec ctasec"><div class="wrap"><div class="band"><div><h2>Porozmawiajmy o Twoich zajęciach</h2><p>Odpowiemy na pytania i pokażemy doświadczenia na żywo.</p></div><a class="b" href="#kontakt" data-p="kontakt">Przejdź do kontaktu</a></div></div></section>
  ${footHTML()}</div>`}
 function szkolyHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;
  return`<div class="site">${navHTML(cur,"szkoly")}
@@ -222,9 +222,13 @@ function preview(id){const t=(window.LAB_TASKS||[]).find(x=>x.id===id);if(!t)ret
   document.getElementById("prevX").onclick=closeP;document.getElementById("prevBack").onclick=closeP;
   document.getElementById("prevGo").onclick=()=>{closeP();location.hash="#"+id};document.getElementById("prevGo").focus()})}
 /* „Jak to działa”: krok, który mija środek ekranu, staje się aktywny, a obok podmienia się kadr */
-let KOBS=null;function initKroki(c){if(KOBS)KOBS.disconnect();const L=[...c.querySelectorAll(".krok")],I=[...c.querySelectorAll(".kframe img")],D=[...c.querySelectorAll(".kdots i")],ol=c.querySelector(".klist");if(!L.length||!("IntersectionObserver" in window))return;
- const set=k=>{L.forEach((e,i)=>{e.classList.toggle("on",i===k);e.classList.toggle("done",i<k)});I.forEach((e,i)=>e.classList.toggle("on",i===k));D.forEach((e,i)=>e.classList.toggle("on",i===k));if(ol)ol.style.setProperty("--kp",String(k/(L.length-1)))};
- KOBS=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)set(+e.target.dataset.k)},{root:c,rootMargin:"-45% 0px -45% 0px"});L.forEach(e=>KOBS.observe(e))}
+let KSCR=null;function initKroki(c){if(KSCR){c.removeEventListener("scroll",KSCR);KSCR=null}const L=[...c.querySelectorAll(".krok")],I=[...c.querySelectorAll(".kframe img")],D=[...c.querySelectorAll(".kdots i")],ol=c.querySelector(".klist");if(!L.length||!ol)return;
+ let k0=-1,raf=0;const set=k=>{if(k===k0)return;k0=k;L.forEach((e,i)=>{e.classList.toggle("on",i===k);e.classList.toggle("done",i<k)});I.forEach((e,i)=>e.classList.toggle("on",i===k));D.forEach((e,i)=>e.classList.toggle("on",i===k))};
+ const upd=()=>{raf=0;const n=L.map(e=>e.querySelector(".kn")),top=ol.getBoundingClientRect().top,cy=n.map(x=>{const r=x.getBoundingClientRect();return r.top+r.height/2-top}),
+  mid=c.getBoundingClientRect().top+c.clientHeight*0.55-top,f=Math.max(0,Math.min(cy[cy.length-1]-cy[0],mid-cy[0]));
+  ol.style.setProperty("--kf",f+"px");ol.style.setProperty("--k0",cy[0]+"px");ol.style.setProperty("--kl",(cy[cy.length-1]-cy[0])+"px");
+  let k=0;cy.forEach((y,i)=>{if(cy[0]+f>=y-2)k=i});set(k)};
+ KSCR=()=>{if(!raf)raf=requestAnimationFrame(upd)};c.addEventListener("scroll",KSCR,{passive:true});addEventListener("resize",KSCR);upd()}
 function bindLogin(){const b=document.getElementById("navLogin");if(b)b.onclick=()=>toastC("Logowanie uruchomimy wkrótce.")}
 const toastC=m=>{let t=document.getElementById("ctoast");if(!t){t=document.createElement("div");t.id="ctoast";document.body.appendChild(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600)};
 function boot(){const all=window.LAB_TASKS||[],tasks=widoczne();renderCatalog(tasks);const isPage=h=>h===""||h==="#"||STRONY.some(x=>"#"+x[0]===h);
