@@ -76,7 +76,7 @@ function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length
  <section class="hero"><div class="wrap heroin"><div class="htx">
   <h1>Fizyka doświadczalna, w której <em>mierzysz sam</em></h1>
   <p class="lead">Wirtualna pracownia fizyczna w przeglądarce. Odtworzone w 3D zadania z Olimpiady Fizycznej i doświadczenia z matury rozszerzonej — z przewodnikiem 3D krok po kroku, prawdziwymi przyrządami i prawdziwą niepewnością pomiaru.</p>
-  <div class="hb"><button class="b bplay" data-go="of56-2-led-cd">Uruchom demo 3D (56. OF)</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div></div>
+  <div class="hb"><button class="b bplay" data-go="of56-2-led-cd">Przejdź do laboratorium</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div></div>
   <div class="hstage">
    <div class="hcard" data-go="of56-2-led-cd" role="button" tabindex="0" aria-label="Uruchom doświadczenie: Diody LED, płyta CD i stała Plancka">
     <div class="hcimg"><img src="img/hero-cd.jpg?v=${VERSION}" alt="Laboratorium 3D: zasilacz, świecąca dioda LED nad płytą CD, woltomierz i papier milimetrowy" width="1280" height="800"><span class="hcplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5.5v13l11-6.5z"/></svg></span></div>
