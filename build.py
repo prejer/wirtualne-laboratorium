@@ -12,3 +12,6 @@ ver=re.search(r'const VERSION="([^"]+)"',open("src/core/04-shell.js").read()).gr
 for f in ("index.html","sw.js"):
     t=open(f).read();t=re.sub(r"\?v=[0-9.]+","?v="+ver,t);t=re.sub(r'const CACHE="lab-v[0-9.]+"','const CACHE="lab-v'+ver+'"',t);open(f,"w").write(t)
 print("wersja",ver)
+
+# treści zadań do podglądu w katalogu (bez uruchamiania 3D)
+import subprocess;subprocess.run(["node","tools/tresci.js"],check=False)

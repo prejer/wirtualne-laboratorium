@@ -286,7 +286,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.46";
+const VERSION="0.99.47";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -502,7 +502,7 @@ const grupaOf=t=>t.id.startsWith("lo-")?"lo":"of";
 function edycja(t){const k=t.kicker||"";if(grupaOf(t)==="lo"){const m=k.match(/([IVX]+\.\d+)\s*$/);return m?"Podstawa programowa, punkt "+m[1]:"Podstawa programowa"}return k.replace(/ · /g,", ")}
 function card(t){const p=progressOf(t.id),g=grupaOf(t);
  return`<li class="kc" data-g="${g}" data-dz="${(t.dzial||[]).join(" ")}"><button class="kcb" data-id="${t.id}"><span class="kimg"><img src="img/zadania/${t.id}.jpg?v=${VERSION}" alt="" loading="lazy" width="960" height="600"><span class="kplay"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>Uruchom w 3D</span></span>
-  <span class="kbody"><span class="ktop"><span class="kgr ${g}">${GRUPY[g].n}</span><span class="kdz">${(t.dzial||[]).join(", ")}</span></span><span class="ktit">${esc(t.title)}</span><span class="kmeta">${esc(edycja(t))}</span><span class="kdesc">${esc(t.desc)}</span></span></button></li>`}
+  <span class="kbody"><span class="ktop"><span class="kgr ${g}">${GRUPY[g].n}</span><span class="kdz">${(t.dzial||[]).join(", ")}</span></span><span class="ktit">${esc(t.title)}</span><span class="kmeta">${esc(edycja(t))}</span><span class="kdesc">${esc(t.desc)}</span></span></button><div class="kact"><button class="kprev" data-id="${t.id}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h6l2.5 2.5v8.5h-8.5z"/><path d="M6.5 7.5h4M6.5 10h4"/></svg>Treść zadania</button></div></li>`}
 const odm=n=>{const d=n%10,dd=n%100;return n===1?"doświadczenie":d>=2&&d<=4&&!(dd>=12&&dd<=14)?"doświadczenia":"doświadczeń"};
 const PRZ='<i class="prz" title="To doświadczenie ma przewodnik 3D krok po kroku"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z"/></svg>Przewodnik 3D</i>';
 // karty „Wkrótce”: daty i tematy do aktualizowania tutaj (to zapowiedź dla odwiedzających — trzymaj się terminów albo je przesuń)
@@ -644,6 +644,7 @@ function renderCatalog(tasks){const c=$("catalog");const cur=route&&tasks.some(t
   zg.innerHTML=VIEW==="kafelki"?L.map(o=>card(o.t)).join(""):"";zl.innerHTML=VIEW==="lista"?L.map(o=>row(o.t)).join(""):"";zg.hidden=VIEW!=="kafelki";zl.hidden=VIEW!=="lista";
   c.querySelector(".zcnt").textContent=L.length===tasks.length?`${L.length} ${odm(L.length)} dostępnych`:`${L.length} z ${tasks.length} dostępnych doświadczeń`;
   c.querySelector(".empty").hidden=L.length>0;
+  c.querySelectorAll(".kprev").forEach(b=>b.onclick=e=>{e.stopPropagation();preview(b.dataset.id)});
   c.querySelectorAll(".kcb,.krb").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(cur===id){c.classList.remove("on");return}location.hash="#"+id})};
  $("q").oninput=e=>{q=e.target.value;apply()};$("sort").onchange=e=>{so=e.target.value;apply()};
  c.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{fg=b.dataset.g;c.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));apply()});
@@ -653,6 +654,21 @@ function renderCatalog(tasks){const c=$("catalog");const cur=route&&tasks.some(t
  apply()}
 // ukryte:true — zadanie znika z katalogu, strony głównej i liczników, ale działa z bezpośredniego linku (testy, praca nad nim)
 const widoczne=()=>(window.LAB_TASKS||[]).filter(t=>!t.ukryte);
+// podgląd treści zadania z katalogu: okno z rozmytym tłem, bez ładowania 3D (treści z zadania/tresci.js)
+let TRESCI=null;const loadTresci=()=>TRESCI||(TRESCI=new Promise(r=>{if(window.LAB_TRESCI)return r(window.LAB_TRESCI);const s=document.createElement("script");s.src="zadania/tresci.js?v="+VERSION;s.onload=()=>r(window.LAB_TRESCI||{});s.onerror=()=>r({});document.head.appendChild(s)}));
+function preview(id){const t=(window.LAB_TASKS||[]).find(x=>x.id===id);if(!t)return;let ov=document.getElementById("prevOv");
+ if(!ov){ov=document.createElement("div");ov.className="ov";ov.id="prevOv";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.innerHTML='<div class="box" id="prevBox"></div>';document.body.appendChild(ov);
+  ov.addEventListener("click",e=>{if(e.target===ov)closeP()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ov.classList.contains("on"))closeP()})}
+ const prevFocus=document.activeElement;function closeP(){ov.classList.remove("on");document.body.classList.remove("noscroll");prevFocus&&prevFocus.focus&&prevFocus.focus()}
+ loadTresci().then(all=>{const d=all[id],Z=d&&d.task,ul=(L,c)=>`<ul class="${c}">${L.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  const html=`<div class="tzh"><div><div class="kick">${esc(edycja(t))}</div><h2>${esc(t.title)}</h2></div><button class="tzx" id="prevX" aria-label="Zamknij">×</button></div>`+
+   (Z?`<section><h3>Wyposażenie</h3>${ul(Z.sprzet,"tzs")}</section><section><h3>Zadanie do wykonania</h3><ul class="tzz">${Z.zadania.map(([l,x])=>`<li${l?"":' class="solo"'}>${l?`<b>${l}</b>`:""}<span>${x}</span></li>`).join("")}</ul>${Z.dane&&Z.dane.length?`<div class="tzd"><b>Dane i założenia</b>${ul(Z.dane,"")}</div>`:""}</section>`
+     :`<section><p>${esc(t.desc)}</p></section>`)+
+   `<div class="tzf"><button class="btn so" id="prevBack">Wróć do listy</button><button class="btn sp" id="prevGo">Otwórz laboratorium</button></div>`;
+  setMath(document.getElementById("prevBox"),html);document.getElementById("prevBox").scrollTop=0;
+  ov.classList.add("on");document.body.classList.add("noscroll");
+  document.getElementById("prevX").onclick=closeP;document.getElementById("prevBack").onclick=closeP;
+  document.getElementById("prevGo").onclick=()=>{closeP();location.hash="#"+id};document.getElementById("prevGo").focus()})}
 function boot(){const all=window.LAB_TASKS||[],tasks=widoczne();renderCatalog(tasks);const isPage=h=>h===""||h==="#"||STRONY.some(x=>"#"+x[0]===h);
  window.addEventListener("hashchange",()=>{if(isPage(location.hash)&&!(route&&all.some(t=>t.id===route.id)))renderCatalog(tasks);else location.reload()});window.addEventListener("popstate",()=>{if(isPage(location.hash))renderCatalog(tasks)});
  const t=route&&all.find(t=>t.id===route.id);if(!t){$("catalog").classList.add("on");$("startOv").classList.remove("on");return}
