@@ -60,7 +60,7 @@ const STRONY=[["home","Strona główna",""],["zadania","Doświadczenia","#zadani
 const href=k=>(STRONY.find(x=>x[0]===k)||[,,""])[2]||"#";
 function navHTML(cur,page){return`<header class="nav"><div class="wrap navin"><a class="brand" href="#" data-p="home" aria-label="LaboClass — strona główna"><span>Labo<b>Class</b></span></a>
   <nav class="navl" id="navl" aria-label="Menu">${STRONY.map(([k,n])=>`<a href="${href(k)}" data-p="${k}"${page===k?' aria-current="page"':""}>${n}</a>`).join("")}</nav>
-  ${page==="szkoly"?`<a class="b navcta" href="#kontakt" data-p="kontakt">Umów pokaz</a>`:page==="home"?`<a class="b navcta" href="#zadania" data-p="zadania">Otwórz laboratorium</a>`:`<a class="b navcta" href="#szkoly" data-p="szkoly">Dla szkół — pilotaż</a>`}
+  <button class="b navcta" id="navLogin" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.8"/><path d="M2.8 14c.6-2.8 2.8-4.3 5.2-4.3s4.6 1.5 5.2 4.3"/></svg>Zaloguj się</button>
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="navl"><span></span><span></span><span></span></button></div></header>`}
 const footHTML=()=>`<footer class="foot"><div class="wrap footgrid"><div class="fcol1"><b>LaboClass</b><p>Doświadczenia z fizyki w 3D: zadania z Olimpiady Fizycznej i doświadczenia z podstawy programowej. Mierzysz sam, jak w pracowni.</p></div>
  <div><h4>Serwis</h4>${STRONY.map(([k,n])=>`<a href="${href(k)}" data-p="${k}">${n}</a>`).join("")}</div>
@@ -155,7 +155,7 @@ const rokOf=t=>{const m=(t.kicker||"").match(/(\d{4})(?:\/\d{2})?\s*$/)||(t.kick
 function renderCatalog(tasks){const c=$("catalog");const cur=route&&tasks.some(t=>t.id===route.id)?route.id:null;
  const h=location.hash.replace(/^#/,""),page=h===""?"home":STRONY.some(x=>x[0]===h)?h:"zadania";
  const R={home:homeHTML,zadania:zadHTML,szkoly:szkolyHTML,"o-projekcie":oprojHTML,kontakt:kontaktHTML};
- c.innerHTML=R[page](tasks,cur);c.scrollTop=0;document.title=(page==="home"?"":STRONY.find(x=>x[0]===page)[1]+" — ")+"LaboClass";
+ c.innerHTML=R[page](tasks,cur);c.scrollTop=0;bindLogin();document.title=(page==="home"?"":STRONY.find(x=>x[0]===page)[1]+" — ")+"LaboClass";
  c.querySelectorAll(".kcb,.krb,[data-go]").forEach(b=>b.onclick=()=>{const id=b.dataset.id||b.dataset.go;if(cur===id){c.classList.remove("on");return}location.hash="#"+id});
  const go=k=>{history.pushState(null,"",k==="home"?location.pathname+location.search:"#"+k);renderCatalog(tasks)};
  c.querySelectorAll("a[data-p]").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.p)});
@@ -197,6 +197,8 @@ function preview(id){const t=(window.LAB_TASKS||[]).find(x=>x.id===id);if(!t)ret
   ov.classList.add("on");document.body.classList.add("noscroll");
   document.getElementById("prevX").onclick=closeP;document.getElementById("prevBack").onclick=closeP;
   document.getElementById("prevGo").onclick=()=>{closeP();location.hash="#"+id};document.getElementById("prevGo").focus()})}
+function bindLogin(){const b=document.getElementById("navLogin");if(b)b.onclick=()=>toastC("Logowanie uruchomimy wkrótce.")}
+const toastC=m=>{let t=document.getElementById("ctoast");if(!t){t=document.createElement("div");t.id="ctoast";document.body.appendChild(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600)};
 function boot(){const all=window.LAB_TASKS||[],tasks=widoczne();renderCatalog(tasks);const isPage=h=>h===""||h==="#"||STRONY.some(x=>"#"+x[0]===h);
  window.addEventListener("hashchange",()=>{if(isPage(location.hash)&&!(route&&all.some(t=>t.id===route.id)))renderCatalog(tasks);else location.reload()});window.addEventListener("popstate",()=>{if(isPage(location.hash))renderCatalog(tasks)});
  const t=route&&all.find(t=>t.id===route.id);if(!t){$("catalog").classList.add("on");$("startOv").classList.remove("on");return}
