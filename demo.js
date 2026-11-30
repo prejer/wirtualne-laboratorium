@@ -82,7 +82,10 @@ function catTarget(){const c=CAT(),top=c.getBoundingClientRect().top,st=c.scroll
  r2=r2c?r2c.getBoundingClientRect().top-top+st:pY+innerHeight;
  return Math.max(0,Math.min(pY-nav-14,r2+120-c.clientHeight))}
 async function catalog(){mk();CAT().scrollTop=0;await wait(250);
- move(innerWidth*.5,innerHeight*.55,1400);await scrollCat(catTarget(),1500);await wait(160);say("Zadania doświadczalne z Olimpiady Fizycznej i matury",3400);
+ /* start na stronie głównej: chwila na nagłówek, potem „Doświadczenia” w menu */
+ if(!/^#zadania/.test(location.hash)){await move(innerWidth*.62,innerHeight*.42,900);await wait(1200);
+  await tap(await el('.navl a[data-p="zadania"]'),800);await wait(700)}
+ move(innerWidth*.5,innerHeight*.55,1400);await scrollCat(catTarget(),1500);await wait(160);say("Zadania doświadczalne z Olimpiady Fizycznej i matury",2300);
  const card=$('#zg .kc');await tap(card.querySelector(".kprev"),560);await wait(930);
  setPh(1);clean();await tap(await el("#prevGo"),480)}
 async function cd(){mk();await wait(430);say("Uczeń nie czyta o doświadczeniu. Wykonuje je sam.",3600);
@@ -112,9 +115,12 @@ async function outro(){cap.classList.remove("on");await move(innerWidth*.5,inner
  document.body.appendChild(d);d.querySelectorAll(".w span").forEach((e,i)=>e.style.transitionDelay=(.45+i*.06)+"s");
  cur.style.opacity="0";await wait(30);d.classList.add("on","go");addEventListener("keydown",e=>{if(e.key==="Escape"){ss.removeItem(K);location.href=location.pathname+"?demo#zadania"}})}
 async function outroStatic(){mk();cur.style.opacity="0";cx=innerWidth/2;cy=innerHeight/2;const d=document.createElement("div");d.id="dend";d.style.cssText="--x:50%;--y:50%;transition:none";d.innerHTML=endHTML();document.body.appendChild(d);d.classList.add("on","go");addEventListener("keydown",e=>{if(e.key==="Escape"){ss.removeItem(K);location.href=location.pathname+"?demo#zadania"}})}
-function startScreen(){const d=document.createElement("div");d.id="dstart";d.innerHTML='<div><b style="font-size:20px">Tryb pokazowy LaboClass (≈60 s)</b><br>Włącz nagrywanie ekranu (najlepiej pełny ekran, F11), kliknij Start i odsuń myszkę.<br><button>Start</button></div>';
+async function startScreen(){let ok=true;try{const r=await fetch("/api/me",{credentials:"same-origin",cache:"no-store"});ok=r.ok||r.status===404}catch(e){}
+ if(!ok){const d=document.createElement("div");d.id="dstart";d.innerHTML='<div><b style="font-size:20px">Najpierw zaloguj się</b><br>Pokaz otwiera doświadczenie z kulką, które wymaga konta.<br>Zamknij to okno, kliknij „Zaloguj się” w menu, a potem otwórz /demo jeszcze raz.<br><button>Zamknij</button></div>';document.body.appendChild(d);d.querySelector("button").onclick=()=>d.remove();return}
+ const d=document.createElement("div");d.id="dstart";d.innerHTML='<div><b style="font-size:20px">Tryb pokazowy LaboClass (≈60 s)</b><br>Włącz nagrywanie ekranu (najlepiej pełny ekran, F11), kliknij Start i odsuń myszkę.<br><button>Start</button></div>';
  document.body.appendChild(d);d.querySelector("button").onclick=async()=>{d.remove();setPh(0);clean();await wait(1550);catalog()}}
-function boot(){const p=ph(),h=location.hash;if(p===3)return outroStatic();
- if(/of56-2-led-cd/.test(h)&&p===1)cd();else if(/of56-2-led-cd/.test(h)&&p===2)location.hash="#of65-2-kulka/4242";else if(/of65-2-kulka/.test(h)&&p===2)kulka();else{if(!/^#zadania/.test(h)){location.hash="#zadania";return}startScreen()}}
+function hideUser(){const f=()=>{const b=document.getElementById("navLogin");if(b&&b.classList.contains("me")){b.classList.remove("me");b.lastChild.textContent="Zaloguj się"}};f();new MutationObserver(f).observe(document.body,{childList:true,subtree:true})}
+function boot(){hideUser();const p=ph(),h=location.hash;if(p===3)return outroStatic();
+ if(/of56-2-led-cd/.test(h)&&p===1)cd();else if(/of56-2-led-cd/.test(h)&&p===2)location.hash="#of65-2-kulka/4242";else if(/of65-2-kulka/.test(h)&&p===2)kulka();else{if(h&&h!=="#"&&!/^#zadania/.test(h)){history.replaceState(null,"",location.pathname+location.search);location.reload();return}startScreen()}}
 if(document.readyState==="complete")setTimeout(boot,600);else addEventListener("load",()=>setTimeout(boot,600));
 })();
