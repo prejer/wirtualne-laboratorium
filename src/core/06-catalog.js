@@ -79,12 +79,35 @@ function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length
     <div class="hcb"><div><span class="hcgr">Olimpiada Fizyczna · LVI OF, II etap</span><h3>Diody LED, płyta CD i stała Plancka</h3><p>Siatką dyfrakcyjną z płyty CD mierzysz długości fal diod i wyznaczasz stałą Plancka. Przewodnik 3D prowadzi krok po kroku.</p></div><span class="b bplay hcgo">Wypróbuj</span></div>
    </div>
   </div></div></section>
- <section class="sec" id="jak"><div class="wrap"><h2>Jak to działa</h2>
-  <ol class="steps"><li><h3>Przejdź przewodnik krok po kroku</h3><p>Kamera prowadzi przez całe doświadczenie: pokazuje, gdzie przyłożyć linijkę i co odczytać, a każdy ruch wykonasz przyciskiem i powtórzysz, ile razy chcesz. Pomiary, tabela i wykres zbierają się na bieżąco.</p><p class="stag">${PRZ} w doświadczeniach z tą plakietką</p></li>
-  <li><h3>Zmierz samodzielnie</h3><p>Przesuwasz, odchylasz, przekładasz przewody i odczytujesz skale. Przyrządy mają rozdzielczość i szum prawdziwych, więc wynik i jego niepewność zależą od Twojego pomiaru.</p></li>
-  <li><h3>Przeanalizuj i sprawdź</h3><p>Dopasuj prostą, policz niepewność i porównaj wynik z trybem Nauka, który pokazuje siły, promienie, energię i ukryte wartości zestawu.</p></li></ol></div></section>
- <section class="sec alt"><div class="wrap"><div class="sech2"><h2>Na początek</h2><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia (${tasks.length})</a></div>
-  <ul class="grid">${pol.map(card).join("")}</ul></div></section>
+ <section class="sec prob"><div class="wrap probin">
+  <div class="probh"><h2>Doświadczenia decydują o wyniku. A ćwiczy się je najrzadziej.</h2>
+   <p>Na Olimpiadzie Fizycznej trzeba samemu zmierzyć, odczytać skalę i oszacować niepewność. Matura rozszerzona sprawdza, czy rozumiesz pomiar i umiesz opracować dane. Tymczasem w szkole zestawów brakuje, a czasu na lekcji wystarcza najwyżej na pokaz.</p></div>
+  <ul class="probl">
+   <li><b>Brak sprzętu</b><span>Zasilacz, mierniki, laser i statyw rzadko czekają w pracowni na jednego ucznia.</span></li>
+   <li><b>Brak czasu</b><span>Rozstawienie układu zajmuje pół lekcji, więc pomiar robi nauczyciel albo nikt.</span></li>
+   <li><b>Gotowe wyniki</b><span>Filmy i symulacje podają wartość na ekranie. Pomiaru z nich się nie nauczysz.</span></li>
+  </ul>
+  <p class="probs"><b>LaboClass to pracownia, w której wynik zależy od Twojego pomiaru.</b> Zawsze otwarta, w przeglądarce, z przyrządami z treści zadania.</p>
+ </div></section>
+ <section class="sec kroki" id="jak"><div class="wrap">
+  <h2>Jak to działa</h2>
+  <div class="kgrid2">
+   <ol class="klist">
+    <li class="krok on" data-k="0"><span class="kn">1</span><div><h3>Przewodnik prowadzi Cię za rękę</h3><p>Każdy krok doświadczenia widzisz w układzie 3D: gdzie przyłożyć linijkę, co odczytać, dokąd przesunąć znacznik. Klikasz i patrzysz, jak to się robi, zamiast czytać instrukcję.</p><img class="kimgm" src="img/krok-1.jpg?v=${VERSION}" alt="Przewodnik 3D wskazuje punkt pod diodą na papierze milimetrowym" loading="lazy" width="1280" height="800"></div></li>
+    <li class="krok" data-k="1"><span class="kn">2</span><div><h3>Mierzysz sam, jak w pracowni</h3><p>Przesuwasz, odchylasz, przepinasz przewody i kręcisz pokrętłami. Przyrządy mają rozdzielczość i szum prawdziwych, więc nikt nie poda Ci wyniku. Zmierzysz go sam.</p><img class="kimgm" src="img/krok-2.jpg?v=${VERSION}" alt="Zasilacz i dwa multimetry z odczytami podczas pomiaru charakterystyki żarówki" loading="lazy" width="1280" height="800"></div></li>
+    <li class="krok" data-k="2"><span class="kn">3</span><div><h3>Od razu widzisz, co wyszło</h3><p>Tabela i wykres zbierają się na bieżąco. Tryb Nauka odsłania kąty, siły i ukryte wartości zestawu, więc od razu widzisz, gdzie był błąd i skąd wzięła się niepewność.</p><img class="kimgm" src="img/krok-3.jpg?v=${VERSION}" alt="Tryb Nauka: kąty padania i załamania oraz ukryte wartości układu" loading="lazy" width="1280" height="800"></div></li>
+   </ol>
+   <div class="kview" aria-hidden="true"><div class="kframe">
+    <img src="img/krok-1.jpg?v=${VERSION}" alt="" class="on" width="1280" height="800"><img src="img/krok-2.jpg?v=${VERSION}" alt="" width="1280" height="800"><img src="img/krok-3.jpg?v=${VERSION}" alt="" width="1280" height="800">
+   </div><div class="kdots"><i class="on"></i><i></i><i></i></div></div>
+  </div>
+  <div class="kcta"><button class="b bplay" data-go="of56-2-led-cd">Wypróbuj na płycie CD</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div>
+ </div></section>
+ <section class="sec alt dkogo"><div class="wrap"><h2>Dla kogo</h2><div class="cols3">
+  <div class="tile"><h3>Uczniowie przed olimpiadą i maturą</h3><p>Zadania z II etapu Olimpiady Fizycznej i doświadczenia z matury rozszerzonej. Ćwiczysz w domu tyle razy, ile potrzebujesz.</p></div>
+  <div class="tile"><h3>Firmy korepetytorskie</h3><p>Zajęcia online z prawdziwym pomiarem. Uczeń mierzy, korepetytor widzi ten sam zestaw i od razu omawia wynik.</p></div>
+  <div class="tile"><h3>Szkoły i kółka olimpijskie</h3><p>Pracownia bez zakupu sprzętu i bez rozstawiania stanowisk. Cała klasa pracuje na tych samych przyrządach.</p></div>
+ </div></div></section>
  <section class="sec nlsec"><div class="wrap">${nlHTML("Nowe doświadczenia dodajemy co tydzień w grudniu","Zostaw e-mail, a damy znać, gdy pojawi się aktualizacja. Wysyłamy tylko informacje o nowościach.","home")}</div></section>
  <section class="sec"><div class="wrap"><div class="band"><div><h2>Dla szkół i korepetytorów</h2><p>Pracownia fizyczna bez zakupu sprzętu i bez instalacji — na lekcje, kółka olimpijskie i zajęcia online.</p></div><a class="b" href="#szkoly" data-p="szkoly">Zobacz ofertę</a></div></div></section>
  ${footHTML()}</div>`}
@@ -159,7 +182,7 @@ const rokOf=t=>{const m=(t.kicker||"").match(/(\d{4})(?:\/\d{2})?\s*$/)||(t.kick
 function renderCatalog(tasks){const c=$("catalog");const cur=route&&tasks.some(t=>t.id===route.id)?route.id:null;
  const h=location.hash.replace(/^#/,""),page=h===""?"home":STRONY.some(x=>x[0]===h)?h:"zadania";
  const R={home:homeHTML,zadania:zadHTML,szkoly:szkolyHTML,"o-projekcie":oprojHTML,kontakt:kontaktHTML};
- c.innerHTML=R[page](tasks,cur);c.scrollTop=0;bindLogin();document.title=(page==="home"?"":STRONY.find(x=>x[0]===page)[1]+" — ")+"LaboClass";
+ c.innerHTML=R[page](tasks,cur);c.scrollTop=0;bindLogin();if(page==="home")initKroki(c);document.title=(page==="home"?"":STRONY.find(x=>x[0]===page)[1]+" — ")+"LaboClass";
  c.querySelectorAll(".kcb,.krb,[data-go]").forEach(b=>b.onclick=()=>{const id=b.dataset.id||b.dataset.go;if(cur===id){c.classList.remove("on");return}location.hash="#"+id});
  const go=k=>{history.pushState(null,"",k==="home"?location.pathname+location.search:"#"+k);renderCatalog(tasks)};
  c.querySelectorAll("a[data-p]").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.p)});
@@ -201,6 +224,10 @@ function preview(id){const t=(window.LAB_TASKS||[]).find(x=>x.id===id);if(!t)ret
   ov.classList.add("on");document.body.classList.add("noscroll");
   document.getElementById("prevX").onclick=closeP;document.getElementById("prevBack").onclick=closeP;
   document.getElementById("prevGo").onclick=()=>{closeP();location.hash="#"+id};document.getElementById("prevGo").focus()})}
+/* „Jak to działa”: krok, który mija środek ekranu, staje się aktywny, a obok podmienia się kadr */
+let KOBS=null;function initKroki(c){if(KOBS)KOBS.disconnect();const L=[...c.querySelectorAll(".krok")],I=[...c.querySelectorAll(".kframe img")],D=[...c.querySelectorAll(".kdots i")],ol=c.querySelector(".klist");if(!L.length||!("IntersectionObserver" in window))return;
+ const set=k=>{L.forEach((e,i)=>{e.classList.toggle("on",i===k);e.classList.toggle("done",i<k)});I.forEach((e,i)=>e.classList.toggle("on",i===k));D.forEach((e,i)=>e.classList.toggle("on",i===k));if(ol)ol.style.setProperty("--kp",String(k/(L.length-1)))};
+ KOBS=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)set(+e.target.dataset.k)},{root:c,rootMargin:"-45% 0px -45% 0px"});L.forEach(e=>KOBS.observe(e))}
 function bindLogin(){const b=document.getElementById("navLogin");if(b)b.onclick=()=>toastC("Logowanie uruchomimy wkrótce.")}
 const toastC=m=>{let t=document.getElementById("ctoast");if(!t){t=document.createElement("div");t.id="ctoast";document.body.appendChild(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600)};
 function boot(){const all=window.LAB_TASKS||[],tasks=widoczne();renderCatalog(tasks);const isPage=h=>h===""||h==="#"||STRONY.some(x=>"#"+x[0]===h);

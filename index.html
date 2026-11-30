@@ -646,6 +646,53 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 #catalog .nlsec + .sec{padding-top:24px}
 @media (max-width:1100px){#catalog .zhead .wrap{padding-bottom:60px!important}#catalog .zhead + .zlist{padding-top:24px!important}}
 #catalog .zlist .zpanel{margin:0 0 30px!important}
+/* strona główna: problem → jak to działa (przewijane) → dla kogo */
+#catalog .prob{padding:96px 0 88px}
+#catalog .probin{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px 64px;align-items:start}
+#catalog .probh h2{font-size:clamp(30px,3.2vw,44px);line-height:1.1;margin:0 0 18px;max-width:15em}
+#catalog .probh p{margin:0;font-size:17.5px;line-height:1.65;color:var(--ink2)}
+#catalog .probl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:14px}
+#catalog .probl li{display:flex;flex-direction:column;gap:4px;padding:18px 22px;border-radius:16px;background:var(--bg2);border:1px solid var(--line)}
+#catalog .probl b{font:700 18px "Outfit","Archivo",system-ui,sans-serif;color:var(--ink)}
+#catalog .probl span{color:var(--ink2);font-size:15.5px;line-height:1.55}
+#catalog .probs{grid-column:1/-1;margin:18px 0 0;padding:22px 28px;border-radius:18px;background:var(--brandsoft);color:var(--ink2);font-size:17px;line-height:1.6}
+#catalog .probs b{color:var(--brand);font-family:"Outfit","Archivo",system-ui,sans-serif;font-weight:700;font-size:19px}
+#catalog .kroki{padding:88px 0 96px;background:linear-gradient(180deg,#fff 0%,#f7faff 100%)}
+#catalog .kroki h2{margin-bottom:28px}
+#catalog .kgrid2{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:64px;align-items:start}
+#catalog .klist{list-style:none;margin:0;padding:0;position:relative;--kp:0}
+#catalog .klist::before,#catalog .klist::after{content:"";position:absolute;left:23px;top:24px;width:3px;border-radius:2px}
+#catalog .klist::before{bottom:calc(38vh - 24px);background:#dbe6f8}
+#catalog .klist::after{height:calc((100% - 38vh) * var(--kp));background:var(--brand);transition:height .5s ease}
+#catalog .krok{position:relative;display:flex;gap:26px;min-height:58vh;padding:0 0 6vh}
+#catalog .krok:last-child{min-height:38vh}
+#catalog .kn{position:relative;z-index:1;flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid #cddcf3;color:var(--ink3);font:700 20px "Outfit","Archivo",system-ui,sans-serif;transition:background .35s,color .35s,border-color .35s,box-shadow .35s}
+#catalog .krok.on .kn,#catalog .krok.done .kn{background:var(--brand);border-color:var(--brand);color:#fff}
+#catalog .krok.on .kn{box-shadow:0 0 0 8px rgba(22,104,227,.14)}
+#catalog .krok h3{font-size:clamp(24px,2.3vw,30px);line-height:1.15;margin:8px 0 12px;transition:color .35s}
+#catalog .krok p{margin:0;font-size:17px;line-height:1.65;color:var(--ink2);max-width:30em}
+#catalog .krok>div{opacity:.38;transition:opacity .4s}
+#catalog .krok.on>div{opacity:1}
+#catalog .kimgm{display:none}
+#catalog .kview{position:sticky;top:120px}
+#catalog .kframe{position:relative;aspect-ratio:16/10;border-radius:20px;overflow:hidden;background:#dfe4ea;box-shadow:0 34px 70px -34px rgba(13,40,90,.5),0 2px 6px rgba(13,40,90,.06)}
+#catalog .kframe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.03);transition:opacity .55s ease,transform .8s ease}
+#catalog .kframe img.on{opacity:1;transform:none}
+#catalog .kdots{display:flex;justify-content:center;gap:8px;margin-top:18px}
+#catalog .kdots i{width:8px;height:8px;border-radius:4px;background:#cddcf3;transition:width .35s,background .35s}
+#catalog .kdots i.on{width:26px;background:var(--brand)}
+#catalog .kcta{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+#catalog .kcta .b{min-height:52px;padding:0 24px;font-size:16px}
+#catalog .dkogo .cols3{margin-top:28px}
+@media (max-width:900px){
+ #catalog .probin{grid-template-columns:1fr}#catalog .prob{padding:64px 0}
+ #catalog .kgrid2{grid-template-columns:1fr;gap:0}#catalog .kview{display:none}
+ #catalog .krok{min-height:0;padding:0 0 40px;gap:18px}#catalog .krok:last-child{min-height:0}
+ #catalog .krok>div{opacity:1}#catalog .klist::before{bottom:40px}#catalog .klist::after{display:none}
+ #catalog .kimgm{display:block;width:100%;height:auto;margin-top:18px;border-radius:14px;box-shadow:0 20px 40px -26px rgba(13,40,90,.5)}
+ #catalog .kn{width:42px;height:42px;font-size:18px}#catalog .klist::before{left:19.5px}
+}
+@media (prefers-reduced-motion:reduce){#catalog .kframe img,#catalog .krok>div,#catalog .klist::after{transition:none}}
 </style>
 </head>
 <body>
@@ -666,12 +713,12 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.75";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.75";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.76";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.76";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");
  function go(q){return function(e){e.preventDefault();try{localStorage.setItem("lab-mobile-ok","1");localStorage.setItem("lab-quality",q)}catch(_){}load()}}document.getElementById("gateTry").onclick=go("full");document.getElementById("gateTryLow").onclick=go("low")})();
 </script>
-<script>if(/[?&]demo\b/.test(location.search)){var d=document.createElement("script");d.src="demo.js?v=0.99.75";document.body.appendChild(d)}</script>
+<script>if(/[?&]demo\b/.test(location.search)){var d=document.createElement("script");d.src="demo.js?v=0.99.76";document.body.appendChild(d)}</script>
 </body>
 </html>
