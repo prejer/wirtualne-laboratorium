@@ -244,9 +244,9 @@ function openLogin(next,msg){let ov=document.getElementById("loginOv");const t=n
   <label>Hasło<input id="lgP" type="password" autocomplete="current-password" required></label>
   <p class="lgm" id="lgM" role="alert">${msg||""}</p>
   <button class="b lgb" type="submit">Zaloguj się</button>
-  <p class="lgf">Nie masz konta? <a href="#kontakt" id="lgK">Napisz do nas</a>${next!=="of56-2-led-cd"?` albo <a href="#of56-2-led-cd" id="lgFree">wypróbuj doświadczenie z płytą CD</a> bez logowania`:""}.</p></form>`;
+  <p class="lgf">Nie masz konta? <a href="#kontakt" id="lgK">Napisz do nas</a></p></form>`;
  ov.classList.add("on");setTimeout(()=>document.getElementById("lgU").focus(),30);
- document.getElementById("lgX").onclick=closeLogin;document.getElementById("lgK").onclick=closeLogin;const fr=document.getElementById("lgFree");if(fr)fr.onclick=closeLogin;
+ document.getElementById("lgX").onclick=closeLogin;document.getElementById("lgK").onclick=closeLogin;
  document.getElementById("lgF").onsubmit=e=>{e.preventDefault();const u=document.getElementById("lgU").value.trim(),p=document.getElementById("lgP").value,m=document.getElementById("lgM"),b=ov.querySelector(".lgb");
   if(!u||!p){m.textContent="Wpisz login i hasło.";return}
   b.disabled=true;m.textContent="";fetch("/api/login",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:u,password:p})})

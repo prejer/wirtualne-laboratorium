@@ -286,7 +286,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.91";
+const VERSION="0.99.92";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -738,9 +738,9 @@ function openLogin(next,msg){let ov=document.getElementById("loginOv");const t=n
   <label>Hasło<input id="lgP" type="password" autocomplete="current-password" required></label>
   <p class="lgm" id="lgM" role="alert">${msg||""}</p>
   <button class="b lgb" type="submit">Zaloguj się</button>
-  <p class="lgf">Nie masz konta? <a href="#kontakt" id="lgK">Napisz do nas</a>${next!=="of56-2-led-cd"?` albo <a href="#of56-2-led-cd" id="lgFree">wypróbuj doświadczenie z płytą CD</a> bez logowania`:""}.</p></form>`;
+  <p class="lgf">Nie masz konta? <a href="#kontakt" id="lgK">Napisz do nas</a></p></form>`;
  ov.classList.add("on");setTimeout(()=>document.getElementById("lgU").focus(),30);
- document.getElementById("lgX").onclick=closeLogin;document.getElementById("lgK").onclick=closeLogin;const fr=document.getElementById("lgFree");if(fr)fr.onclick=closeLogin;
+ document.getElementById("lgX").onclick=closeLogin;document.getElementById("lgK").onclick=closeLogin;
  document.getElementById("lgF").onsubmit=e=>{e.preventDefault();const u=document.getElementById("lgU").value.trim(),p=document.getElementById("lgP").value,m=document.getElementById("lgM"),b=ov.querySelector(".lgb");
   if(!u||!p){m.textContent="Wpisz login i hasło.";return}
   b.disabled=true;m.textContent="";fetch("/api/login",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:u,password:p})})

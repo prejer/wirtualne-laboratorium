@@ -2,8 +2,8 @@
    • strona (HTML): najpierw sieć, przy braku sieci kopia z pamięci;
    • pliki z ?v=wersja (silnik, zadania): z pamięci — nowa wersja ma nowy adres, więc nie ma starych plików;
    • reszta (ikony, manifest): z pamięci, w tle odświeżana. */
-const CACHE="lab-v0.99.91";
-const CORE=["./","./index.html","./vendor/katex/katex.min.js","./vendor/katex/katex.min.css","./vendor/katex/auto-render.min.js","./engine.js?v=0.99.91","./zadania/index.js?v=0.99.91","./zadania/tresci.js?v=0.99.91","./zadania/of56-2-led-cd.js?v=0.99.91","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png"];
+const CACHE="lab-v0.99.92";
+const CORE=["./","./index.html","./vendor/katex/katex.min.js","./vendor/katex/katex.min.css","./vendor/katex/auto-render.min.js","./engine.js?v=0.99.92","./zadania/index.js?v=0.99.92","./zadania/tresci.js?v=0.99.92","./zadania/of56-2-led-cd.js?v=0.99.92","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // doświadczenia dla zalogowanych, konto i panel admina: zawsze z sieci (serwer sprawdza dostęp), nigdy z pamięci
