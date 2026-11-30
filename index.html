@@ -577,7 +577,7 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 /* nawigacja */
 .navl a:hover{background:#f2f6fd;color:#1668e3}.navl a[aria-current="page"]{background:#eaf2fe;color:#1668e3}
 /* nagłówki: jasne tło z falami */
-#catalog .hero,#catalog .zhead{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 280'%3E%3Cpath d='M90 0C130 100 280 150 410 128S590 170 640 250V0Z' fill='%23e1ecfe'/%3E%3Cpath d='M300 0C330 60 420 90 520 80S620 110 640 140V0Z' fill='%23cfe1fe'/%3E%3C/svg%3E") right top/min(46vw,660px) auto no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 220' preserveAspectRatio='none'%3E%3Cpath d='M0 110C240 30 430 50 640 125S1060 215 1440 80V220H0Z' fill='%23dce9fe'/%3E%3Cpath d='M0 150C290 90 520 130 770 165S1190 130 1440 105V220H0Z' fill='%23c2d9fd'/%3E%3Cpath d='M0 205C320 160 600 190 860 208S1250 190 1440 176V220H0Z' fill='%23fff'/%3E%3C/svg%3E") left bottom/100% 120px no-repeat,linear-gradient(180deg,#f8fbff 0%,#eef4fd 100%)!important;border:0;color:var(--ink)}
+#catalog .hero{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 280'%3E%3Cpath d='M90 0C130 100 280 150 410 128S590 170 640 250V0Z' fill='%23e1ecfe'/%3E%3Cpath d='M300 0C330 60 420 90 520 80S620 110 640 140V0Z' fill='%23cfe1fe'/%3E%3C/svg%3E") right top/min(46vw,660px) auto no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 220' preserveAspectRatio='none'%3E%3Cpath d='M0 110C240 30 430 50 640 125S1060 215 1440 80V220H0Z' fill='%23dce9fe'/%3E%3Cpath d='M0 150C290 90 520 130 770 165S1190 130 1440 105V220H0Z' fill='%23c2d9fd'/%3E%3Cpath d='M0 205C320 160 600 190 860 208S1250 190 1440 176V220H0Z' fill='%23fff'/%3E%3C/svg%3E") left bottom/100% 120px no-repeat,linear-gradient(180deg,#f8fbff 0%,#eef4fd 100%)!important;border:0;color:var(--ink)}
 @media (min-width:1001px){#catalog .heroin{padding-top:84px;padding-bottom:130px}}
 #catalog .hero h1{font-size:clamp(36px,3.9vw,56px);line-height:1.05;max-width:12em}
 @media (min-width:1001px){#catalog .heroin{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
@@ -624,6 +624,28 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 #catalog .harrow path:first-child{stroke-dasharray:6 7}
 @media (max-width:1200px){#catalog .harrow{display:none}}
 @media (max-width:560px){#catalog .hcb{flex-direction:column;align-items:stretch}#catalog .hcgo{justify-content:center}#catalog .hstage::before{display:none}}
+/* podstrony: jeden spokojny nagłówek — ta sama wysokość, delikatna plama i jedna łagodna fala */
+#catalog .zhead{position:relative;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 280'%3E%3Cpath d='M150 0C190 80 300 120 420 104S590 140 640 210V0Z' fill='%23e9f1fe'/%3E%3Cpath d='M360 0C390 50 460 74 540 66S620 92 640 116V0Z' fill='%23dde9fd'/%3E%3C/svg%3E") right top/min(42vw,580px) auto no-repeat,linear-gradient(180deg,#f8fbff 0%,#edf3fd 100%)!important;border:0;color:var(--ink)}
+#catalog .zhead::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:56px;background:var(--below,#fff);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 64' preserveAspectRatio='none'%3E%3Cpath d='M0 38C300 6 620 6 900 30S1260 58 1440 26V64H0Z' fill='%23000'/%3E%3C/svg%3E") center bottom/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 64' preserveAspectRatio='none'%3E%3Cpath d='M0 38C300 6 620 6 900 30S1260 58 1440 26V64H0Z' fill='%23000'/%3E%3C/svg%3E") center bottom/100% 100% no-repeat;pointer-events:none}
+#catalog .zhead:has(+ .sec.alt){--below:#f5f8fd}
+#catalog .zhead .wrap{position:relative;z-index:1}
+#catalog .zhead h1{font-size:clamp(34px,3.6vw,48px)!important;margin:0}
+#catalog .zhead p,#catalog .zhead .zsub{margin:12px 0 0;font-size:17px;line-height:1.55;color:var(--ink2);max-width:46em}
+#catalog .zhead .hb{margin-top:22px}
+#catalog .ztop{margin-bottom:0}
+@media (min-width:1101px){
+ #catalog .zhead{height:330px}
+ #catalog .zhead .wrap{padding-top:64px!important;padding-bottom:0!important}
+ #catalog .zpanel{margin:26px 0 0!important}
+ #catalog .zhead + .zlist{padding-top:40px!important}
+}
+/* strona główna: karta bez strzałki i plakietki */
+#catalog .hstage{padding-top:0}#catalog .hstage::before{inset:24px -14px -16px 26px}
+/* baner: spokojniejszy, tekst nie wchodzi na falę */
+#catalog .band{padding:46px 52px;background-size:100% 46%,auto!important;background-position:left bottom,0 0!important}
+#catalog .band h2{margin:0 0 10px}#catalog .band p{line-height:1.6}
+#catalog .nlsec + .sec{padding-top:24px}
+@media (max-width:1100px){#catalog .zpanel{margin-bottom:0!important}#catalog .zhead .wrap{padding-bottom:60px!important}#catalog .zhead + .zlist{padding-top:24px!important}}
 </style>
 </head>
 <body>
@@ -644,12 +666,12 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.72";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.72";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.73";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.73";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");
  function go(q){return function(e){e.preventDefault();try{localStorage.setItem("lab-mobile-ok","1");localStorage.setItem("lab-quality",q)}catch(_){}load()}}document.getElementById("gateTry").onclick=go("full");document.getElementById("gateTryLow").onclick=go("low")})();
 </script>
-<script>if(/[?&]demo\b/.test(location.search)){var d=document.createElement("script");d.src="demo.js?v=0.99.72";document.body.appendChild(d)}</script>
+<script>if(/[?&]demo\b/.test(location.search)){var d=document.createElement("script");d.src="demo.js?v=0.99.73";document.body.appendChild(d)}</script>
 </body>
 </html>
