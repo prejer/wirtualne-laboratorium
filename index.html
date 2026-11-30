@@ -537,6 +537,16 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 @media (max-width:620px){.zpanel .tr{justify-content:flex-start;margin-left:0}.zpanel{margin-bottom:0}}
 /* znak słowny LaboClass: Archivo szerokie */
 .brand{gap:0}.brand span{font-family:"Nunito",system-ui,sans-serif;font-size:25px;font-weight:800;letter-spacing:-.01em;color:#1f3d63;line-height:1}.brand b{font-weight:500;color:#1f3d63}
+/* strona główna: zamiast papieru milimetrowego stały niebieski gradient LaboClass */
+#catalog .hero,#catalog .band{background:linear-gradient(120deg,#1a3456 0%,#1f3d63 45%,#2b5487 100%)!important;border:0;color:#fff}
+#catalog .hero h1,#catalog .band h2{color:#fff}
+#catalog .hero .lead,#catalog .band p{color:rgba(255,255,255,.82)}
+#catalog .hero .hnote{color:rgba(255,255,255,.62)}
+#catalog .hero .b,#catalog .band .b{background:#fff;color:#1f3d63;border-color:#fff}
+#catalog .hero .b:hover,#catalog .band .b:hover{background:#e9eff6;border-color:#e9eff6}
+#catalog .hero .b.b2,#catalog .band .b.b2{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+#catalog .hero .b.b2:hover,#catalog .band .b.b2:hover{background:rgba(255,255,255,.1);border-color:#fff}
+#catalog .hero .hfig{border-color:rgba(255,255,255,.18);box-shadow:0 24px 50px -22px rgba(5,14,28,.6)}
 /* filtry: kategoria i dział z lewej, kolejność i widok z prawej */
 .zpanel .tr{flex:1 1 100%;justify-content:flex-start;margin-left:0}.zpanel .tr label:has(#sort){margin-left:auto}
 /* nagłówek katalogu: jednolity niebieski gradient odróżnia go od listy; tytuł w Nunito jak logo */
@@ -580,12 +590,12 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.69";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.69";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.70";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.70";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");
  function go(q){return function(e){e.preventDefault();try{localStorage.setItem("lab-mobile-ok","1");localStorage.setItem("lab-quality",q)}catch(_){}load()}}document.getElementById("gateTry").onclick=go("full");document.getElementById("gateTryLow").onclick=go("low")})();
 </script>
-<script>if(/[?&]demo\b/.test(location.search)){var d=document.createElement("script");d.src="demo.js?v=0.99.69";document.body.appendChild(d)}</script>
+<script>if(/[?&]demo\b/.test(location.search)){var d=document.createElement("script");d.src="demo.js?v=0.99.70";document.body.appendChild(d)}</script>
 </body>
 </html>
