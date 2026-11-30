@@ -286,7 +286,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.90";
+const VERSION="0.99.91";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -509,7 +509,7 @@ const DZI={mechanika:ic('<path d="M3 12.5h10"/><path d="M5 12.5 9.5 4"/><circle 
  ksiazka:ic('<path d="M8 4.2C6.5 3 4.5 2.8 2.5 3.2v9.6c2-.4 4 0 5.5 1.2 1.5-1.2 3.5-1.6 5.5-1.2V3.2c-2-.4-4-.2-5.5 1z"/><path d="M8 4.2V14"/>'),
  dzial:ic('<path d="M2.5 2.5h5.2l6 6-5.2 5.2-6-6z"/><circle cx="5.3" cy="5.3" r="1"/>'),
  zrodlo:ic('<rect x="2.5" y="3" width="11" height="10.5" rx="1.5"/><path d="M2.5 6.5h11M5.5 1.5v3M10.5 1.5v3"/>')};
-const ACT=id=>`<button class="krun" data-id="${id}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>Uruchom</button><button class="kprev" data-id="${id}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h6l2.5 2.5v8.5h-8.5z"/><path d="M6.5 7.5h4M6.5 10h4"/></svg>Treść zadania</button>`;
+const ACT=id=>`<button class="krun${locked(id)?" lck":""}" data-id="${id}"${locked(id)?' title="Dostępne po zalogowaniu"':""}>${locked(id)?LOCK:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>'}Uruchom</button><button class="kprev" data-id="${id}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h6l2.5 2.5v8.5h-8.5z"/><path d="M6.5 7.5h4M6.5 10h4"/></svg>Treść zadania</button>`;
 // baner w nagłówku katalogu: drobne rysunki z fizyki (wahadło, pryzmat, soczewka, fala, sprężyna, obwód) — cienką niebieską kreską
 const ZBAN=`<svg class="zban" viewBox="0 0 560 120" aria-hidden="true"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
 <g stroke="#9fb8d6"><path d="M20 14h44M42 14l-14 62"/><circle cx="26" cy="84" r="8"/><path d="M42 14v70" stroke-dasharray="3 4"/></g>
@@ -661,11 +661,12 @@ function zadHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,
  ${footHTML()}</div>`}
 let TASKHASH="";
 const rokOf=t=>{const m=(t.kicker||"").match(/(\d{4})(?:\/\d{2})?\s*$/)||(t.kicker||"").match(/(\d{4})/);return m?+m[1]:(grupaOf(t)==="lo"?2024:0)};
-function renderCatalog(tasks){const c=$("catalog");const cur=route&&tasks.some(t=>t.id===route.id)?route.id:null;
+let NOLAB=false;   // doświadczenie z adresu nie zostało otwarte (brak dostępu)
+function renderCatalog(tasks){const c=$("catalog");const cur=!NOLAB&&route&&tasks.some(t=>t.id===route.id)?route.id:null;
  const h=location.hash.replace(/^#/,""),page=h===""?"home":STRONY.some(x=>x[0]===h)?h:"zadania";
  const R={home:homeHTML,zadania:zadHTML,oferta:szkolyHTML,szkoly:szkolyHTML,"o-projekcie":oprojHTML,kontakt:kontaktHTML};
  c.innerHTML=R[page](tasks,cur);c.scrollTop=0;bindLogin();if(page==="home")initKroki(c);document.title=(page==="home"?"":STRONY.find(x=>x[0]===page)[1]+" — ")+"LaboClass";
- c.querySelectorAll(".kcb,.krb,[data-go]").forEach(b=>b.onclick=()=>{const id=b.dataset.id||b.dataset.go;if(cur===id){c.classList.remove("on");return}location.hash="#"+id});
+ c.querySelectorAll(".kcb,.krb,[data-go]").forEach(b=>b.onclick=()=>{const id=b.dataset.id||b.dataset.go;if(cur===id){c.classList.remove("on");return}goTask(id)});
  const go=k=>{history.pushState(null,"",k==="home"?location.pathname+location.search:"#"+k);renderCatalog(tasks)};
  c.querySelectorAll("a[data-p]").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.p)});
  const bg=$("burger");bg.onclick=()=>{const o=c.querySelector(".nav").classList.toggle("open");bg.setAttribute("aria-expanded",o)};
@@ -680,9 +681,9 @@ function renderCatalog(tasks){const c=$("catalog");const cur=route&&tasks.some(t
   zg.innerHTML=VIEW==="kafelki"?L.map(o=>card(o.t)).join(""):"";zl.innerHTML=VIEW==="lista"?L.map(o=>row(o.t)).join(""):"";zg.hidden=VIEW!=="kafelki";zl.hidden=VIEW!=="lista";
   c.querySelector(".zcnt").textContent=L.length===tasks.length?`${L.length} ${odm(L.length)} dostępnych`:`${L.length} z ${tasks.length} dostępnych doświadczeń`;
   c.querySelector(".empty").hidden=L.length>0;
-  c.querySelectorAll(".krun").forEach(b=>b.onclick=e=>{e.stopPropagation();location.hash="#"+b.dataset.id});
+  c.querySelectorAll(".krun").forEach(b=>b.onclick=e=>{e.stopPropagation();goTask(b.dataset.id)});
   c.querySelectorAll(".kprev").forEach(b=>b.onclick=e=>{e.stopPropagation();preview(b.dataset.id)});
-  c.querySelectorAll(".kcb,.krb").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(cur===id){c.classList.remove("on");return}location.hash="#"+id})};
+  c.querySelectorAll(".kcb,.krb").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(cur===id){c.classList.remove("on");return}goTask(id)})};
  $("q").oninput=e=>{q=e.target.value;apply()};$("sort").onchange=e=>{so=e.target.value;apply()};
  $("grp").onchange=e=>{fg=e.target.value;apply()};
  $("dz").onchange=e=>{fd=e.target.value;apply()};
@@ -701,11 +702,11 @@ function preview(id){const t=(window.LAB_TASKS||[]).find(x=>x.id===id);if(!t)ret
   const html=`<div class="tzh"><div><div class="kick">${esc(edycja(t))}</div><h2>${esc(t.title)}</h2></div><button class="tzx" id="prevX" aria-label="Zamknij">×</button></div>`+
    (Z?`<section><h3>Wyposażenie</h3>${ul(Z.sprzet,"tzs")}</section><section><h3>Zadanie do wykonania</h3><ul class="tzz">${Z.zadania.map(([l,x])=>`<li${l?"":' class="solo"'}>${l?`<b>${l}</b>`:""}<span>${x}</span></li>`).join("")}</ul>${Z.dane&&Z.dane.length?`<div class="tzd"><b>Dane i założenia</b>${ul(Z.dane,"")}</div>`:""}</section>`
      :`<section><p>${esc(t.desc)}</p></section>`)+
-   `<div class="tzf"><button class="btn so" id="prevBack">Wróć do listy</button><button class="btn sp" id="prevGo">Otwórz laboratorium</button></div>`;
+   `<div class="tzf"><button class="btn so" id="prevBack">Wróć do listy</button><button class="btn sp" id="prevGo">${locked(id)?LOCK+"Zaloguj się, aby otworzyć":"Otwórz laboratorium"}</button></div>`;
   setMath(document.getElementById("prevBox"),html);document.getElementById("prevBox").scrollTop=0;
   ov.classList.add("on");document.body.classList.add("noscroll");
   document.getElementById("prevX").onclick=closeP;document.getElementById("prevBack").onclick=closeP;
-  document.getElementById("prevGo").onclick=()=>{closeP();location.hash="#"+id};document.getElementById("prevGo").focus()})}
+  document.getElementById("prevGo").onclick=()=>{closeP();goTask(id)};document.getElementById("prevGo").focus()})}
 /* „Jak to działa”: krok, który mija środek ekranu, staje się aktywny, a obok podmienia się kadr */
 let KSCR=null;function initKroki(c){if(KSCR){c.removeEventListener("scroll",KSCR);KSCR=null}const L=[...c.querySelectorAll(".krok")],I=[...c.querySelectorAll(".kframe img")],D=[...c.querySelectorAll(".kdots i")],ol=c.querySelector(".klist");if(!L.length||!ol)return;
  let k0=-1,raf=0;const set=k=>{if(k===k0)return;k0=k;L.forEach((e,i)=>{e.classList.toggle("on",i===k);e.classList.toggle("done",i<k)});I.forEach((e,i)=>e.classList.toggle("on",i===k));D.forEach((e,i)=>e.classList.toggle("on",i===k))};
@@ -714,14 +715,55 @@ let KSCR=null;function initKroki(c){if(KSCR){c.removeEventListener("scroll",KSCR
   ol.style.setProperty("--kf",f+"px");ol.style.setProperty("--k0",cy[0]+"px");ol.style.setProperty("--kl",(cy[cy.length-1]-cy[0])+"px");
   let k=0;cy.forEach((y,i)=>{if(cy[0]+f>=y-2)k=i});set(k)};
  KSCR=()=>{if(!raf)raf=requestAnimationFrame(upd)};c.addEventListener("scroll",KSCR,{passive:true});addEventListener("resize",KSCR);upd()}
-function bindLogin(){const b=document.getElementById("navLogin");if(b)b.onclick=()=>toastC("Logowanie uruchomimy wkrótce.")}
+function bindLogin(){const b=document.getElementById("navLogin");if(!b)return;if(AUTH.user){b.classList.add("me");b.lastChild.textContent=AUTH.user;b.onclick=e=>{e.stopPropagation();userMenu(b)}}else b.onclick=()=>openLogin()}
 const toastC=m=>{let t=document.getElementById("ctoast");if(!t){t=document.createElement("div");t.id="ctoast";document.body.appendChild(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600)};
-function boot(){const all=window.LAB_TASKS||[],tasks=widoczne();renderCatalog(tasks);const isPage=h=>h===""||h==="#"||STRONY.some(x=>"#"+x[0]===h);
- window.addEventListener("hashchange",()=>{if(isPage(location.hash)&&!(route&&all.some(t=>t.id===route.id)))renderCatalog(tasks);else location.reload()});window.addEventListener("popstate",()=>{if(isPage(location.hash))renderCatalog(tasks)});
+// ---------- konto: logowanie (serwer: worker/index.js) ----------
+// Bez logowania działa tylko doświadczenie z płytą CD; pozostałe pliki serwer wydaje wyłącznie zalogowanym z ważnym dostępem.
+const FREE=new Set(["of56-2-led-cd"]);
+const LOCALDEV=location.protocol==="file:"||(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&location.port!=="8787");   // testy i podgląd bez serwera: wszystko otwarte
+let AUTH={user:null,expires:null};
+const locked=id=>!LOCALDEV&&!FREE.has(id)&&!AUTH.user;
+const LOCK='<svg class="lk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="7" width="9.6" height="7" rx="1.6"/><path d="M5.3 7V5.2a2.7 2.7 0 0 1 5.4 0V7"/></svg>';
+function fetchMe(){if(LOCALDEV)return Promise.resolve();const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),5000);
+ return fetch("/api/me",{credentials:"same-origin",cache:"no-store",signal:ctl.signal}).then(r=>r.json()).then(j=>{AUTH={user:j.user||null,expires:j.expires||null,expired:j.error==="expired"}}).catch(()=>{}).finally(()=>clearTimeout(tm))}
+function goTask(id){if(locked(id)){openLogin(id);return}location.hash="#"+id}
+const fdat=t=>new Date(t).toLocaleDateString("pl-PL",{day:"numeric",month:"long",year:"numeric"});
+function openLogin(next,msg){let ov=document.getElementById("loginOv");const t=next&&(window.LAB_TASKS||[]).find(x=>x.id===next);
+ if(!ov){ov=document.createElement("div");ov.className="ov";ov.id="loginOv";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-labelledby","lgH");document.body.appendChild(ov);
+  ov.addEventListener("click",e=>{if(e.target===ov)closeLogin()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ov.classList.contains("on"))closeLogin()})}
+ ov.innerHTML=`<form class="box lgbox" id="lgF" novalidate><button type="button" class="tzx" id="lgX" aria-label="Zamknij">×</button>
+  <h2 id="lgH">${t?"Zaloguj się, aby otworzyć to doświadczenie":"Zaloguj się"}</h2>
+  <p class="lgp">${t?`<b>${esc(t.title)}</b> jest dostępne dla szkół i firm z kontem LaboClass.`:"Dostęp do doświadczeń mają szkoły, korepetytorzy i firmy z kontem LaboClass."}</p>
+  <label>Login<input id="lgU" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+  <label>Hasło<input id="lgP" type="password" autocomplete="current-password" required></label>
+  <p class="lgm" id="lgM" role="alert">${msg||""}</p>
+  <button class="b lgb" type="submit">Zaloguj się</button>
+  <p class="lgf">Nie masz konta? <a href="#kontakt" id="lgK">Napisz do nas</a>${next!=="of56-2-led-cd"?` albo <a href="#of56-2-led-cd" id="lgFree">wypróbuj doświadczenie z płytą CD</a> bez logowania`:""}.</p></form>`;
+ ov.classList.add("on");setTimeout(()=>document.getElementById("lgU").focus(),30);
+ document.getElementById("lgX").onclick=closeLogin;document.getElementById("lgK").onclick=closeLogin;const fr=document.getElementById("lgFree");if(fr)fr.onclick=closeLogin;
+ document.getElementById("lgF").onsubmit=e=>{e.preventDefault();const u=document.getElementById("lgU").value.trim(),p=document.getElementById("lgP").value,m=document.getElementById("lgM"),b=ov.querySelector(".lgb");
+  if(!u||!p){m.textContent="Wpisz login i hasło.";return}
+  b.disabled=true;m.textContent="";fetch("/api/login",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:u,password:p})})
+   .then(r=>r.json().then(j=>({r,j}))).then(({r,j})=>{
+    if(r.ok){AUTH={user:j.user,expires:j.expires};closeLogin();if(next){location.hash="#"+next;return}renderCatalog(widoczne());toastC("Zalogowano jako "+j.user);return}
+    m.textContent=j.error==="expired"?`Dostęp dla tego konta wygasł ${fdat(j.expires)}. Napisz do nas, a przedłużymy go.`:j.error==="limit"?"Za dużo prób logowania. Spróbuj ponownie za kwadrans.":"Nieprawidłowy login lub hasło."})
+   .catch(()=>{m.textContent="Nie udało się połączyć z serwerem. Sprawdź internet i spróbuj ponownie."}).finally(()=>b.disabled=false)}}
+function closeLogin(){const ov=document.getElementById("loginOv");if(ov)ov.classList.remove("on")}
+function userMenu(b){let m=document.getElementById("umenu");if(m){m.remove();return}m=document.createElement("div");m.id="umenu";
+ const d=AUTH.expires?Math.ceil((AUTH.expires-Date.now())/864e5):null;
+ m.innerHTML=`<div class="umh">${esc(AUTH.user)}</div>${d!==null?`<div class="ums">Dostęp do ${fdat(AUTH.expires)}${d<=7?` (jeszcze ${d} ${d===1?"dzień":"dni"})`:""}</div>`:""}<button type="button" id="umOut">Wyloguj się</button>`;
+ document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.top=(r.bottom+8)+"px";m.style.right=Math.max(12,innerWidth-r.right)+"px";
+ const off=e=>{if(!m.contains(e.target)){m.remove();document.removeEventListener("click",off,true)}};setTimeout(()=>document.addEventListener("click",off,true));
+ document.getElementById("umOut").onclick=()=>fetch("/api/logout",{method:"POST",credentials:"same-origin"}).finally(()=>{AUTH={user:null,expires:null};m.remove();
+  const inLab=!NOLAB&&route&&(window.LAB_TASKS||[]).some(t=>t.id===route.id);if(inLab&&!FREE.has(route.id)){location.hash="#zadania";return}renderCatalog(widoczne());toastC("Wylogowano")})}
+async function boot(){const all=window.LAB_TASKS||[],tasks=widoczne();await fetchMe();renderCatalog(tasks);const isPage=h=>h===""||h==="#"||STRONY.some(x=>"#"+x[0]===h);
+ window.addEventListener("hashchange",()=>{if(isPage(location.hash)&&!(route&&!NOLAB&&all.some(t=>t.id===route.id)))renderCatalog(tasks);else location.reload()});window.addEventListener("popstate",()=>{if(isPage(location.hash))renderCatalog(tasks)});
  const t=route&&all.find(t=>t.id===route.id);if(!t){$("catalog").classList.add("on");$("startOv").classList.remove("on");return}
+ if(locked(t.id)){NOLAB=true;history.replaceState(null,"","#zadania");renderCatalog(tasks);$("catalog").classList.add("on");$("startOv").classList.remove("on");openLogin(t.id,AUTH.expired?"Dostęp dla tego konta wygasł. Napisz do nas, a przedłużymy go.":"");return}
  let z=route.z;if(!z){try{z=localStorage.getItem("lab-lastseed-"+t.id)}catch(e){}}if(!z)z=String(1000+Math.floor(Math.random()*899000));seed=+z;noiseR=rng(seed*7+3);
  try{localStorage.setItem("lab-lastseed-"+t.id,z)}catch(e){}if(location.hash!=="#"+t.id+"/"+z)history.replaceState(null,"","#"+t.id+"/"+z);
- TASKHASH=location.hash;const s=document.createElement("script");s.src=t.file+"?v="+VERSION;document.body.appendChild(s)}
+ TASKHASH=location.hash;const s=document.createElement("script");s.src=t.file+"?v="+VERSION;
+ s.onerror=()=>{NOLAB=true;history.replaceState(null,"","#zadania");AUTH.user=null;renderCatalog(tasks);$("catalog").classList.add("on");$("startOv").classList.remove("on");openLogin(t.id,"Sesja wygasła albo dostęp się skończył. Zaloguj się ponownie.")};document.body.appendChild(s)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else setTimeout(boot,0);
 
 // ---------- aplikacja instalowana (PWA) ----------

@@ -753,6 +753,28 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 @media (max-width:900px){#catalog .ofeat{grid-template-columns:1fr 1fr}#catalog .ofsteps{grid-template-columns:1fr;gap:28px}#catalog .ofsteps::before{display:none}}
 @media (max-width:600px){#catalog .ofeat{grid-template-columns:1fr}}
 #catalog .offaq{padding:48px 0 24px}
+/* konto: zablokowane doświadczenia, okno logowania, menu użytkownika */
+.krun.lck{background:#eef1f5!important;border-color:#dde3ea!important;color:#6b7890!important;box-shadow:none}
+.krun.lck:hover{background:#e6ebf1!important;border-color:#cfd7e1!important}
+.krun .lk,#prevGo .lk{width:14px;height:14px;fill:none!important;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;flex:none}
+#prevGo .lk{margin-right:7px;vertical-align:-2px}
+#loginOv{background:rgba(16,24,36,.35);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);z-index:70}
+#loginOv .lgbox{position:relative;width:min(420px,100%);padding:32px 32px 26px;border-radius:20px;border:0;background:#fff;box-shadow:0 30px 70px -20px rgba(12,24,48,.45);display:flex;flex-direction:column;gap:14px;font:400 15px/1.55 "Archivo",system-ui,sans-serif;color:#0d1b34}
+#loginOv .tzx{position:absolute;top:14px;right:14px;width:34px;height:34px;border:0;background:none;border-radius:9px;font:400 22px/1 system-ui;color:#6b7890;cursor:pointer}#loginOv .tzx:hover{background:#eef2f7}
+#loginOv h2{margin:0 30px 0 0;font:700 24px/1.2 "Outfit","Archivo",system-ui,sans-serif;letter-spacing:-.02em}
+#loginOv .lgp{margin:-4px 0 4px;color:#47546a}
+#loginOv label{display:flex;flex-direction:column;gap:6px;font:600 13.5px "Archivo",system-ui,sans-serif;color:#47546a}
+#loginOv input{height:46px;padding:0 14px;border:1px solid #cfd8e5;border-radius:12px;font:16px "Archivo",system-ui,sans-serif;color:#0d1b34;background:#fff}
+#loginOv input:focus{outline:3px solid rgba(22,104,227,.25);border-color:#1668e3}
+#loginOv .lgm{margin:-4px 0 0;min-height:0;color:#b91c1c;font-size:14px}#loginOv .lgm:empty{display:none}
+#loginOv .lgb{height:50px;border:0;border-radius:12px;background:#1668e3;color:#fff;font:600 16px "Outfit","Archivo",system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 22px -12px rgba(22,104,227,.7)}
+#loginOv .lgb:hover{background:#0e56c4}#loginOv .lgb:disabled{opacity:.6;cursor:default}
+#loginOv .lgf{margin:2px 0 0;font-size:14px;color:#6b7890}#loginOv .lgf a{color:#1668e3;font-weight:600;text-decoration:none}#loginOv .lgf a:hover{text-decoration:underline}
+.navcta.me{background:#fff!important;color:#1668e3!important;border:1px solid #cddcf3!important;box-shadow:none!important}
+.navcta.me:hover{background:#eef4fe!important}
+#umenu{position:fixed;z-index:80;min-width:230px;padding:14px;border-radius:14px;background:#fff;border:1px solid #e1e7f0;box-shadow:0 20px 50px -20px rgba(12,24,48,.4);font:400 14px "Archivo",system-ui,sans-serif;color:#0d1b34}
+#umenu .umh{font:600 16px "Outfit",system-ui,sans-serif}#umenu .ums{margin-top:2px;color:#6b7890;font-size:13px}
+#umenu button{margin-top:12px;width:100%;height:38px;border:1px solid #cddcf3;border-radius:10px;background:#fff;color:#1668e3;font:600 14px "Outfit",system-ui,sans-serif;cursor:pointer}#umenu button:hover{background:#eef4fe}
 </style>
 </head>
 <body>
@@ -773,12 +795,12 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.90";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.90";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.91";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.91";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");
  function go(q){return function(e){e.preventDefault();try{localStorage.setItem("lab-mobile-ok","1");localStorage.setItem("lab-quality",q)}catch(_){}load()}}document.getElementById("gateTry").onclick=go("full");document.getElementById("gateTryLow").onclick=go("low")})();
 </script>
-<script>if(/[?&]demo\b/.test(location.search)){var d=document.createElement("script");d.src="demo.js?v=0.99.90";document.body.appendChild(d)}</script>
+<script>if(/[?&]demo\b/.test(location.search)){var d=document.createElement("script");d.src="demo.js?v=0.99.91";document.body.appendChild(d)}</script>
 </body>
 </html>

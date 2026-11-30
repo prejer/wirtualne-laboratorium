@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel administratora — LaboClass</title>
+<link rel="icon" href="/icons/logo.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Outfit";font-weight:600;font-display:swap;src:url(/fonts/outfit-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Outfit";font-weight:600;font-display:swap;src:url(/fonts/outfit-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02AF}
+@font-face{font-family:"Outfit";font-weight:700;font-display:swap;src:url(/fonts/outfit-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Outfit";font-weight:700;font-display:swap;src:url(/fonts/outfit-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02AF}
+@font-face{font-family:"Archivo";font-display:swap;font-weight:100 900;src:url(/fonts/archivo-latin-standard-normal.woff2) format("woff2")}
+@font-face{font-family:"Archivo";font-display:swap;font-weight:100 900;src:url(/fonts/archivo-latin-ext-standard-normal.woff2) format("woff2");unicode-range:U+0100-02AF}
+@font-face{font-family:"Nunito";font-weight:800;font-display:swap;src:url(/fonts/nunito-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:500;font-display:swap;src:url(/fonts/nunito-latin-500-normal.woff2) format("woff2")}
+:root{--brand:#1668e3;--brandh:#0e56c4;--soft:#eaf2fe;--ink:#0d1b34;--ink2:#47546a;--ink3:#6b7890;--line:#e1e7f0;--bg:#f5f8fd;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Archivo",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,h3{font-family:"Outfit","Archivo",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+.top{display:flex;align-items:center;gap:16px;height:64px;padding:0 28px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{font:800 22px "Nunito",system-ui,sans-serif;color:var(--ink)}.brand b{font-weight:500}
+.top .t{color:var(--ink3);font-size:14px}.top .sp{flex:1}
+main{max-width:1180px;margin:0 auto;padding:32px 28px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 10px 30px -26px rgba(13,27,52,.4)}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--brand);border-radius:10px;background:var(--brand);color:#fff;font:600 14px "Outfit","Archivo",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.b:hover{background:var(--brandh)}.b.g{background:#fff;color:var(--brand);border-color:#cddcf3}.b.g:hover{background:var(--soft)}
+.b.s{height:32px;padding:0 10px;font-size:13px;border-radius:8px}.b.r{color:var(--bad);border-color:#f1c9c9;background:#fff}.b.r:hover{background:#fdf1f1}
+.b:disabled{opacity:.55;cursor:default}
+label{display:flex;flex-direction:column;gap:6px;font:600 13px "Archivo",system-ui,sans-serif;color:var(--ink2)}
+input{height:42px;padding:0 12px;border:1px solid #cfd8e5;border-radius:10px;font:15px "Archivo",system-ui,sans-serif;color:var(--ink);background:#fff;min-width:0}
+input:focus{outline:3px solid rgba(22,104,227,.25);border-color:var(--brand)}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin:8px 0 0}
+#login{max-width:400px;margin:12vh auto 0}#login h1{font-size:26px;margin-bottom:4px}#login p{color:var(--ink2);margin:0 0 20px}
+#login form{display:grid;gap:14px}
+.add{display:grid;grid-template-columns:1.1fr 1.1fr .6fr 1.3fr auto;gap:12px;align-items:end;margin-top:16px}
+.pw{display:flex;gap:6px}.pw input{flex:1}
+.done{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--soft);color:var(--ink);display:none;align-items:center;gap:14px;flex-wrap:wrap}
+.done code{font:600 14px ui-monospace,Menlo,Consolas,monospace;background:#fff;padding:4px 8px;border-radius:6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}.stat b{display:block;font:700 26px "Outfit",system-ui,sans-serif}.stat span{color:var(--ink3);font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th{text-align:left;font:600 12.5px "Archivo",system-ui,sans-serif;color:var(--ink3);padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.u:hover td{background:#fafcff}
+.un{font:600 15.5px "Outfit",system-ui,sans-serif}.note{color:var(--ink3);font-size:13px}
+.pill{display:inline-block;white-space:nowrap;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600}
+.pill.ok{background:#e7f6ec;color:var(--ok)}.pill.warn{background:#fdf3e3;color:var(--warn)}.pill.bad{background:#fdeaea;color:var(--bad)}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.big{font:700 18px "Outfit",system-ui,sans-serif}
+tr.det td{background:#fafcff;padding:16px 20px}
+.det .cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}.det h3{font-size:15px;margin-bottom:8px}
+.det ul{list-style:none;margin:0;padding:0;font-size:14px;color:var(--ink2);max-height:240px;overflow:auto}.det li{padding:4px 0;border-bottom:1px dashed var(--line)}
+.empty{color:var(--ink3);padding:24px 0;text-align:center}
+.lnk{background:none;border:0;padding:0;color:var(--brand);font:600 13px "Archivo",system-ui,sans-serif;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:var(--ink);color:#fff;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}#toast.on{opacity:1}
+@media (max-width:900px){.add{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.det .cols{grid-template-columns:1fr}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:6px 0}tr.u{border-bottom:1px solid var(--line);padding:12px 0;display:block}}
+</style>
+</head>
+<body>
+<div class="top"><span class="brand">Labo<b>Class</b></span><span class="t">Panel administratora</span><span class="sp"></span><button class="b g s" id="out" hidden>Wyloguj</button></div>
+
+<section id="login" class="card" hidden>
+ <h1>Panel administratora</h1><p>Zaloguj się hasłem administratora.</p>
+ <form id="lf"><label>Hasło<input id="lp" type="password" autocomplete="current-password" required autofocus></label><button class="b" type="submit">Zaloguj</button><p class="err" id="le"></p></form>
+</section>
+
+<main id="app" hidden>
+ <section class="card">
+  <h2>Nowe konto</h2>
+  <form class="add" id="af">
+   <label>Login<input id="au" required pattern="[A-Za-z0-9._\-]{3,40}" placeholder="np. firma-abc" autocomplete="off"></label>
+   <label>Hasło<span class="pw"><input id="ap" required minlength="8" autocomplete="new-password"><button class="b g s" type="button" id="gen" title="Wygeneruj hasło">Generuj</button></span></label>
+   <label>Dni dostępu<input id="ad" type="number" min="1" max="3650" value="14" required></label>
+   <label>Notatka (firma, osoba)<input id="an" maxlength="120" placeholder="np. Korepetycje Kowalski, trial"></label>
+   <button class="b" type="submit">Dodaj konto</button>
+  </form>
+  <p class="err" id="ae"></p>
+  <div class="done" id="done"><span>Konto gotowe. Dane do przekazania:</span><code id="dc"></code><button class="b g s" id="copy">Kopiuj</button></div>
+ </section>
+ <div class="stats" id="stats"></div>
+ <section class="card">
+  <h2>Konta</h2>
+  <table><thead><tr><th>Konto</th><th>Dostęp</th><th>Logowania</th><th>Ostatnio</th><th>Otwarte doświadczenia</th><th>Akcje</th></tr></thead><tbody id="tb"></tbody></table>
+ </section>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id),DAY=864e5;
+const NAZWY={"of56-2-led-cd":"Płyta CD","of72-2-brewster":"Kąt Brewstera","of65-2-kulka":"Tarcie toczne kulki","of59-2-brzeszczot":"Brzeszczot","of75-2-tarcie":"Tarcie wstążki","lo-wahadlo":"Wahadło","lo-zalamanie":"Załamanie światła","lo-charakterystyka":"Charakterystyka I–U","of71-2-rc":"Obwód RC","of73-2-olowek":"Ołówek"};
+const fd=t=>t?new Date(t).toLocaleString("pl-PL",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
+const fdd=t=>new Date(t).toLocaleDateString("pl-PL",{day:"numeric",month:"long",year:"numeric"});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._h);e._h=setTimeout(()=>e.classList.remove("on"),2600)}
+async function api(p,o={}){const r=await fetch("/api/admin/"+p,{method:o.method||(o.body?"POST":"GET"),headers:o.body?{"Content-Type":"application/json"}:{},body:o.body?JSON.stringify(o.body):undefined,credentials:"same-origin"});let j={};try{j=await r.json()}catch(e){}if(r.status===401&&p!=="login"){show(false)}return{ok:r.ok,status:r.status,j}}
+function show(on){$("login").hidden=on;$("app").hidden=!on;$("out").hidden=!on;if(on)load()}
+$("lf").onsubmit=async e=>{e.preventDefault();$("le").textContent="";const r=await api("login",{body:{password:$("lp").value}});
+ if(r.ok){$("lp").value="";show(true)}else $("le").textContent=r.status===429?"Za dużo prób. Spróbuj za 15 minut.":r.status===503?"Brak hasła administratora w ustawieniach Workera (ADMIN_PASSWORD).":"Złe hasło."};
+$("out").onclick=async()=>{await api("logout",{body:{}});show(false)};
+const genPw=()=>{const a="abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint32Array(12));return[...r].map(x=>a[x%a.length]).join("")};
+$("gen").onclick=()=>{$("ap").value=genPw()};
+$("af").onsubmit=async e=>{e.preventDefault();$("ae").textContent="";const u=$("au").value.trim().toLowerCase(),p=$("ap").value;
+ const r=await api("users",{body:{username:u,password:p,days:+$("ad").value,note:$("an").value}});
+ if(!r.ok){$("ae").textContent=r.j.error||"Nie udało się dodać konta.";return}
+ $("dc").textContent=`login: ${u}   hasło: ${p}`;$("done").style.display="flex";$("af").reset();$("ad").value=14;load()};
+$("copy").onclick=()=>{navigator.clipboard.writeText($("dc").textContent).then(()=>toast("Skopiowano"))};
+function status(U,now){const d=Math.ceil((U.expires-now)/DAY);
+ if(U.expires<now)return`<span class="pill bad">Wygasło</span><div class="note">${fdd(U.expires)}</div>`;
+ return`<span class="pill ${d<=3?"warn":"ok"}">${d<=1?"Ostatni dzień":"Jeszcze "+d+" dni"}</span><div class="note">do ${fdd(U.expires)}</div>`}
+let OPEN=new Set();
+async function load(){const r=await api("users");if(!r.ok)return;const{users,now}=r.j;
+ const act=users.filter(u=>u.expires>now).length,tot=users.reduce((s,u)=>s+u.logins,0),week=users.reduce((s,u)=>s+u.log.filter(l=>now-l.t<7*DAY).length,0);
+ $("stats").innerHTML=`<div class="stat"><b>${users.length}</b><span>kont razem</span></div><div class="stat"><b>${act}</b><span>z aktywnym dostępem</span></div><div class="stat"><b>${tot}</b><span>logowań łącznie</span></div><div class="stat"><b>${week}</b><span>logowań w ostatnim tygodniu</span></div>`;
+ if(!users.length){$("tb").innerHTML=`<tr><td colspan="6" class="empty">Nie ma jeszcze żadnych kont. Dodaj pierwsze powyżej.</td></tr>`;return}
+ $("tb").innerHTML=users.map(U=>{const op=Object.entries(U.opens).sort((a,b)=>b[1]-a[1]),sum=op.reduce((s,x)=>s+x[1],0);
+  return`<tr class="u" data-u="${U.u}"><td><div class="un">${esc(U.u)}</div><div class="note">${esc(U.note||"")}</div><div class="note">utworzone ${fdd(U.created)}</div></td>
+  <td>${status(U,now)}</td><td><span class="big">${U.logins}</span></td><td>${fd(U.last)}</td>
+  <td><span class="big">${sum}</span>${op.length?`<div class="note">${op.slice(0,2).map(([k,v])=>esc(NAZWY[k]||k)+": "+v).join(", ")}</div>`:""}</td>
+  <td><div class="acts"><button class="b s" data-a="ext" data-d="7">+7 dni</button><button class="b s" data-a="ext" data-d="30">+30 dni</button><button class="b g s" data-a="date">Ustaw datę</button><button class="b g s" data-a="pw">Nowe hasło</button><button class="b g s" data-a="note">Notatka</button>${U.expires>now?`<button class="b r s" data-a="block">Zablokuj</button>`:""}<button class="b r s" data-a="del">Usuń</button></div>
+  <button class="lnk" data-a="det">${OPEN.has(U.u)?"Ukryj szczegóły":"Historia logowań"}</button></td></tr>
+  ${OPEN.has(U.u)?`<tr class="det"><td colspan="6"><div class="cols"><div><h3>Ostatnie logowania</h3><ul>${U.log.length?U.log.map(l=>`<li>${fd(l.t)}${l.m||l.c?" · "+esc([l.m,l.c].filter(Boolean).join(", ")):""}</li>`).join(""):"<li>Jeszcze się nie logowano.</li>"}</ul></div>
+  <div><h3>Otwarte doświadczenia</h3><ul>${op.length?op.map(([k,v])=>`<li>${esc(NAZWY[k]||k)}: ${v}×</li>`).join(""):"<li>Brak (płyta CD nie jest liczona, bo jest otwarta dla wszystkich).</li>"}</ul></div></div></td></tr>`:""}`}).join("")}
+$("tb").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;const u=b.closest("tr").dataset.u,a=b.dataset.a;let body;
+ if(a==="det"){OPEN.has(u)?OPEN.delete(u):OPEN.add(u);return load()}
+ if(a==="ext")body={action:"extend",days:+b.dataset.d};
+ if(a==="date"){const d=prompt("Dostęp do (RRRR-MM-DD):",new Date(Date.now()+14*DAY).toISOString().slice(0,10));if(!d)return;body={action:"expires",date:d}}
+ if(a==="pw"){const p=prompt("Nowe hasło (min. 8 znaków):",genPw());if(!p)return;body={action:"password",password:p}}
+ if(a==="note"){const n=prompt("Notatka:");if(n===null)return;body={action:"note",note:n}}
+ if(a==="block"){if(!confirm(`Zablokować dostęp dla „${u}” od teraz? Możesz go potem przedłużyć.`))return;body={action:"block"}}
+ if(a==="del"){if(!confirm(`Usunąć konto „${u}” razem z historią logowań? Tego nie da się cofnąć.`))return;const r=await api("users/"+u,{method:"DELETE"});if(r.ok){toast("Usunięto konto");load()}return}
+ const r=await api("users/"+u,{body});if(r.ok){toast(a==="pw"?`Nowe hasło dla ${u}: ${body.password}`:"Zapisano");load()}else toast(r.j.error||"Nie udało się")};
+api("users").then(r=>show(r.ok));
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+.git
+.gitignore
+.netlify
+.wrangler
+.dev.vars
+node_modules
+__pycache__
+worker
+wrangler.jsonc
+package.json
+package-lock.json
+tests
+tools
+src
+docs
+README.md
+build.py

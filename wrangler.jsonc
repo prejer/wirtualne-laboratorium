@@ -1,0 +1,16 @@
+// LaboClass na Cloudflare: Worker (worker/index.js) przed statycznymi plikami strony.
+{
+  "name": "wirtualne-laboratorium",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    // te ścieżki najpierw przechodzą przez Worker (logowanie, blokada doświadczeń, panel admina)
+    "run_worker_first": ["/api/*", "/zadania/*", "/admin", "/admin/*"]
+  },
+  "kv_namespaces": [
+    { "binding": "KONTA", "id": "KV_ID_DO_UZUPELNIENIA" }
+  ],
+  "observability": { "enabled": true }
+}
