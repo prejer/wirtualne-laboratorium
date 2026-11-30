@@ -68,9 +68,9 @@ const footHTML=()=>`<footer class="foot"><div class="wrap footgrid"><div class="
  <div class="wrap"><div class="fbot"><span>© ${new Date().getFullYear()} LaboClass</span><span>Wersja ${VERSION}</span></div>
  <p class="fdisc">Platforma jest niezależnym narzędziem edukacyjnym i nie jest oficjalnie powiązana, wspierana ani autoryzowana przez Komitet Główny Olimpiady Fizycznej, Polskie Towarzystwo Fizyczne ani Centralną Komisję Egzaminacyjną. Nazwy zawodów i egzaminów używane są wyłącznie w celach informacyjnych dla określenia zakresu merytorycznego symulacji.</p></div></footer>`;
 /* „Dla kogo”: ta sama trójka kafelków z ikonami na stronie głównej i w „Dla szkół” */
-const IKO={szk:'<path d="M3 21h18M5 21V10l7-5 7 5v11M9.5 21v-5h5v5M12 10.5v.01"/>',kor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="12" cy="8.6" r="2"/><path d="M8.6 13.4c.7-1.4 1.9-2.1 3.4-2.1s2.7.7 3.4 2.1"/>',nau:'<rect x="9.5" y="3.5" width="11.5" height="8.5" rx="1.5"/><circle cx="5.8" cy="9.2" r="2.1"/><path d="M2.5 20c.4-3 1.7-4.8 3.3-4.8s2.9 1.8 3.3 4.8M12.6 7h5.4M8 13.2l4.4-2.9"/>'};
+const IKO={szk:'<path d="M3 10l9-6 9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',kor:'<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/>',nau:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.4 2.7 3 6 3s6-1.6 6-3v-5"/>'};
 const tileK=(k,h,t)=>`<div class="tile"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24">${IKO[k]}</svg></span><h3>${h}</h3><p>${t}</p></div>`;
-function kogoHTML(nOf){return tileK("szk","Szkoły","Doświadczenia wymagane w podstawie programowej, także gdy w pracowni brakuje przyrządów albo czasu na ich rozstawienie. Uczniowie mogą powtórzyć pomiar w domu.")+tileK("kor","Firmy korepetytorskie","Zajęcia online z maturzystami i olimpijczykami na tym samym, prawdziwym układzie pomiarowym. Uczeń mierzy, korepetytor widzi ten sam zestaw.")+tileK("nau","Nauczyciele i kółka olimpijskie",`${nOf} zadań doświadczalnych II etapu Olimpiady Fizycznej, odtworzonych według rozwiązań Komitetu Głównego — do treningu przed zawodami.`)}
+function kogoHTML(nOf){return tileK("szk","Szkoły","Doświadczenia wymagane w podstawie programowej, także gdy w pracowni brakuje przyrządów albo czasu na ich rozstawienie. Uczniowie mogą powtórzyć pomiar w domu.")+tileK("kor","Firmy korepetytorskie","Zajęcia online z maturzystami i olimpijczykami na tym samym, prawdziwym układzie pomiarowym. Uczeń mierzy, korepetytor widzi ten sam zestaw.")+tileK("nau","Nauczyciele i kółka olimpijskie","Zadania doświadczalne II etapu Olimpiady Fizycznej, odtworzone według rozwiązań Komitetu Głównego. Do treningu przed zawodami.")}
 function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;const pol=POLECANE.map(id=>tasks.find(t=>t.id===id)).filter(Boolean);
  return`<div class="site">${navHTML(cur,"home")}
  <section class="hero"><div class="wrap heroin"><div class="htx">
@@ -86,10 +86,10 @@ function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length
  <section class="sec prob"><div class="wrap probin">
   <div class="probh"><h2>Doświadczenia decydują o wyniku. A ćwiczy się je najrzadziej.</h2>
    <p>Na Olimpiadzie Fizycznej trzeba samemu zmierzyć, odczytać skalę i oszacować niepewność. Matura rozszerzona sprawdza, czy rozumiesz pomiar i umiesz opracować dane. Tymczasem w szkole zestawów brakuje, a czasu na lekcji wystarcza najwyżej na pokaz.</p></div>
-  <ul class="probl">
-   <li><b>Brak sprzętu</b><span>Zasilacz, mierniki, laser i statyw rzadko czekają w pracowni na jednego ucznia.</span></li>
-   <li><b>Brak czasu</b><span>Rozstawienie układu zajmuje pół lekcji, więc pomiar robi nauczyciel albo nikt.</span></li>
-   <li><b>Gotowe wyniki</b><span>Filmy i symulacje podają wartość na ekranie. Pomiaru z nich się nie nauczysz.</span></li>
+  <ul class="probl" aria-label="Najczęstsze przeszkody">
+   <li class="bb1"><b>Brak sprzętu</b><span>w szkolnej pracowni</span></li>
+   <li class="bb2"><b>Brak czasu</b><span>na rozstawienie układu</span></li>
+   <li class="bb3"><b>Gotowe wyniki</b><span>zamiast pomiaru</span></li>
   </ul>
   <p class="probs"><b>LaboClass to pracownia, w której wynik zależy od Twojego pomiaru.</b> Zawsze otwarta, w przeglądarce, z przyrządami z treści zadania.</p>
  </div></section>
@@ -107,8 +107,8 @@ function homeHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length
   </div>
   <div class="kcta"><button class="b bplay" data-go="of56-2-led-cd">Przejdź do laboratorium</button><a class="b b2" href="#zadania" data-p="zadania">Wszystkie doświadczenia</a></div>
  </div></section>
- <section class="sec alt dkogo"><div class="wrap"><div class="sech2"><h2>Dla kogo</h2><a class="b" href="#szkoly" data-p="szkoly">Zobacz ofertę dla szkół</a></div><div class="cols3">${kogoHTML(nOf)}</div></div></section>
- <section class="sec nlsec"><div class="wrap">${nlHTML("Nowe doświadczenia dodajemy co tydzień w grudniu","Zostaw e-mail, a damy znać, gdy pojawi się aktualizacja. Wysyłamy tylko informacje o nowościach.","home")}</div></section>
+ <section class="sec alt dkogo"><div class="wrap"><div class="sech2"><h2>Dla kogo</h2><a class="b" href="#szkoly" data-p="szkoly">Zobacz ofertę</a></div><div class="cols3">${kogoHTML(nOf)}</div></div></section>
+ <section class="sec nlsec"><div class="wrap">${nlHTML("Nowe doświadczenia dodajemy co tydzień","Zostaw e-mail, a damy znać, gdy pojawi się aktualizacja. Wysyłamy tylko informacje o nowościach.","home")}</div></section>
  ${footHTML()}</div>`}
 function szkolyHTML(tasks,cur){const nOf=tasks.filter(t=>grupaOf(t)==="of").length,nLo=tasks.length-nOf;
  return`<div class="site">${navHTML(cur,"szkoly")}

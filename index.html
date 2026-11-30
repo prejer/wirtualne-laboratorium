@@ -698,6 +698,20 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
 #catalog .tile{padding:28px 28px 30px}#catalog .tile h3{font-size:19px}
 #catalog .dkogo .sech2{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 #catalog .dkogo + .nlsec{padding-top:72px}
+/* problem: trzy niebieskie bańki zamiast ramek, rozwiązanie bez ramki */
+#catalog .probl{position:relative;display:block;width:100%;max-width:600px;aspect-ratio:1/.78;height:auto;margin:0 auto;container-type:inline-size}
+#catalog .probl li{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 22px;border:0;border-radius:50%;text-align:center;color:#fff;box-shadow:0 26px 50px -26px rgba(22,104,227,.75)}
+#catalog .probl li b{font:700 clamp(19px,1.8vw,24px)/1.1 "Outfit","Archivo",system-ui,sans-serif;color:#fff}
+#catalog .probl li span{font-size:14.5px;line-height:1.35;color:rgba(255,255,255,.86)}
+#catalog .probl .bb1{width:41%;aspect-ratio:1;left:2%;top:3%;background:linear-gradient(140deg,#2a7bf0,#1668e3)}
+#catalog .probl .bb2{width:34%;aspect-ratio:1;right:2%;top:0;background:linear-gradient(140deg,#4b95ff,#2a7bf0)}
+#catalog .probl .bb3{width:37%;aspect-ratio:1;left:44%;bottom:0;background:linear-gradient(140deg,#1668e3,#0e4fb5)}
+#catalog .probl li{padding:0 4%}#catalog .probl li b{font-size:clamp(15px,4.2cqw,24px)}#catalog .probl li span{font-size:clamp(11.5px,2.6cqw,15px)}
+#catalog .probs{padding:0;background:none;border-radius:0;margin-top:40px;font-size:19px;max-width:52em}
+#catalog .probs b{font-size:24px;display:block;margin-bottom:6px}
+/* bez kresek między sekcjami na stronie głównej */
+#catalog .dkogo{border-top:0!important;border-bottom:0!important}
+#catalog .tile .ti svg{stroke-width:1.9}
 </style>
 </head>
 <body>
@@ -718,12 +732,12 @@ kbd{display:inline-block;border:1px solid #ccc;border-bottom-width:2px;border-ra
  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(mm("(pointer:coarse)")&&!mm("(any-pointer:fine)"));
  var ok=false;try{ok=localStorage.getItem("lab-mobile-ok")==="1"}catch(e){}
  window.LAB_MOBILE=mobile;
- function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.77";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.77";document.body.appendChild(b)};document.body.appendChild(a)}
+ function load(){document.getElementById("gate").remove();var a=document.createElement("script");a.src="zadania/index.js?v=0.99.78";a.onload=function(){var b=document.createElement("script");b.src="engine.js?v=0.99.78";document.body.appendChild(b)};document.body.appendChild(a)}
  var zadanie=/^#[a-z]/.test(location.hash);   // strona główna działa też na telefonie; bramka dopiero przy otwieraniu doświadczenia
  if(!mobile||ok||!zadanie){load();return}
  document.getElementById("gate").classList.add("on");
  function go(q){return function(e){e.preventDefault();try{localStorage.setItem("lab-mobile-ok","1");localStorage.setItem("lab-quality",q)}catch(_){}load()}}document.getElementById("gateTry").onclick=go("full");document.getElementById("gateTryLow").onclick=go("low")})();
 </script>
-<script>if(/[?&]demo\b/.test(location.search)){var d=document.createElement("script");d.src="demo.js?v=0.99.77";document.body.appendChild(d)}</script>
+<script>if(/[?&]demo\b/.test(location.search)){var d=document.createElement("script");d.src="demo.js?v=0.99.78";document.body.appendChild(d)}</script>
 </body>
 </html>
