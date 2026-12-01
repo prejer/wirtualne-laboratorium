@@ -2,7 +2,7 @@
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.96";
+const VERSION="0.99.97";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -51,7 +51,7 @@ function shellDOM(){const st=$("stage");st.insertAdjacentHTML("beforeend",`
  ${T.sliders?`<div id="sliders" aria-label="Sterowanie">${T.sliders.length?`<b class="slh">Przemieszczanie</b>`:""}${T.sliders.map((q,i)=>`<label><span>${q.label}</span><input type="range" data-s="${i}" min="${q.min}" max="${q.max}" step="${q.step||(q.max-q.min)/500}"></label>`).join("")}<div class="slsec"><b class="slh">Przełączniki</b><div id="slActs"></div></div></div>`:""}</div>
 <aside id="tour" aria-live="polite"></aside>
  <div id="dock"><div class="dsec" id="dockMove"></div><div class="dsplit"></div><div class="dsec" id="dockAct"></div></div>
- <div id="hint"></div><div id="status"></div><div id="ver" title="Dotknij: diagnostyka">v${VERSION} · LaboClass</div><pre id="diag"></pre>`)}
+ <div id="hint"></div><div id="status"></div><div id="ver" title="v${VERSION} · kliknij: diagnostyka" aria-label="Diagnostyka"></div><pre id="diag"></pre>`)}
 
 // ---------- komunikaty ----------
 let hintEl=null,hintT=0;function showHint(t,ms){hintEl.textContent=t;hintEl.style.opacity=1;clearTimeout(hintT);hintT=setTimeout(hideHint,ms||8000)}function hideHint(){if(hintEl)hintEl.style.opacity=0}

@@ -286,7 +286,7 @@ function flyStep(dt){if(!keys.size)return;viewOff();VW=SW;VH=SH;camBasis(cam);co
 // Buduje cały interfejs wokół sceny: górny pasek (Zadania, kamery, Pomiar/Nauka, tempo, nowy zestaw, pomoc, Zadanie),
 // dolny dock (lewa sekcja: przedmioty do chwytania, prawa: akcje jednorazowe), panel Nauki, komunikaty, ekran startowy.
 // Zadanie przekazuje wyłącznie konfigurację — patrz LAB.defineTask i src/ZADANIA.md.
-const VERSION="0.99.96";
+const VERSION="0.99.97";
 const ICONS={
  tape:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v8M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.6 0-4-1.3-5.3-3.4L3.5 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
@@ -335,7 +335,7 @@ function shellDOM(){const st=$("stage");st.insertAdjacentHTML("beforeend",`
  ${T.sliders?`<div id="sliders" aria-label="Sterowanie">${T.sliders.length?`<b class="slh">Przemieszczanie</b>`:""}${T.sliders.map((q,i)=>`<label><span>${q.label}</span><input type="range" data-s="${i}" min="${q.min}" max="${q.max}" step="${q.step||(q.max-q.min)/500}"></label>`).join("")}<div class="slsec"><b class="slh">Przełączniki</b><div id="slActs"></div></div></div>`:""}</div>
 <aside id="tour" aria-live="polite"></aside>
  <div id="dock"><div class="dsec" id="dockMove"></div><div class="dsplit"></div><div class="dsec" id="dockAct"></div></div>
- <div id="hint"></div><div id="status"></div><div id="ver" title="Dotknij: diagnostyka">v${VERSION} · LaboClass</div><pre id="diag"></pre>`)}
+ <div id="hint"></div><div id="status"></div><div id="ver" title="v${VERSION} · kliknij: diagnostyka" aria-label="Diagnostyka"></div><pre id="diag"></pre>`)}
 
 // ---------- komunikaty ----------
 let hintEl=null,hintT=0;function showHint(t,ms){hintEl.textContent=t;hintEl.style.opacity=1;clearTimeout(hintT);hintT=setTimeout(hideHint,ms||8000)}function hideHint(){if(hintEl)hintEl.style.opacity=0}
@@ -560,7 +560,7 @@ function navHTML(cur,page){return`<header class="nav"><div class="wrap navin"><a
 const footHTML=()=>`<footer class="foot"><div class="wrap footgrid"><div class="fcol1"><b>LaboClass</b><p>Doświadczenia z fizyki w 3D: zadania z Olimpiady Fizycznej i doświadczenia z podstawy programowej. Mierzysz sam, jak w pracowni.</p></div>
  <div><h4>Serwis</h4>${STRONY.filter(x=>!UKRYTE.has(x[0])).map(([k,n])=>`<a href="${href(k)}" data-p="${k}">${n}</a>`).join("")}</div>
  <div><h4>Źródła</h4><p>Zadania olimpijskie opracowane na podstawie materiałów Komitetu Głównego Olimpiady Fizycznej. Doświadczenia licealne według podstawy programowej z fizyki, zakres rozszerzony (2024).</p></div></div>
- <div class="wrap"><div class="fbot"><span>© ${new Date().getFullYear()} LaboClass</span><span>Wersja ${VERSION}</span></div>
+ <div class="wrap"><div class="fbot"><span>© ${new Date().getFullYear()} LaboClass</span><span class="fver" title="Wersja ${VERSION}" aria-hidden="true">v${VERSION}</span></div>
  <p class="fdisc">Platforma jest niezależnym narzędziem edukacyjnym i nie jest oficjalnie powiązana, wspierana ani autoryzowana przez Komitet Główny Olimpiady Fizycznej, Polskie Towarzystwo Fizyczne ani Centralną Komisję Egzaminacyjną. Nazwy zawodów i egzaminów używane są wyłącznie w celach informacyjnych dla określenia zakresu merytorycznego symulacji.</p></div></footer>`;
 /* „Dla kogo”: ta sama trójka kafelków z ikonami na stronie głównej i w „Dla szkół” */
 const IKO={szk:'<path d="M3 10l9-6 9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',kor:'<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/>',nau:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.4 2.7 3 6 3s6-1.6 6-3v-5"/>'};
